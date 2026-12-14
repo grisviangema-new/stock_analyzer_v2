@@ -5,7 +5,7 @@ from django.db.models import Count, Max
 
 from ..models import (HargaSaham, KlasifikasiIndustri, KonsentrasiKepemilikan, LaporanKeuangan,
                      NilaiMakro, ProfilPerusahaan)
-from .radar_hitung import hitung_radar, panas_sektor, pertumbuhan_yoy
+from .radar_hitung import cakupan_laporan, hitung_radar, panas_sektor, pertumbuhan_yoy
 
 
 def _muat_harga(mulai):
@@ -70,9 +70,16 @@ def _kesehatan():
     }
 
 
+def _cakupan_laporan():
+    aktif = set(ProfilPerusahaan.objects.filter(is_aktif=True).values_list('emiten', flat=True))
+    baris = LaporanKeuangan.objects.values_list('emiten__emiten', 'tahun', 'periode')
+    return cakupan_laporan(baris.iterator(chunk_size=5000), aktif)
+
+
 def bangun_radar():
     tgl = HargaSaham.objects.aggregate(m=Max('tanggal'))['m']
     hsc, sehat = _kesehatan()
+    sehat['cakupan_laporan'] = _cakupan_laporan()
     if not tgl:
         return {'tanggal_harga': None, 'jumlah_emiten': 0, 'naik_turun': {}, 'gainers': {}, 'losers': {},
                 'sektor': [], 'laporan_terbaru': _laporan_terbaru(), 'hsc': hsc, 'kesehatan': sehat}

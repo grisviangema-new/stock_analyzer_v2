@@ -984,7 +984,12 @@ export interface RadarRespons {
   kesehatan: {
     emiten_aktif: number; dengan_klasifikasi: number; kelompok_terisi: number; dengan_jenis_saham: number
     dengan_laporan: number; harga_terakhir: string | null; makro_terakhir: string | null; hsc_terakhir: string | null
+    cakupan_laporan: CakupanLaporan
   }
+}
+export interface CakupanLaporan {
+  periode: string | null; emiten_aktif: number; sudah: number; belum: number; persen: number | null
+  sebaran: { label: string; jumlah: number }[]; kode_belum: string[]
 }
 
 // ---------- Statistik KPI ----------
