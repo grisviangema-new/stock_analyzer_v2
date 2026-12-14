@@ -7,6 +7,7 @@ import { BadgePeringatan, INPUT, Kolom, PilihEmiten } from '@/components/FormBan
 import WatchlistEditor from '@/components/WatchlistEditor'
 import PortofolioPanel from '@/components/PortofolioPanel'
 import RencanaPanel from '@/components/RencanaPanel'
+import AsetLainPanel from '@/components/AsetLainPanel'
 import { angka, persen, warnaTanda } from '@/lib/format'
 import { angkaInput, cekUrutanWatchlist } from '@/lib/rencanaHitung'
 import type { Emiten, SkenarioItem, Watchlist } from '@/lib/types'
@@ -226,6 +227,7 @@ export default function WatchlistPage() {
       </section>
 
       <PortofolioPanel />
+      <AsetLainPanel />
       <RencanaPanel />
     </div>
   )

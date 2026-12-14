@@ -1488,3 +1488,76 @@ class HalamanDokumenSerializer(serializers.ModelSerializer):
     class Meta:
         model = HalamanDokumen
         fields = '__all__'
+
+
+# ==========================================
+# ASET NON-SAHAM (kas, valas, deposito, obligasi, reksa dana, emas, ...)
+# ==========================================
+from .models import AsetLain  # noqa: E402
+
+
+class AsetLainSerializer(ModelCleanMixin, serializers.ModelSerializer):
+    jenis_display = display('jenis')
+    nilai_asal = serializers.SerializerMethodField(help_text="Jumlah x harga per unit, dalam mata uang aslinya.")
+    nilai_idr = serializers.SerializerMethodField(help_text="Nilai dalam Rupiah (memakai kurs untuk valas). Dipakai untuk alokasi.")
+    untung_rugi = serializers.SerializerMethodField()
+    untung_rugi_persen = serializers.SerializerMethodField()
+    bunga_bersih_per_tahun = serializers.SerializerMethodField(help_text="Bunga setelah pajak per tahun (Rp).")
+    bunga_berjalan = serializers.SerializerMethodField(help_text="Perkiraan bunga bersih yang sudah berjalan sejak tanggal mulai (Rp).")
+    nilai_saat_jatuh_tempo = serializers.SerializerMethodField(help_text="Pokok + bunga bersih sampai jatuh tempo (Rp).")
+    hari_ke_jatuh_tempo = serializers.SerializerMethodField()
+    peringatan = serializers.SerializerMethodField()
+    peringatan_tingkat = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AsetLain
+        fields = '__all__'
+        read_only_fields = ['created_at', 'updated_at']
+
+    def validate_mata_uang(self, nilai):
+        nilai = (nilai or 'IDR').strip().upper()
+        if len(nilai) != 3 or not nilai.isalpha():
+            raise serializers.ValidationError('Pakai kode 3 huruf, mis. IDR, USD, SGD.')
+        return nilai
+
+    def _hit(self, obj):
+        cache = self.context.setdefault('_aset_lain_hit', {})
+        if obj.pk not in cache or obj.pk is None:
+            cache[obj.pk] = rh.ringkas_aset_lain(
+                obj.jumlah, obj.harga_per_unit, obj.mata_uang, obj.kurs_idr, obj.nilai_modal_idr,
+                obj.bunga_persen, obj.pajak_bunga_persen,
+                # Bunga berjalan hanya untuk deposito (dibayar saat jatuh tempo); kupon obligasi dibayar berkala.
+                obj.tanggal_mulai if obj.jenis == 'DEPOSITO' else None, obj.tanggal_jatuh_tempo,
+                hari_ini=timezone.localdate(),
+            )
+        return cache[obj.pk]
+
+    def get_nilai_asal(self, obj):
+        return self._hit(obj)['nilai_asal']
+
+    def get_nilai_idr(self, obj):
+        return self._hit(obj)['nilai_idr']
+
+    def get_untung_rugi(self, obj):
+        return self._hit(obj)['untung_rugi']
+
+    def get_untung_rugi_persen(self, obj):
+        return self._hit(obj)['untung_rugi_persen']
+
+    def get_bunga_bersih_per_tahun(self, obj):
+        return self._hit(obj)['bunga_bersih_per_tahun']
+
+    def get_bunga_berjalan(self, obj):
+        return self._hit(obj)['bunga_berjalan']
+
+    def get_nilai_saat_jatuh_tempo(self, obj):
+        return self._hit(obj)['nilai_saat_jatuh_tempo']
+
+    def get_hari_ke_jatuh_tempo(self, obj):
+        return self._hit(obj)['hari_ke_jatuh_tempo']
+
+    def get_peringatan(self, obj):
+        return rh.peringatan_jatuh_tempo(self._hit(obj)['hari_ke_jatuh_tempo'])[1]
+
+    def get_peringatan_tingkat(self, obj):
+        return rh.peringatan_jatuh_tempo(self._hit(obj)['hari_ke_jatuh_tempo'])[0]

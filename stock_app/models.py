@@ -287,6 +287,73 @@ class RencanaInvestasi(TimeStampedModel):
         return f"{self.emiten.emiten} {self.get_jenis_display()} [{self.get_status_display()}]"
 
 
+class AsetLain(TimeStampedModel):
+    """Aset di luar saham untuk alokasi portofolio: kas/tabungan, valuta asing (USD dll.), deposito,
+    obligasi/SBN, reksa dana, emas, kripto, dan lainnya. Nilai Rupiah dihitung di serializer."""
+    JENIS_CHOICES = [
+        ('KAS', 'Kas / tabungan'),
+        ('VALAS', 'Valuta asing (USD, dll.)'),
+        ('DEPOSITO', 'Deposito'),
+        ('OBLIGASI', 'Obligasi / SBN / sukuk'),
+        ('REKSADANA', 'Reksa dana'),
+        ('EMAS', 'Emas'),
+        ('KRIPTO', 'Kripto'),
+        ('LAINNYA', 'Lainnya'),
+    ]
+    jenis = models.CharField(max_length=10, choices=JENIS_CHOICES, default='KAS')
+    nama = models.CharField(max_length=120, verbose_name="Nama", help_text="Contoh: Tabungan BCA, Deposito Mandiri 3 bulan, ORI025, Antam 10 gr")
+    institusi = models.CharField(max_length=120, blank=True, verbose_name="Bank / penerbit / tempat simpan")
+    mata_uang = models.CharField(max_length=3, default='IDR', help_text="Kode 3 huruf: IDR, USD, SGD, ...")
+    jumlah = models.DecimalField(
+        max_digits=20, decimal_places=4, validators=[MinValueValidator(Decimal('0'))],
+        verbose_name="Jumlah", help_text="Saldo / pokok / nominal dalam mata uangnya, atau jumlah unit (gram emas, unit reksa dana).",
+    )
+    harga_per_unit = models.DecimalField(
+        max_digits=20, decimal_places=4, null=True, blank=True, validators=[MinValueValidator(Decimal('0'))],
+        verbose_name="Harga per unit", help_text="Kosongkan bila jumlah sudah berupa uang. Isi untuk aset berunit: NAB/unit, harga emas per gram.",
+    )
+    kurs_idr = models.DecimalField(
+        max_digits=14, decimal_places=4, null=True, blank=True, validators=[MinValueValidator(Decimal('0.0001'))],
+        verbose_name="Kurs ke Rupiah", help_text="Wajib untuk mata uang selain IDR, mis. 1 USD = 16.300.",
+    )
+    nilai_modal_idr = models.DecimalField(
+        max_digits=20, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(Decimal('0'))],
+        verbose_name="Modal awal (Rp)", help_text="Opsional, untuk menghitung untung/rugi (mis. emas, reksa dana, USD).",
+    )
+    bunga_persen = models.DecimalField(
+        max_digits=6, decimal_places=3, null=True, blank=True, validators=PERSEN,
+        verbose_name="Bunga / kupon per tahun (%)",
+    )
+    pajak_bunga_persen = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True, validators=PERSEN,
+        verbose_name="Pajak bunga (%)", help_text="Deposito umumnya 20%, SBN/obligasi 10%.",
+    )
+    tanggal_mulai = models.DateField(null=True, blank=True, verbose_name="Tanggal mulai / beli")
+    tanggal_jatuh_tempo = models.DateField(null=True, blank=True, verbose_name="Tanggal jatuh tempo")
+    catatan = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['jenis', 'nama']
+        verbose_name = "Aset Lain (non-saham)"
+        verbose_name_plural = "Aset Lain (non-saham)"
+
+    def clean(self):
+        galat = {}
+        if (self.mata_uang or 'IDR').upper() != 'IDR' and self.kurs_idr is None:
+            galat['kurs_idr'] = 'Isi kurs ke Rupiah untuk mata uang selain IDR.'
+        if self.tanggal_mulai and self.tanggal_jatuh_tempo and self.tanggal_jatuh_tempo <= self.tanggal_mulai:
+            galat['tanggal_jatuh_tempo'] = 'Tanggal jatuh tempo harus setelah tanggal mulai.'
+        if galat:
+            raise ValidationError(galat)
+
+    def save(self, *args, **kwargs):
+        self.mata_uang = (self.mata_uang or 'IDR').strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.get_jenis_display()}: {self.nama}"
+
+
 class HargaSaham(models.Model):
     """Harga harian (OHLCV). Dasar untuk PER, PBV, dividend yield, dan alert watchlist."""
     emiten = models.ForeignKey(ProfilPerusahaan, on_delete=models.CASCADE, related_name='harga_harian')
