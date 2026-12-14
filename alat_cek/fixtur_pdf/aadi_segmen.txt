@@ -1,0 +1,246 @@
+37. SEGMEN OPERASI                                                            37. OPERATING SEGMENTS
+
+   Manajemen telah menentukan segmen operasi                                         Management has determined the operating segments
+   berdasarkan laporan yang ditelaah oleh Direksi, yang                              based on reports reviewed by the Board of Directors,
+   telah diidentifikasikan sebagai pengambil keputusan                               which has been identified as the Group’s chief
+   operasional utama Grup, dalam mengambil                                           operating decision maker, which makes strategic
+   keputusan strategis. Direksi mempertimbangkan                                     decisions. The Board of Directors considers the
+   operasi bisnis dari perspektif jenis bisnis yang terdiri                          business operation from a business type perspective,
+   dari pertambangan dan perdagangan batu bara,                                      which comprises coal mining and trading, logistics,
+   logistik, penyewaan aset ketenagalistrikan dan jasa                               electricity asset rental and its supporting services and
+   penunjangnya dan lain-lain (manajemen aset dan                                    others (asset management, etc.).
+   sebagainya).
+
+   Informasi segmen yang diberikan kepada Direksi                                    The segment information provided to the Board of
+   untuk pelaporan segmen diungkapkan sesuai dengan                                  Directors for the reportable segments disclosed in
+   ketentuan dalam PSAK, adalah sebagai berikut:                                     accordance with the provisions in SFAS, was as
+                                                                                     follows:
+                                                                        30 September 2026
+                                                                  Penyewaan aset
+                                                                  ketenagalistrikan
+                                                                      dan jasa
+                             Pertambangan                         penunjangnya/
+                                  dan                                Electricity
+                             perdagangan                            asset rental
+                               batu bara/                              and its
+                              Coal mining         Logistik/         supporting       Lain-lain/         Eliminasi/        Konsolidasi/
+                              and trading         Logistics           services        Others           Eliminations       Consolidated
+
+   Pendapatan di luar
+      segmen                         3,723,399        130,056              87,798           17,939                 -          3,959,192            External revenue
+   Pendapatan antar segmen                   -        288,808                   -           29,762          (318,570)                 -      Inter-segment revenue
+
+   Pendapatan usaha                  3,723,399        418,864              87,798           47,701          (318,570)         3,959,192                     Revenue
+
+   Beban pokok pendapatan        (2,787,729)          (223,798)           (26,476)          (20,074)         300,921         (2,757,156)            Cost of revenue
+
+   Beban penjualan dan                                                                                                                        Selling and marketing
+      pemasaran                        (66,802)               -                 -                 -                   -         (66,802)               expenses
+
+   Beban umum dan                                                                                                                          General and administration
+      administrasi                     (79,623)        (21,505)            (8,193)          (16,305)          11,175           (114,451)               expenses
+
+   Biaya keuangan                       (9,115)         (1,487)           (19,826)          (24,258)          14,736            (39,950)              Finance costs
+
+   Penghasilan keuangan                32,497            5,343              4,493            4,405           (13,225)            33,513             Finance income
+
+   Beban pajak penghasilan           (213,202)          (3,540)            (3,442)          (82,916)           2,796           (300,304)        Income tax expense
+
+   Laba periode berjalan              607,013         167,478              37,429           (60,200)           8,914            760,634          Profit for the period
+
+   Penyusutan dan                                                                                                                                  Depreciation and
+      amortisasi                       (30,873)        (39,737)           (21,103)           (4,946)         (10,710)          (107,369)            amortisation
+
+   30 September 2026                                                                                                                           30 September 2026
+   Aset segmen                       2,713,171        800,017           1,142,854         1,583,884          374,309          6,614,235            Segment assets
+   Investasi pada                                                                                                                                    Investments in
+      ventura bersama                  18,073             324                   -            7,374                    -          25,771           joint ventures
+
+   Total aset segmen                 2,731,244        800,341           1,142,854         1,591,258          374,309          6,640,006       Total segment assets
+
+   Liabilitas segmen                 1,300,062        200,799            811,173           711,794          (550,609)         2,473,219           Segment liabilities
+
+
+                                                        Lampiran 5/100 Schedule
+
+CATATAN ATAS LAPORAN KEUANGAN                                                                NOTES TO THE INTERIM CONSOLIDATED
+KONSOLIDASIAN INTERIM                                                                                      FINANCIAL STATEMENTS
+30 SEPTEMBER 2026 DAN 31 DESEMBER 2025                                                   30 SEPTEMBER 2026 AND 31 DECEMBER 2025
+(Dinyatakan dalam ribuan Dolar AS,                                                               (Expressed in thousands of US Dollars,
+kecuali dinyatakan lain)                                                                                        unless otherwise stated)
+
+37. SEGMEN OPERASI (lanjutan)                                                   37. OPERATING SEGMENTS (continued)
+   Informasi segmen yang diberikan kepada Direksi                                      The segment information provided to the Board of
+   untuk pelaporan segmen diungkapkan sesuai                                           Directors for the reportable segments disclosed in
+   dengan ketentuan dalam PSAK, adalah sebagai                                         accordance with the provisions in SFAS, was as
+   berikut: (lanjutan)                                                                 follows: (continued)
+                                                                         30 September 2025
+                                                                   Penyewaan aset
+                                                                   ketenagalistrikan
+                                                                       dan jasa
+                               Pertambangan                        penunjangnya/
+                                    dan                               Electricity
+                               perdagangan                           asset rental
+                                 batubara/                              and its
+                                Coal mining        Logistik/         supporting       Lain-lain/        Eliminasi/        Konsolidasi/
+                                and trading        Logistics           services        Others          Eliminations       Consolidated
+
+   Pendapatan di luar
+      segmen                         3,448,282         139,838                    -         21,008                 -          3,609,128            External revenue
+   Pendapatan antar segmen                   -         284,313                    -         38,954          (323,267)                 -      Inter-segment revenue
+
+   Pendapatan usaha                  3,448,282         424,151                    -         59,962          (323,267)         3,609,128                     Revenue
+
+   Beban pokok pendapatan            (2,730,206)       (206,187)                  -         (23,991)         294,517         (2,665,867)            Cost of revenue
+
+   Beban penjualan dan                                                                                                                        Selling and marketing
+      pemasaran                         (51,302)               -                  -                -                  -         (51,302)               expenses
+
+   Beban umum dan                                                                                                                          General and administration
+      administrasi                      (87,303)        (31,293)            (2,618)         (14,981)          15,683           (120,512)               expenses
+
+   Biaya keuangan                       (21,217)         (2,243)                (24)        (45,889)          24,198            (45,175)              Finance costs
+
+   Penghasilan keuangan                 51,389            5,393              2,000            6,063          (21,844)            43,001             Finance income
+
+   Beban pajak penghasilan            (153,930)          (5,186)                15           (4,789)           6,202           (157,688)        Income tax expense
+
+   Laba periode berjalan               477,066         182,404              (1,281)            602            (3,922)           654,869          Profit for the period
+
+   Penyusutan dan                                                                                                                                  Depreciation and
+      amortisasi                        (27,453)        (33,895)               (176)         (5,320)         (20,951)           (87,795)            amortisation
+
+   31 Desember 2025                                                                                                                             31 December 2025
+   Aset segmen                       2,096,039         773,381            746,512          991,200           336,036          4,943,168             Segment assets
+   Investasi pada entitas                                                                                                                             Investments in
+      asosiasi dan                                                                                                                               associates and
+      ventura bersama                  754,920              417                   -           7,771                   -         763,108            joint ventures
+
+   Total aset segmen                 2,850,959         773,798            746,512          998,971           336,036          5,706,276       Total segment assets
+
+   Liabilitas segmen                 1,172,243         186,227            488,450          816,301          (606,573)         2,056,648           Segment liabilities
+
+   Mayoritas aset tidak lancar Grup berada di Indonesia.                               The majority of the Group’s non-current assets are
+   Jumlah yang dilaporkan kepada Direksi sehubungan                                    located in Indonesia. The amounts provided to the
+   dengan jumlah aset dan liabilitas diukur dengan cara                                Board of Directors with respect to total assets and
+   yang konsisten dengan yang dilaporkan dalam                                         liabilities are measured in a manner consistent with
+   laporan posisi keuangan konsolidasian interim.                                      the reporting in the interim consolidated statements
+                                                                                       of financial position.
+   Penjualan           berdasarkan     tujuan      adalah      sebagai                 Sales by destination were as follows:
+   berikut:
+                                                                      30 September
+                                                                   2026            2025
+
+   Domestik                                                        1,144,635              824,906                                                       Domestic
+   Ekspor                                                                                                                                                   Export
+   - Malaysia                                                        703,735              702,444                                                    Malaysia -
+   - India                                                           654,608              597,452                                                         India -
+   - Cina                                                            323,311              377,750                                                        China -
+   - Korea                                                           310,492              292,544                                                        Korea -
+   - Jepang                                                          296,338              331,868                                                       Japan -
+   - Hong Kong                                                       161,244               97,047                                                  Hong Kong -
+   - Filipina                                                        155,055              141,152                                                  Philippines -
+   - Lain-lain                                                       209,774              243,965                                                       Others -
+
+   Total                                                           3,959,192             3,609,128                                                             Total
+
+   Penjualan antar segmen dilakukan berdasarkan pada                                   Sales between segments are carried out at
+   harga di dalam kontrak. Pendapatan dari pihak                                       contracted prices. The revenue from external parties
+   eksternal yang dilaporkan kepada Direksi diukur                                     reported to the Board of Directors is measured in a
+   dengan cara yang sama sebagaimana disampaikan                                       manner consistent with that presented in profit or
+   pada laba rugi.                                                                     loss.
+
+
+                                                                           Lampiran 5/101 Schedule
+
+CATATAN ATAS LAPORAN KEUANGAN                                                                                            NOTES TO THE INTERIM CONSOLIDATED
+KONSOLIDASIAN INTERIM                                                                                                                  FINANCIAL STATEMENTS
+30 SEPTEMBER 2026 DAN 31 DESEMBER 2025                                                                               30 SEPTEMBER 2026 AND 31 DECEMBER 2025
+(Dinyatakan dalam ribuan Dolar AS,                                                                                           (Expressed in thousands of US Dollars,
+kecuali dinyatakan lain)                                                                                                                    unless otherwise stated)
+
+38. PERJANJIAN                       PENTING,                   IKATAN,                 DAN           38. SIGNIFICANT AGREEMENTS,                                       COMMITMENTS
+    KONTINJENSI                                                                                           AND CONTINGENCIES
+   a.   Perjanjian penambangan, pengangkutan,                                                                   a.     Coal mining, hauling, barging, transhipment
+        pemindahan batu bara, dan perjanjian terkait                                                                   and other related agreements
+        lainnya
+        AI, sebagai produsen batu bara, mengadakan                                                                     AI, as a coal producer, has entered into a number
+        sejumlah perjanjian penambangan batu bara.                                                                     of coal mining agreements. Under the
+        Berdasarkan perjanjian-perjanjian tersebut, AI                                                                 agreements, AI is required to pay contractors a
+        diharuskan membayar biaya sewa dan biaya                                                                       rental fee and a service fee, calculated on a
+        jasa kepada kontraktor, dihitung secara bulanan,                                                               monthly basis, based on a formula that includes
+        berdasarkan rumus yang meliputi jumlah batu                                                                    the amount of raw coal transported and
+        bara mentah yang diangkut dan overburden                                                                       overburden mined and transported. The
+        yang ditambang dan diangkut. Kontraktor akan                                                                   contractors will provide the equipment,
+        menyediakan sarana, mesin, perlengkapan, dan                                                                   machinery, appliances and other supplies
+        barang-barang lain yang diperlukan dan dalam                                                                   necessary and also in some instances may use
+        kondisi tertentu dapat menggunakan peralatan                                                                   AI’s own equipment for performing the mining
+        AI sendiri untuk melakukan jasa pertambangan                                                                   and transportation services and are required to
+        dan transportasi, dan diharuskan memenuhi                                                                      meet certain minimum production requirements.
+        persyaratan minimum produksi tertentu.
+        AI juga mengadakan perjanjian pengangkutan,                                                                    AI has also entered into coal barging, transport
+        transportasi, dan pemindahan batu bara dengan                                                                  and transhipment agreements with contractors to
+        kontraktor untuk menyediakan jasa transportasi                                                                 provide coal transportation services from AI’s
+        dari wilayah utama AI ke pelabuhan tujuan yang                                                                 main areas to certain port destinations and to
+        telah ditentukan dan menyediakan jasa floating                                                                 provide floating crane services from the
+        crane dari tongkang kontraktor ke kapal                                                                        contractors’ barge to customers’ vessels. AI is
+        pelanggan. AI diharuskan membayar biaya jasa                                                                   required to pay contractors a service fee,
+        kepada kontraktor, dihitung secara bulanan,                                                                    calculated on a monthly basis, based on a
+        berdasarkan suatu rumus yang meliputi jumlah                                                                   formula that takes into account the amount of
+        batu bara yang diangkut.                                                                                       coal transported.
+        Pada tanggal 31 Januari 2023, AI mengadakan                                                                    On 31 January 2023, AI entered into a fuel supply
+        perjanjian penyediaan bahan bakar minyak                                                                       agreement with PT Pertamina Patra Niaga,
+        dengan PT Pertamina Patra Niaga yang berlaku                                                                   which is effective until 30 September 2029. The
+        sampai dengan 30 September 2029. Perjanjian                                                                    agreement has been amended several times,
+        ini telah mengalami beberapa perubahan,                                                                        with the latest amendment dated 28 September
+        dengan perubahan terakhir melalui amandemen                                                                    2026 to revise certain provisions.
+        tertanggal 28 September 2026 untuk mengubah
+        beberapa ketentuan.
+        Berikut ini adalah pihak-pihak yang mengadakan                                                                 The following are counterparties of the Group’s
+        perjanjian dengan Grup:                                                                                        commitments:
+                                                                                                                   Tanggal
+                                                                                                                  perjanjian/
+                Kontraktor/                 Nomor perjanjian/                    Tipe perjanjian/                Agreement         Tanggal efektif/              Akhir periode perjanjian/
+                 Contractor                 Agreement number                     Agreement type                      date           Effective date                 Contract period end
+             PT Bukit Makmur                 3/AI-T00/II/2026                  Jasa pertambangan/                20 Februari/        1 April 2026              31 Desember/December 2030
+               Mandiri Utama                                                     Mining services                February 2026*)
+             SIS                           AI-SIS/OB&CM-2/2008                 Pengupasan lapisan                 3 Agustus/           1 Januari/                    30 September 2042
+                                                                                     tanah dan                   August 2009         January 2009
+                                                                             penambangan batu bara/
+                                                                             Stripping overburden and
+                                                                                    mining coal
+
+             SIS                              AI-SIS/CH-2/2008               Pengangkutan batu bara/              3 Agustus/          1 Januari/                     30 September 2042
+                                                                               Coal transportation               August 2009         January 2009
+
+             SIS                                        -                       Sewa alat berat/                  1 Oktober/          1 Oktober/                     30 September 2042
+                                                                              Heavy equipment rent               October 2012        October 2012
+
+             SIS                                        -                    Pengangkutan batu bara/              20 Januari/         1 April 2016                   30 September 2042
+                                                                               Coal transportation               January 2017
+
+             PT Mitrabahtera                Barge/AI-MBSS/2010-              Pengangkutan batu bara/              1 Oktober/          1 Oktober/                    30 September 2026**)
+               Segara Sejati                        2017                          Coal barging                   October 2010        October 2010
+               Tbk
+
+             PT Pertamina                         KTR-                          Pemasokan bahan                   31 Januari/         1 Februari/                    30 September 2029
+               Patra Niaga                 007/PNA000000/2023-                      bakar/                       January 2023        February 2023
+                                                   S0                             Fuel supply
+
+             PT Putra                          31/AI-NT/IV/2024                Jasa pertambangan/                16 April 2024        1 Januari/                     30 September 2027
+               Perkasa                                                           Mining services                                     January 2023
+               Abadi
+        *)
+             Perjanjian ini menggantikan perjanjian jasa pertambangan antara AI dengan PT Bukit Makmur Mandiri Utama tertanggal 29 Juni 2021 yang telah berakhir pada 31 Maret 2026./This agreement
+              replaces the mining services agreement between AI and PT Bukit Makmur Mandiri Utama dated 29 June 2021, which expired on 31 March 2026.
+        **)
+              Perjanjian ini sedang dalam proses perpanjangan./This agreement is in the process of extension.
+
+
+                                           Lampiran 5/102 Schedule
+
+CATATAN ATAS LAPORAN KEUANGAN                                      NOTES TO THE INTERIM CONSOLIDATED
+KONSOLIDASIAN INTERIM                                                            FINANCIAL STATEMENTS
+30 SEPTEMBER 2026 DAN 31 DESEMBER 2025                         30 SEPTEMBER 2026 AND 31 DECEMBER 2025
+(Dinyatakan dalam ribuan Dolar AS,                                     (Expressed in thousands of US Dollars,
+kecuali dinyatakan lain)                                                              unless otherwise stated)

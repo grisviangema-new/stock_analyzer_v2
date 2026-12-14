@@ -1,0 +1,69 @@
+.
+
+   (1) Faktor risiko keuangan                                      (1) Financial risk factors
+
+       a.   Risiko pasar                                                a.   Market risk
+
+            (i)   Risiko nilai tukar mata uang asing                         (i)   Foreign exchange risk
+
+                  Pembiayaan dan sebagian besar                                    The financing and the majority of the
+                  pendapatan dan pengeluaran operasi                               revenue and operating expenditure of
+                  dari entitas anak yang beroperasi dari                           the operating subsidiaries of the
+                  Perusahaan didenominasi dalam mata                               Company are denominated in US
+                  uang Dolar AS, yang secara tidak                                 Dollars, which indirectly represents a
+                  langsung merupakan lindung nilai alami                           natural hedging on exposure to
+                  (natural hedging) terhadap eksposur                              fluctuations in foreign exchange rates.
+                  fluktuasi nilai tukar mata uang asing.                           However, the Group is exposed to
+                  Namun, Grup memiliki eksposur                                    foreign exchange risk arising from
+                  terhadap risiko mata uang asing yang                             dividend payments to the shareholders
+                  timbul dari pembayaran dividen kepada                            and other operating expenses in
+                  pemegang saham dan biaya operasi                                 Rupiah.
+                  lainnya dalam mata uang Rupiah.
+
+
+                                                Lampiran 5/120 Schedule
+
+CATATAN ATAS LAPORAN KEUANGAN                                             NOTES TO THE INTERIM CONSOLIDATED
+KONSOLIDASIAN INTERIM                                                                   FINANCIAL STATEMENTS
+30 SEPTEMBER 2026 DAN 31 DESEMBER 2025                                30 SEPTEMBER 2026 AND 31 DECEMBER 2025
+(Dinyatakan dalam ribuan Dolar AS,                                            (Expressed in thousands of US Dollars,
+kecuali dinyatakan lain)                                                                     unless otherwise stated)
+
+41. MANAJEMEN RISIKO KEUANGAN (lanjutan)                         41. FINANCIAL RISK MANAGEMENT (continued)
+
+   (1) Faktor risiko keuangan (lanjutan)                            (1) Financial risk factors (continued)
+
+       a.   Risiko pasar (lanjutan)                                     a.   Market risk (continued)
+
+            (i)   Risiko nilai tukar mata uang asing                         (i)   Foreign exchange risk (continued)
+                  (lanjutan)
+
+                  Manajemen telah membuat kebijakan                                Management has created a policy to
+                  untuk mengelola risiko nilai tukar mata                          manage foreign currency exchange
+                  uang asing terhadap mata uang                                    rate risk against the functional currency
+                  fungsional perusahaan dalam Grup.                                of companies in the Group.
+
+                  Pada tanggal 30 September 2026, jika                             On 30 September 2026, if the Rupiah
+                  Rupiah melemah/menguat sebesar                                   weakens/strengthens by 10% against
+                  10% terhadap Dolar AS dengan semua                               the US Dollar with all variables
+                  variabel konstan, laba setelah pajak                             constant, profit after tax in the current
+                  dalam periode berjalan akan menjadi                              period will be lower US$4,222 or higher
+                  lebih rendah AS$4.222 atau menjadi                               US$5,160 (31 December 2025: lower
+                  lebih tinggi AS$5.160 (31 Desember                               US$814 or higher US$666), mainly due
+                  2025: lebih rendah AS$814 atau                                   to the translation of gains/losses on
+                  menjadi lebih tinggi AS$666), terutama                           cash and cash equivalents, restricted
+                  diakibatkan penjabaran keuntungan/                               time deposits, trade receivables, other
+                  kerugian translasi kas dan setara kas,                           investments,        concession      service
+                  deposito berjangka yang dibatasi                                 receivables, other non-current assets,
+                  penggunaannya,          piutang     usaha,                       trade payables, accrued expenses,
+                  investasi lain-lain, piutang jasa konsesi,                       bank loans, bonds payable, lease
+                  aset tidak lancar lain-lain, utang usaha,                        liabilities, loan from third parties, loans
+                  beban yang masih harus dibayar, utang                            from related parties, and other liabilities
+                  bank, utang obligasi, liabilitas sewa,                           and provisions.
+                  pinjaman dari pihak ketiga, pinjaman
+                  dari pihak berelasi dan liabilitas lain-lain
+                  dan provisi.
+
+            (ii) Risiko harga                                                (ii) Price risk
+
+                  

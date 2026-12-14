@@ -1,0 +1,23 @@
+# INFORMASI SEGMEN OPERASI [segmen]
+28. INFORMASI SEGMEN OPERASI                                               28.    OPERATING SEGMENT INFORMATION
+
+     Pada dasarnya Grup bergerak dalam satu                                       The Group principally operates in one operating
+     segmen operasi yaitu usaha kelapa sawit yang                                 segment which is palm oil business which are
+     tersebar di beberapa wilayah. Berikut ini adalah                             distributed across several regions. Below is the
+     informasi tambahan sehubungan dengan operasi                                 additional information regarding the operation of
+     Grup berdasarkan wilayah geografis:                                          the Group based on geographical area:
+                      Pendapatan bersih/              Laba bruto/               Laba tahun berjalan/               Total aset/
+                          Net revenue                Gross profit                Profit for the year              Total assets
+                     30/09/2026 30/09/2025      30/09/2026 30/09/2025          30/09/2026 30/09/2025        30/09/2026 31/12/2025       4
+
+     Sumatera         8,556,525     9,162,313    1,360,926     1,016,267         905,740      610,557        9,080,363    8,189,157          Sumatera
+     Kalimantan      11,577,066     9,899,548    2,434,550     1,731,138       1,563,134      939,772       18,350,016   22,603,471         Kalimantan
+     Sulawesi        14,013,557    12,005,784    1,110,193       576,173         755,429      267,636       12,730,815    8,608,874           Sulawesi
+
+                     34,147,148    31,067,645    4,905,669     3,323,578       3,224,303     1,817,965      40,161,194   39,401,502
+     Kantor pusat                                                                                                                           Head office
+       dan lainnya             -            -            -                -      (98,150)        (18,577)    1,358,065   (3,550,053)        and other
+
+     Eliminasi       (10,432,827) (8,948,929)     (532,507)         (61,085)   (1,150,797)    (686,974) (11,343,988) (8,804,345)            Eliminations
+
+                     23,714,321    22,118,716    4,373,162     3,262,493       1,975,356     1,112,414      30,175,271   27,047,104

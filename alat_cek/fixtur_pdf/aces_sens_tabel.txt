@@ -1,0 +1,12 @@
+mengurangi risiko mata uang asing.
+Tabel berikut ini menunjukkan sensitivitas kemungkinan perubahan tingkat pertukaran mata uang                The following table demonstrates the sensitivity to a reasonably changes of foreign currencies against Rupiah, with
+asing terhadap Rupiah, dengan asumsi veriabel lain konstan, dampak terhadap laba sebelum beban               all other variable held constant, with the effect to the consolidated income before corporate tax expense :
+pajak penghasilan sebagai berikut :
+                                                                             2026                                                  2025
+                                                                              Rp                                                    Rp
+Dampak Terhadap Laba Sebelum Pajak Penghasilan                                                                                                                                                  Effect on Income Before Income Tax
+      Kenaikan (1%)                                                               10,822,279,363                                              2,893,744,705                                                       Increase (1%)
+      Penurunan (1%)                                                             (10,822,279,363)                                            (2,893,744,705)                                                     Decrease (-1%)
+
+Tabel di bawah ini menggambarkan nilai tercatat dan nilai wajar dan liabilitas keuangan :                    The fair value of financial assets and liabilities and their carrying amounts are as follows :
+                                                                                            2026                                                             2025

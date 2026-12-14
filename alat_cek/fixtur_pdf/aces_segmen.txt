@@ -1,0 +1,58 @@
+# Informasi Segmen Pembuat keputusan dalam operasional adalah para Direksi Perusahaan. Para direksi melakukan The chief operating decision-maker of the company are the directors. Directors review the penelaahan terhadap pelaporan internal Perusahaan dan entitas anak untuk menilai kinerja dan subsidiar [segmen]
+39. Informasi Segmen                                                                                                                                                                                39. Segment Information
+Pembuat keputusan dalam operasional adalah para Direksi Perusahaan. Para direksi melakukan                 The chief operating decision-maker of the company are the directors. Directors review the Company's and
+penelaahan terhadap pelaporan internal Perusahaan dan entitas anak untuk menilai kinerja dan               subsidiaries' internal reporting in order to assess performance and allocate recources. Management has determined
+mengalokasikan sumber daya. Manajemen manentukan operasi segmen berdasarkan informasi ini.                 the operating segment based on this information.
+                                                                                                                          2026
+                                                                  Produk Perbaikan               Produk Gaya                             Produk                            Total
+                                                                      Rumah/                        Hidup/                             Permainan/
+                                                                 Home Improvement/                 Life Style                             Toys
+                                                                      Products                     Products                             Products
+                                                                         Rp                            Rp                                  Rp                               Rp
+
+Penjualan                                                             4,878,046,194,888           3,259,267,908,815                         469,284,638,380              8,606,598,742,083                                   Sales
+Biaya Konsinyasi                                                       (164,232,755,380)            (15,219,219,090)                       (123,297,173,575)              (302,749,148,045)                   Cost of Consignment
+Eliminasi Penjualan antar Segmen                                       (858,115,928,130)           (588,455,005,739)                                    -               (1,446,570,933,869)         Inter Segmen Sales Elimination
+Penjualan Konsolidasi - Bersih                                        3,855,697,511,378           2,655,593,683,986                         345,987,464,805              6,857,278,660,169                Consolidated Sales - Net
+
+Aset Segmen                                                           2,302,536,587,232           1,431,967,362,690                         170,043,816,700              3,904,547,766,622                        Segment Assets
+
+                                                                                                                43
+
+PT ASPIRASI HIDUP INDONESIA Tbk                                                                                                                                                       PT ASPIRASI HIDUP INDONESIA Tbk
+DAN ENTITAS ANAK                                                                                                                                                                                          AND SUBSIDIARY
+CATATAN ATAS LAPORAN KEUANGAN                                                                                                                                                     NOTES TO THE INTERIM CONSOLIDATED
+KONSOLIDASIAN INTERIM (Lanjutan)                                                                                                                                                     FINANCIAL STATEMENTS (Continued)
+Per 30 September 2026 (Tidak Diaudit) dan 31 Desember 2025 (Diaudit)                                                                                    As of September 30, 2026 (Unaudited) and December 31, 2025 (Audited)
+Serta untuk Periode Sembilan Bulan yang Berakhir                                                                                                                                        And for the Nine Month Periods Ended
+30 September 2026 dan 2025 (Tidak Diaudit)                                                                                                                                          September 30, 2026 and 2025 (Unaudited)
+(Dalam Rupiah Penuh)                                                                                                                                                                                          (In Full Rupiah )
+
+                                                                                                                            2025
+                                                                      Produk Perbaikan              Produk Gaya                           Produk                             Total
+                                                                          Rumah/                       Hidup/                           Permainan/
+                                                                     Home Improvement/                Life Style                           Toys
+                                                                          Products                    Products                           Products
+                                                                             Rp                           Rp                                Rp                                Rp
+
+Penjualan                                                                5,222,583,588,636           3,753,271,983,609                       381,082,693,833               9,356,938,266,078                                  Sales
+Biaya Konsinyasi                                                          (147,140,487,934)            (13,593,619,526)                     (101,901,622,620)               (262,635,730,080)                  Cost of Consignment
+Eliminasi Penjualan antar Segmen                                        (1,780,457,912,421)           (979,976,990,460)                                  -                (2,760,434,902,881)        Inter Segmen Sales Elimination
+Penjualan Konsolidasi - Bersih                                           3,294,985,188,281           2,759,701,373,623                       279,181,071,213               6,333,867,633,117               Consolidated Sales - Net
+
+Aset Segmen                                                              1,840,761,039,189           1,183,043,918,869                      148,332,603,708               3,172,137,561,766                         Segment Assets
+
+Rekonsiliasi pendapatan dan aset segmen sebagai berikut :                                                      Reconciliation of segment revenue and asset as follows :
+                                                                                2026                                                2025
+                                                                                 Rp                                                  Rp
+Penjualan                                                                                                                                                                                                                     Sales
+Total Penjualan untuk Laporan Segmen                                                8,606,598,742,083                                      9,356,938,266,078                                          Total Sales for Segmen Report
+Biaya Konsinyasi                                                                     (302,749,148,045)                                      (262,635,730,080)                                                   Cost of Consignment
+Eliminasi Penjualan antar Segmen                                                   (1,446,570,933,869)                                    (2,760,434,902,881)                                        Inter Segmen Sales Elimination
+Penjualan Konsolidasi - Bersih                                                      6,857,278,660,169                                      6,333,867,633,117                                               Consolidated Sales - Net
+
+Aset                                                                                                                                                                                                                       Assets
+Aset Segmen Dilaporkan                                                             3,904,547,766,622                                       3,172,137,561,766                                              Reported Segmen Assets
+Total yang Tidak Dapat Dialokasikan                                                5,465,968,883,525                                       6,232,658,593,392                                                       Total Unlocated
+Eliminasi Aset Antar Segmen                                                         (956,404,513,011)                                       (883,209,223,933)                                      Inter Segmen Assets Elimination
+Aset Konsolidasian                                                                 8,414,112,137,136                                       8,521,586,931,225                                                  Consolidated Asset

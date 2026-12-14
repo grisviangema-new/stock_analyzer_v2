@@ -1,0 +1,19 @@
+47. Aset dan Liabilitas Moneter Dalam Mata             47. Monetary Assets and Liabilities In Foreign
+                         Uang Asing                                             Currency
+
+                                                             30 September 2026/
+                                                             September 30, 2026                Ekuivalen/
+                                              Dolar AS/   Yen Jepang/   EURO Eropa/   Peso Filipina/   Equivalent
+                                Akun          US Dollar   Japanese Yen   European EURO   Philipina Peso   Rp    Accounts
+                         Aset                                                                                            Assets
+                         Kas dan Setara Kas      4,569,272   8,381,952      2,294     3,243,842   84,176,142,475   Cash and Cash Equivalent
+                         Total Aset - Bersih     4,569,272   8,381,952      2,294     3,243,842   84,176,142,475   Total Assets - Net
+
+
+                                                              31 Desember 2025
+                                                              December 31, 2025                Ekuivalen/
+                                              Dolar AS/   Yen Jepang/   EURO Eropa/   Peso Filipina/   Equivalent
+                                Akun          US Dollar   Japanese Yen   European EURO   Philipina Peso   Rp    Accounts
+                         Aset                                                                                            Assets
+                         Kas dan Setara Kas       648,911    8,386,124      2,337      969,573   12,115,318,589   Cash and Cash Equivalent
+                         Total Aset - Bersih      648,911    8,386,124      2,337      969,573   12,115,318,589    Total Assets - Net

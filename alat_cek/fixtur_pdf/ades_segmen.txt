@@ -1,0 +1,78 @@
+# PELAPORAN SEGMEN [segmen]
+31. PELAPORAN SEGMEN                                                31. SEGMENT REPORTING
+
+    Segmen Primer                                                          Primary Segment
+
+    Segmen primer Grup pada saat ini dikelompokkan                         The Group’s current primary segment is based on business
+    berdasarkan kegiatan usaha sebagai berikut: manufaktur air             activities as follows: manufacturing of water and food
+    dan makanan dan manufaktur serta perdagangan kosmetik.                 and manufacturing and trading of cosmetics. The
+    Informasi mengenai bentuk segmen primer Grup adalah                    information on the Group’s primary segment is as follows:
+    sebagai berikut:
+
+                                                                           2026
+                                                                                    Sewa dan Jasa
+                                         Makanan & Minuman/      Kosmetik/          Pemeliharaan/           Jumlah/
+                                          Food & Beverages       Cosmetics         Rent and Service          Total
+
+   Pendapatan Bersih                              1.711.743       1.527.070                    2.735        3.241.548        Net Revenue
+   Beban Pokok Pendapatan                        (1.045.906)       (612.387)                  (2.412)      (1.660.705)       Cost of Revenue
+   Laba Kotor                                       665.837         914.683                      323        1.580.843        Gross Profit
+
+   Beban yang Tidak Dapat Dialokasikan                                                                           (644.056)   Unallocated Expenses
+   Penghasilan Lain-lain - Bersih                                                                                 56.365     Other Income - Net
+   Penghasilan Keuangan                                                                                           38.200     Finance Income
+   Beban Keuangan                                                                                                   (923)    Finance Costs
+
+   Pajak Penghasilan                                                                                             (219.013)   Income Tax
+   Laba Bersih                                                                                                  811.416      Net Income
+
+   Informasi Lain:                                                                                                           Other Information :
+     Perolehan Aset Tetap                                                                                       1.045.993     Fixed Asset Acquisitions
+     Beban Penyusutan                                                                                              73.116     Depreciation Expenses
+
+
+                                                                           2025
+                                                  Makanan & Minuman/         Kosmetik/           Jumlah/
+                                                   Food & Beverages          Cosmetics            Total
+
+   Penjualan Bersih                                             596.031            590.300       1.186.331          Net Sales
+   Beban Pokok Penjualan                                       (354.854)          (218.331)       (573.185)         Cost of Goods Sold
+   Laba Kotor                                                   241.177            371.969         613.146          Gross Profit
+
+   Beban yang Tidak Dapat Dialokasikan                                                             (241.254)        Unallocated Expenses
+   Penghasilan Lain-lain - Bersih                                                                     4.838         Other Income - Net
+   Penghasilan Keuangan                                                                              24.482         Finance Income
+   Beban Keuangan                                                                                       (42)        Finance Costs
+   Pajak Penghasilan                                                                                (84.691)        Income Tax
+
+   Laba Bersih                                                                                     316.479          Net Income
+
+
+   Informasi Lain:                                                                                                  Other Information :
+     Perolehan Aset Tetap                                                                             119.616        Fixed Asset Acquisitions
+     Beban Penyusutan                                                                                  32.902        Depreciation Expenses
+
+
+                                                   Ekshibit E/58                                                          Exhibit E/58
+
+  PT AKASHA WIRA INTERNATIONAL Tbk DAN ENTITAS ANAK                   PT AKASHA WIRA INTERNATIONAL Tbk AND ITS SUBSIDIARY
+    CATATAN ATAS LAPORAN KEUANGAN KONSOLIDASIAN                          NOTES TO CONSOLIDATED FINANCIAL STATEMENTS
+ TANGGAL 30 SEPTEMBER 2026 DAN 31 DESEMBER 2025 DAN                      AS OF SEPTEMBER 30, 2026 AND DECEMBER 31, 2025
+  UNTUK PERIODE 9 BULAN YANG BERAKHIR PADA TANGGAL                           AND FOR THE NINE-MONTH PERIODS ENDED
+               30 SEPTEMBER 2026 and 2025                                           SEPTEMBER 30, 2026 and 2025
+ (Dinyatakan dalam Jutaan Rupiah, kecuali dinyatakan lain)             (Expressed in Millions of Rupiah, unless otherwise stated)
+
+31. PELAPORAN SEGMEN (Lanjutan)                                        31. SEGMENT REPORTING (Continued)
+
+   Segmen Sekunder                                                        Secondary Segment
+
+                                                         Pendapatan / Revenue
+                                                         2026             2025
+
+    Luar Negeri                                              24.317                16.199   Foreign
+    Dalam Negeri                                                                            Local
+    Jawa                                                 2.257.148           1.175.800      Java
+    Sumatera                                               461.149             236.150      Sumatera
+    Kalimantan                                             285.657             188.467      Kalimantan
+    Lain-lain                                              213.277             231.764       Others
+    Jumlah                                              3.241.548           1.848.380       Total

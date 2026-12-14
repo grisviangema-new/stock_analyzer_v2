@@ -1,0 +1,35 @@
+# Pendapatan Usaha [pendapatan_beban]
+29. Pendapatan Usaha                                                30.                                            29. Revenue
+                                                     30 September/              30 September/
+                                                     September 30,              September 30,
+                                                          2026                       2025
+                                                           Rp                         Rp
+       Properti                                                                                                                     Property
+         LRT City Bekasi Timur Eastern Green             3,127,465,964             18,575,201,655       LRT City Bekasi Timur Eastern Green
+         LRT City Sentul                                16,144,827,976             13,693,787,118                           LRT City Sentul
+         Adhi City Sentul                                2,432,432,432              8,546,352,988                           Adhi City Sentul
+         Cisauk Point                                                --             1,418,113,944                              Cisauk Point
+         Mega Graha Citra Perkasa                        1,481,400,000              1,575,000,000                 Mega Graha Citra Perkasa
+         Sub Jumlah                                     23,186,126,372             43,808,455,705                                 Sub Total
+       Operasi Bersama                                                                                                        Joint Operation
+         LRT City Jatibening (JO ACP - UJP)              1,008,158,624              9,467,424,407        LRT City Jatibening (JO ACP - UJP)
+         LRT City Ciracas (JO ACP - UJP)                             --            22,210,199,905          LRT City Ciracas (JO ACP - UJP)
+         Sub Jumlah                                      1,008,158,624             31,677,624,312                                  Sub Total
+       Hotel                                                                                                                          Hotel
+         Hotel GranDhika Jakarta                        57,907,071,887             53,921,794,402                  Hotel GranDhika Jakarta
+         Hotel GranDhika Medan                          18,368,236,868             16,749,687,480                   Hotel GranDhika Medan
+         Hotel GranDhika Semarang                       18,332,771,150             16,800,784,737                Hotel GranDhika Semarang
+         Sub Jumlah                                     94,608,079,905             87,472,266,619                                Sub Total
+       Sewa                                                                                                                           Lease
+         LRT City MTH                                      981,922,600              1,619,628,300                            LRT City MTH
+         Cisauk Point                                      968,878,777                966,265,600                             Cisauk Point
+         Sub Jumlah                                      1,950,801,377              2,585,893,900                                Sub Total
+       Jumlah                                          120,753,166,278            165,544,240,536                                      Total
+
+
+
+       Tidak terdapat pelanggan dengan nilai                              16.There are no customers with sales customer
+       pelanggan penjualan di atas 10% dari                                  value above 10% of net revenue for the
+       pendapatan neto untuk periode yang                                    periods ending September 30, 2026 and
+       berakhir pada tanggal 30 September 2026                               December 31, 2025.
+       dan 31 Desember 2025.

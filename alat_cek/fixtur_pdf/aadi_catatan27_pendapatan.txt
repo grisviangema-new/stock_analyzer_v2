@@ -1,0 +1,73 @@
+27. PENDAPATAN USAHA                                                            27. REVENUE
+                                                                  30 September
+                                                               2026            2025
+
+   Pihak ketiga:                                                                                                                                        Third parties:
+      Penjualan batu bara                                                                                                                            Sales of coal
+        Ekspor                                                  2,808,540              2,780,406                                                         Export
+        Domestik                                                  679,222                530,921                                                      Domestic
+
+      Sub-total                                                 3,487,762              3,311,327                                                         Sub-total
+
+      Logistik                                                                                                                                           Logistic
+        Domestik                                                                                                                                     Domestic
+           Pengerukan saluran                                       10,820                  13,434                                      Channel dredging
+           Layanan terminal bahan bakar                              7,736                  10,163                                   Fuel terminal services
+           Lain-lain                                                12,034                  12,064                                                  Others
+
+      Sub-total                                                     30,590                  35,661                                                       Sub-total
+
+      Lain-lain                                                                                                                                          Others
+        Domestik                                                    10,123                  11,279                                                    Domestic
+
+   Pihak berelasi:                                                                                                                                    Related parties:
+      Penjualan batu bara                                                                                                                            Sales of coal
+        Domestik                                                  229,620                133,139                                                      Domestic
+        Ekspor                                                      6,017                  3,816                                                         Export
+
+      Sub-total                                                   235,637                136,955                                                         Sub-total
+
+      Logistik                                                                                                                                       Logistic
+        Domestik                                                                                                                                 Domestic
+           Pengangkutan batu bara dan mineral                       78,670                  80,043                       Coal and mineral transportation
+           Layanan terminal batu bara                               14,785                  17,250                               Coal terminal services
+           Lain-lain                                                 6,011                   6,884                                               Others
+
+      Sub-total                                                     99,466               104,177                                                         Sub-total
+
+      Penyewaan aset ketenagalistrikan                                                                                               Electricity asset rental
+       dan jasa penunjangnya                                                                                                  and its supporting services
+        Domestik                                                                                                                                 Domestic
+           Penyewaan aset                                           77,439                            -                                    Asset rental
+           Operasi dan pemeliharaan aset                            10,359                            -               Asset operation and maintenance
+
+      Sub-total                                                     87,798                            -                                                  Sub-total
+
+           Lain-lain                                                                                                                                     Others
+           Domestik                                                     7,816                 9,729                                                   Domestic
+
+   Total                                                        3,959,192              3,609,128                                                                  Total
+
+
+
+CATATAN ATAS LAPORAN KEUANGAN                                            NOTES TO THE INTERIM CONSOLIDATED
+KONSOLIDASIAN INTERIM                                                                  FINANCIAL STATEMENTS
+30 SEPTEMBER 2026 DAN 31 DESEMBER 2025                               30 SEPTEMBER 2026 AND 31 DECEMBER 2025
+(Dinyatakan dalam ribuan Dolar AS,                                           (Expressed in thousands of US Dollars,
+kecuali dinyatakan lain)                                                                    unless otherwise stated)
+
+27. PENDAPATAN USAHA (lanjutan)                                 27. REVENUE (continued)
+
+   Rincian pelanggan yang memiliki transaksi                       Details of customers with revenue transactions that
+   pendapatan lebih dari 10% dari total pendapatan                 represent more than 10% of the total consolidated
+   usaha konsolidasian untuk periode sembilan bulan                revenue for the nine-month periods ended 30
+   yang berakhir pada tanggal 30 September 2026 dan                September 2026 and 2025 are as follows:
+   2025 adalah sebagai berikut:
+                                                     30 September
+                                                  2026            2025
+
+   Pihak ketiga:                                                                                                   Third parties:
+      TNB Fuel Services Sdn. Bhd.                   699,458           697,837                    TNB Fuel Services Sdn. Bhd.
+
+   Lihat Catatan 32 untuk informasi rincian transaksi dan          Refer to Note 32 for information on the details of
+   saldo dengan pihak berelasi.                                    transactions and balances with related parties.

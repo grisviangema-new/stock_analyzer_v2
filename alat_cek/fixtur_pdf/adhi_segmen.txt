@@ -1,0 +1,59 @@
+48. Segmen Operasi                                     48. Operating Segment
+                         Berikut   ini adalah segmen         operasi            The following are operating segment based
+                         berdasarkan segmen usaha:                              on business segment:
+                         1. Segmen Teknik dan Konstruksi terdiri                1. The Engineering and Construction
+                             dari bidang usaha jasa konstruksi sipil                segment consists of the civil construction
+                             api.                                                   railroads.
+
+
+
+                                                                      122
+
+                                                                                 30 September 2026
+                                                                                 September 30, 2026
+                                                  Teknik dan   Properti dan            Investasi dan
+                                                  Konstruksi/   Hospitality/            Konsesi/
+                                                 Engineering and   Property and   Manufaktur/   Investment and   Eliminasi/   Konsolidasian/
+                                                 Construction   Hospitality   Manufacture   Concession   Elimination   Consolidated
+                                                    Rp           Rp          Rp           Rp           Rp             Rp
+                         Pendapatan Usaha/ Revenues   4,679,702,927,878   249,556,237,185   246,401,274,799   196,393,778,864   1,629,273,219   5,373,683,491,945
+                         Beban Pokok Pendapatan/
+                                                  (3,967,912,472,662)   (192,502,867,661)   ( 211,081,716,776)   (118,906,136,773)   (6,700,068,237)
+                         Cost of Revenues                                                                           (4,497,103,262,108)
+                         Beban Usaha/ Operating Expenses   (160,144,854,422)   (35,372,474,578)   (41,584,627,580)   ( 8,383,762,254)   2,750,103,747   (242,735,615,087)
+                         Beban Usaha Tidak Dapat Dialokasikan/
+                         Un-allocated Operating Expenses   --         --           --          --             --     (313,109,292,565)
+                         Laba Usaha/ Profit from Operation   551,645,600,794   21,680,894,946   (6,265,069,557)   69,103,879,837   (2,320,691,271)   320,735,322,184
+                         Bagian Laba Ventura Bersama/
+                         Share of Profit of Joint Ventures   338,227,254,327   --   --         --       (5,754,213,329)   332,473,040,998
+                         Laba Bersih/ Net Income   4 47,623,745,849   (104,288,557,523)   4,116,958,836   2 9,860,838,197   (48,860,870,908)   1 5,342,821,887
+                         Aset Segmen/ Segment Asset   14,015,006,378,666   9,123,963,256,715   1 ,455,860,953,183   1,803,036,873,485   ( 12,639,480,027,316)   13,758,387,434,733
+                         Investasi Pada Perusahaan Asosiasi/
+                         Investment in Associated Companies   661,141,905,493   --   --        --             --      661,141,905,493
+                         Aset Tidak Dapat Dialokasikan/
+                         Unallocated Asset                --          --           --          --             --    12,320,720,569,909
+                         Total Aset/ Total Asset   14,708,067,700,673   9,123,963,256,715   1 ,455,860,953,183   1,803,036,873,485   ( 12,639,480,027,316)   26,772,169,326,649
+                         Liabilitas Segmen/ Segment Liabilities   13,530,843,074,145   8,718,391,905,428   769,567,891,647   416,624,250,199   (10,613,334,965,537)   12,822,092,155,882
+                         Liabilitas yang Tidak Dapat Dialokasikan/
+                                                          --          --           --          --             --     10,637,950,810,365
+                         Unallocated Liabilities
+                         Jumlah Liabilitas/ Total Liabilities   13,530,843,074,145   8,718,391,905,428   769,567,891,647   416,624,250,199   (10,613,334,965,537)   23,460,042,966,247
+
+                                                                            30 September 2025/ September 30, 2025
+                                                     Teknik dan   Properti dan          Investasi dan
+                                                    Konstruksi/   Hospitality/           Konsesi/
+                                                   Engineering and   Property and   Manufaktur/   Investment and   Eliminasi/   Konsolidasi/
+                                                    Construction   Hospitality   Manufacture   Concession   Elimination   Consolidated
+                                                      Rp           Rp          Rp          Rp          Rp             Rp
+                         Pendapatan Usaha/ Revenues   4,860,356,785,356   256,653,277,677   552,530,315,473   211,847,039,634   (227,092,425,597)   5,654,294,992,543
+                         Beban Pokok Pendapatan/
+                         Cost of Revenues            (4,270,818,293,980)   (183,666,649,349)   (460,451,396,542)   (132,995,897,596)   227,294,379,063
+                                                                                                                     (4,820,637,858,406)
+                         Aset Segmen/ Segment Asset   17,482,720,114,447   1 1,975,767,743,529   2,113,467,626,605   1,813,594,699,904   (17,005,167,394,372)   1 6,380,382,790,113
+                         Liabilitas Segmen/ Segment Liabilities   15,330,855,742,033   8,339,442,824,768   1,159,575,955,559   471,209,625,493   (10,911,709,408,023)   1 4,389,374,739,829
+
+                                                                      123
+
+                         Proyek-proyek yang dikerjakan Grup masih               Projects undertaken by the Group is still
+                         didominasi oleh proyek-proyek infrastruktur            dominated by infrastructure projects from the
+                         yang berasal dari Pemerintah Pusat dan                 Central Government and Local Government.

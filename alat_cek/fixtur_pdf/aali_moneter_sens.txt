@@ -1,0 +1,40 @@
+# ASET DAN LIABILITAS MONETER DALAM MATA 36. MONETARY ASSETS [mata_uang_asing]
+36. ASET DAN LIABILITAS MONETER DALAM MATA 36. MONETARY ASSETS                                                       AND       LIABILITIES      IN
+    UANG ASING                                 FOREIGN CURRENCIES
+
+      Saldo utama atas aset dan liabilitas moneter dalam                           The main balance of monetary assets and liabilities
+      mata uang asing adalah dolar AS, sedangkan saldo                             denominated      in     foreign    currency       is
+      mata uang asing lainnya disajikan dalam jumlah                               US dollar, while other foreign currencies balance
+      yang setara dengan dolar AS.                                                 are presented as US dollar equivalent.
+                                                  Mata uang                       Mata uang
+                                               asing lainnya/                   asing lainnya/
+                                   Dolar AS/   Other foreign      Dolar AS/      Other foreign         Setara Rupiah/
+                                  US Dollars      currencies     US Dollars       currencies         Rupiah equivalent
+                                  (dalam ribuan/in thousands)    (dalam ribuan/in thousands)      (dalam jutaan/in millions)
+                                          30/09/2026                     31/12/2025               30/09/2026     31/12/2025
+
+      Aset moneter                                                                                                                Monetary assets
+                                                                                                                                  Cash and cash
+      Kas dan setara kas             230,262            5,382         68,255                16     4,241,110      1,145,719        equivalents
+        Piutang usaha                 67,215                -         61,755                 -     1,209,729      1,036,379    Trade receivables
+                                     297,477            5,382        130,010                16     5,450,839      2,182,098
+      Liabilitas moneter                                                                                                       Monetary liabilities
+         Utang usaha dan                                                                                                     Trade payables and
+           liabilitas lain-lain          (279)             (4)         (1,418)              (4)       (5,091)       (23,858)    other liabilities
+      Jumlah aset                                                                                                               Total net monetary
+        moneter bersih               297,198            5,378        128,592                12     5,445,748      2,158,240               assets
+
+      Apabila kurs mata uang asing aset moneter bersih                             If the foreign exchange rate of the net monetary
+      pada tanggal 30 September 2026 menguat/                                      assets as at 30 September 2026 had strengthened/
+      melemah sebesar 10% terhadap Rupiah dengan                                   weakened by 10% against Rupiah with all other
+      asumsi     variabel  lainnya   tidak  mengalami                              variables held constant, the profit after tax of the
+      perubahan, maka laba setelah pajak Grup akan                                 Group would have increased/decreased by
+      naik/turun sebesar Rp 424.770 (31 Desember 2025:                             Rp 424,770 (31 December 2025: Rp 168,344).
+      Rp 168.344).
+
+
+
+CATATAN ATAS LAPORAN KEUANGAN                                                     NOTES TO THE CONSOLIDATED
+KONSOLIDASIAN                                                                             FINANCIAL STATEMENTS
+30 SEPTEMBER 2026 DAN 31 DESEMBER 2025                              30 SEPTEMBER 2026 AND 31 DECEMBER 2025
+(Dinyatakan dalam jutaan Rupiah, kecuali dinyatakan lain)           (Expressed in millions of Rupiah, unless otherwise

@@ -1,0 +1,247 @@
+# INFORMASI SEGMEN [segmen]
+32. INFORMASI SEGMEN                                               32. SEGMENT INFORMATION
+
+   Segmen Primer                                                       Primary Segments
+
+   Pada tanggal 30 September 2026 dan 2025, Grup                       As of September 30, 2026 and 2025, the Group
+   memiliki tiga segmen yang dapat dilaporkan sebagai                  has three reportable segments as follows:
+   berikut:
+   a. Jasa utamanya merupakan jasa pendukung                           a. Services mainly represent the Group’s
+        Grup untuk industri pertambangan mencakup                         support service for mining industries covering
+        jasa logistik dan jasa perawatan peralatan berat.                 the logistics service and heavy equipment
+                                                                          maintenance service.
+   b.   Pabrikasi utamanya melingkupi penjualan Grup                   b. Manufacturing mainly represents the Group’s
+        atas peralatan tambang, rekondisi komponen                        sales of mining equipment, recondition
+        peralatan tambang dan menyediakan jasa                            components for mining equipment, and
+        pengelasan on-site dan pemesinan.                                 provide on-site welding & machining
+                                                                          services.
+   c.   Kontraktor Tambang dan Tambang Batubara                        c. Mining contractors and coal mining
+        merupakan jasa solusi pertambangan, rekayasa                      represents services for mining solutions,
+        dan manajemen proyek serta pendapatan atas                        engineering and project management as well
+        tambang batu bara.                                                as revenue from coal mining.
+
+   Grup menentukan segmen yang dapat dilaporkan                        The Group determined their reportable segments
+   berdasarkan       cara   Pembuatan      Kebijakan                   based on how the Chief of Decision Maker
+   Operasional Utama (“PKOU”) mengelola bisnis,                        (“CODM”) manage the business, allocate
+   mengalokasikan       sumber   daya,    mengambil                    resources, make operating decisions and
+   keputusan operasi dan menilai kinerja operasional.                  evaluate operating performances. The CODM
+   PKOU menilai kinerja setiap segmen yang dapat                       evaluates the performance of each reportable
+   dilaporkan berdasarkan pendapatan segmen dan                        segment based on segment revenue and
+   beban segmen. Beban segmen meliputi beban                           segment expenses. Segment expenses include
+   pokok pendapatan dan beban operasional tertentu                     certain costs of revenues and operating expenses
+   yang secara langsung atau tidak langsung dapat                      that are directly or indirectly attributable to the
+   diatribusikan terhadap pendapatan segmen dimana                     segment revenues over which segment
+   manajer segmen memiliki wewenang pengendalian                       managers have direct discretionary control.
+   secara langsung.
+
+
+
+
+                                                            124
+
+
+PT ABM INVESTAMA TBK DAN ENTITAS ANAKNYA                                           PT ABM INVESTAMA TBK AND ITS SUBSIDIARIES
+            CATATAN ATAS LAPORAN                                                       NOTES TO THE INTERIM CONSOLIDATED
+     KEUANGAN KONSOLIDASIAN INTERIM                                                            FINANCIAL STATEMENTS
+  Tanggal 30 September 2026 dan untuk Periode                                       As of September 30, 2026 and for the Nine-Month
+   Sembilan Bulan yang Berakhir pada Tanggal                                                      Period Then Ended
+                     Tersebut                                                              (Expressed in United States Dollar,
+     (Disajikan dalam Dolar Amerika Serikat,                                                    Unless Otherwise Stated)
+
+
+32. INFORMASI SEGMEN (lanjutan)                                                     32. SEGMENT INFORMATION (continued)
+
+    Segmen Primer (lanjutan)                                                              Primary Segments (continued)
+
+
+                                       Periode Sembilan Bulan yang Berakhir pada Tanggal 30 September 2026 (Tidak Diaudit)/
+                                                     Nine-month Period Ended September 30, 2026 (Unaudited)
+
+                                                                    Kontraktor
+                                                                   Tambang dan
+                                                                     Tambang
+                                                                     Batubara/
+                                                                      Mining
+                                                                    Contractors
+                                      Jasa/         Pabrikasi/         and          Lain-lain/     Eliminasi/
+                                     Services      Manufacturing    Coal Mining      Others       Elimination           Neto/Net
+
+    Pendapatan dari kontrak                                                                                                               Revenue from contracts
+      dengan pelanggan                                                                                                                        with customers -
+      Pelanggan eksternal            137.687.801      16.190.593    593.471.603      71.175.202               -        818.525.199           External customers
+      Antar segmen                    13.286.640       2.009.668      7.044.347     159.640.625    (181.981.280)                 -                Inter-segment
+
+    Pendapatan dari kontrak                                                                                                                Revenue from contracts
+       dengan pelanggan              150.974.441      18.200.261    600.515.950     230.815.827    (181.981.280)       818.525.199              with customers
+    Beban pokok pendapatan           126.487.392      15.813.479    539.458.186     218.248.051    (179.777.081)       720.230.027                Cost of revenue
+
+    Laba bruto                        24.487.049       2.386.782     61.057.764      12.567.776      (2.204.199)         98.295.172                   Gross profit
+
+
+    Beban penjualan                                                                                                                                  Selling and
+      dan distribusi                                                                                                     (1.220.917)   distribution expenses
+    Beban umum                                                                                                                                      General and
+      dan administrasi                                                                                                  (48.206.796) administrative expenses
+    Pendapatan lainnya, bersih                                                                                           30.651.312           Other income, net
+                                                                                                                    ___________________
+
+    Laba usaha                                                                                                           79.518.771        Profit from operations
+
+    Bagian laba entitas asosiasi                                                                                         97.493.763 Share of profit of associates
+    Pendapatan dividen                                                                                                          791            Dividend income
+                                                                                                                                            Loss on disposal of
+    Rugi pelepasan investasi                                                                                            (15.797.217)                investment
+    Pendapatan keuangan - neto                                                                                            8.345.493      Finance income – net
+    Biaya keuangan                                                                                                      (52.507.665)           Finance charges
+
+    Laba sebelum pajak final                                                                                                                Profit before final tax
+      dan pajak penghasilan                                                                                            117.053.936             and income tax
+
+    Beban pajak final                                                                                                      (649.115)             Final tax expense
+
+    Laba sebelum pajak penghasilan                                                                                     116.404.821        Profit before income tax
+
+    Beban pajak penghasilan                                                                                             (13.685.237)           Income tax expense
+
+    Laba periode berjalan                                                                                              102.719.584            Profit for the period
+
+                                                                                                                                              Other comprehensive
+    Penghasilan komprehensif lain                                                                                       (10.678.931)                   income
+
+    Total penghasilan komprehensif                                                                                                           Total comprehensive
+      periode berjalan                                                                                                   92.040.653       income for the period
+
+
+    Segmen aset                      197.218.987      20.751.815   1.805.177.551    569.296.390    (497.178.469)     2.095.266.274                 Segment assets
+
+    Segmen liabilitas                 78.297.215       8.041.615   1.192.266.589     76.286.045    (216.552.749)     1.138.338.715               Segment liabilities
+
+    Informasi lainnya:                                                                                                                          Other information:
+    Belanja modal                      8.323.212         306.699     83.441.481       3.584.959        (237.125)         95.419.226           Capital expenditures
+
+    Biaya depresiasi dan                                                                                                                          Depreciation and
+       amortisasi                      6.620.995         809.194    100.599.836       1.480.819                 -      109.510.844         amortization expense
+
+
+
+
+                                                                         125
+
+
+PT ABM INVESTAMA TBK DAN ENTITAS ANAKNYA                                           PT ABM INVESTAMA TBK AND ITS SUBSIDIARIES
+            CATATAN ATAS LAPORAN                                                       NOTES TO THE INTERIM CONSOLIDATED
+     KEUANGAN KONSOLIDASIAN INTERIM                                                            FINANCIAL STATEMENTS
+  Tanggal 30 September 2026 dan untuk Periode                                       As of September 30, 2026 and for the Nine-Month
+   Sembilan Bulan yang Berakhir pada Tanggal                                                      Period Then Ended
+                     Tersebut                                                              (Expressed in United States Dollar,
+     (Disajikan dalam Dolar Amerika Serikat,                                                    Unless Otherwise Stated)
+
+
+32. INFORMASI SEGMEN (lanjutan)                                                     32. SEGMENT INFORMATION (continued)
+
+    Segmen Primer (lanjutan)                                                              Primary Segments (continued)
+                                       Periode Sembilan Bulan yang Berakhir pada Tanggal 30 September 2025 (Tidak Diaudit)/
+                                                     Nine-month Period Ended September 30, 2025 (Unaudited)
+
+                                                                    Kontraktor
+                                                                   Tambang dan
+                                                                     Tambang
+                                                                     Batubara/
+                                                                      Mining
+                                                                    Contractors
+                                      Jasa/         Pabrikasi/         and          Lain-lain/     Eliminasi/
+                                     Services      Manufacturing    Coal Mining      Others       Elimination           Neto/Net
+
+    Pendapatan dari kontrak                                                                                                                Revenue from contracts
+      dengan pelanggan -                                                                                                                       with customers -
+      pelanggan eksternal            140.464.607      22.635.401    566.486.832      52.061.779                 -      781.648.619          external customers
+    Pendapatan dari kontrak                                                                                                                Revenue from contracts
+      dengan pelanggan -                                                                                                                        with customers -
+      antar segmen                    14.838.173       2.947.707        435.482     187.443.276   (205.664.638)                      -            inter-segment
+
+    Pendapatan dari kontrak                                                                                                                Revenue from contracts
+       dengan pelanggan              155.302.780      25.583.108    566.922.314    239.505.055    (205.664.638)        781.648.619                with customers
+    Beban pokok pendapatan           128.183.152      22.203.702    545.895.841    227.658.504    (203.596.154)      (720.345.045)               Cost of revenue
+
+    Laba bruto                        27.119.628       3.379.406     21.026.473      11.846.551      (2.068.484)         61.303.574                   Gross profit
+
+
+    Beban penjualan                                                                                                                                 Selling and
+      dan distribusi                                                                                                    (1.443.219)   distribution expenses
+    Beban umum                                                                                                                                     General and
+      dan administrasi                                                                                                 (42.337.574) administrative expenses
+    Pendapatan lainnya                                                                                                  17.504.783                Other income
+    Beban lainnya                                                                                                       (2.383.538)            Other expenses
+                                                                                                                    ___________________
+
+    Laba usaha                                                                                                           32.644.026        Profit from operations
+
+    Bagian laba entitas asosiasi                                                                                        64.141.494 Share of profit of associates
+    Pendapatan Dividen                                                                                                         650            Dividend income
+    Pendapatan keuangan - neto                                                                                           2.994.256       Finance income - net
+    Biaya keuangan                                                                                                     (56.766.343)           Finance charges
+
+    Laba sebelum pajak final                                                                                                                Profit before final tax
+      dan pajak penghasilan                                                                                              43.014.083            and income tax
+
+    Beban pajak final                                                                                                     (622.329)             Final tax expense)
+
+    Laba sebelum pajak penghasilan                                                                                       42.391.754       Profit before income tax
+
+    Beban pajak penghasilan                                                                                                (183.643)           Income tax expense
+
+    Laba periode berjalan                                                                                                42.208.111           Profit for the period
+
+                                                                                                                                              Other comprehensive
+    Penghasilan komprehensif lain                                                                                           767.929                    income
+
+    Total penghasilan komprehensif                                                                                                           Total comprehensive
+      periode berjalan                                                                                                   42.976.040       income for the period
+
+
+    Segmen aset                      212.074.109      27.849.099   1.805.253.850    556.552.402    (522.707.583)     2.079.021.877                 Segment assets
+
+    Segmen liabilitas                 91.511.965      13.440.216   1.294.447.052     69.200.924    (254.809.216)     1.213.790.941               Segment liabilities
+
+    Informasi lainnya:                                                                                                                          Other information:
+    Belanja modal                     10.414.159         929.566     79.531.733       1.295.168                 -        92.170.626           Capital expenditures
+
+    Biaya depresiasi dan                                                                                                                          Depreciation and
+       amortisasi                      7.357.085       1.023.354    104.012.463       1.259.309                 -      113.652.211         amortization expense
+
+
+
+
+                                                                         126
+
+
+PT ABM INVESTAMA TBK DAN ENTITAS ANAKNYA                            PT ABM INVESTAMA TBK AND ITS SUBSIDIARIES
+            CATATAN ATAS LAPORAN                                        NOTES TO THE INTERIM CONSOLIDATED
+     KEUANGAN KONSOLIDASIAN INTERIM                                             FINANCIAL STATEMENTS
+  Tanggal 30 September 2026 dan untuk Periode                        As of September 30, 2026 and for the Nine-Month
+   Sembilan Bulan yang Berakhir pada Tanggal                                       Period Then Ended
+                     Tersebut                                               (Expressed in United States Dollar,
+     (Disajikan dalam Dolar Amerika Serikat,                                     Unless Otherwise Stated)
+
+
+32. INFORMASI SEGMEN (lanjutan)                                     32. SEGMENT INFORMATION (continued)
+
+   Informasi Geografis                                                   Geographic Information
+
+   Seluruh aset tidak lancar Grup berlokasi di Indonesia.                All of the Group non-current assets located in
+   Tabel berikut menyajikan penjualan berdasarkan                        Indonesia. The following table presents sales
+   lokasi pelanggan:                                                     based on the location of the customers:
+
+                                         Periode Sembilan Bulan yang Berakhir
+                                              pada Tanggal 30 September/
+                                          Nine-Month Period Ended September 30,
+
+                                                2026                  2025
+   Negara                                                                                                              Country
+   Indonesia                                   808.039.485           770.005.690                                      Indonesia
+   Mongolia                                      4.238.698             3.689.147                                       Mongolia
+   Singapura                                     2.755.277             7.335.842                                      Singapore
+   Lain - lain                                   3.491.739               617.940                                         Others
+   Total penjualan sesuai laporan                                                                Total sales per consolidated
+      laba rugi dan penghasilan                                                             statements of profit or loss and
+      komprehensif lain konsolidasian          818.525.199           781.648.619              other comprehensive income

@@ -1,0 +1,43 @@
+40. Aset dan Liabilitas Moneter Bersih dalam Mata          4 0. Net    Monetary    Assets    and    Liabilities
+                     Uang Asing                                                 Denominated in Foreign Currencies
+
+                     Berikut adalah posisi aset dan liabilitas moneter          The following table shows the Group’s monetary
+                     dalam mata uang asing Grup:                                assets and liabilities and foreign currencies:
+
+                                                    30 September/September 30, 2026   31 Desember/December 31, 2025
+                                                     Mata Uang                    Mata Uang
+                                                      Asing/        Ekuivalen/     Asing/       Ekuivalen/
+                                                      Foreign      Equivalent in   Foreign     Equivalent in
+                                                     Currency        US$          Currency        US$
+
+                      Aset                                                                                 Assets
+                       Kas dan setara kas   IDR     349.987.182.214   19.445.893   161.478.098.982   9 .622.101   Cash and cash equivalents
+                                            SGD            6 .088        4.760             -           -
+                                            MYR         1.300.187      318.752       6.769.358   1 .671.453
+                       Investasi                                                                             Investments
+                         Reksa dana         IDR       7.782.911.136    432.432     7.618.037.862   4 53.941    Mutual funds
+                         Currency linked investments SGD   31.391.090   24.544.430         -           -       Currency linked investments
+                       Piutang lain-lain    IDR       2.607.334.264    144.868     2.455.861.098   1 46.339   Other accounts receivable
+                       Aset lancar lain-lain   IDR            -             -       999.871.560    5 9.580   Other current assets
+                       Aset tidak lancar lain-lain   IDR   2.031.272.278   112.861   1.543.524.450   9 1.975   Other noncurrent assets
+                      Jumlah Aset                                    45.003.996                  12.045.389   Total Assets
+                      Liabilitas                                                                           Liabilities
+                       Pinjaman bank jangka pendek IDR   314.794.019.000   17.490.500   216.311.773.602   12.889.511   Short-term bank loans
+                       Utang usaha          IDR     195.505.740.726   10.862.637   234.317.600.952   13.962.436   Trade accounts payable
+                                            MYR         3.041.986      745.769        956.456      2 36.163
+                                            AUD               -             -          28.152      1 8.880
+                       Beban akrual         IDR     128.187.587.352   7.122.324    8.966.337.306   5 34.283   Accrued expenses
+                       Liabilitas sewa      IDR       4.540.247.472    252.264     7.080.829.260   4 21.930   Lease liabilities
+                                            MYR          623.702       152.906             -           -
+                       Pinjaman bank jangka panjang IDR   941.497.859.502   52.311.249   2.247.474.691.026   133.921.743   Long-term bank loans
+                       Pinjaman pihak berelasi   IDR          -             -     55.507.378.020   3 .307.554   Loans from a related party
+                       Utang lembaga keuangan                                                                Loans from non-bank
+                         bukan bank         IDR        851.125.420      47.290     1.020.194.562   6 0.791     financial institutions
+                       Utang lain-lain      IDR      84.810.967.512   4.712.244            -           -     Other Liabilities
+                      Jumlah Liabilitas                              93.697.183                 165.353.291   Total Liabilities
+                      Aset (Liabilitas) Bersih                       (48.693.187)              ( 153.307.902)   Net Assets (Liabilities)
+
+                     Pada tanggal 30 September 2026 dan 31                      As of September 30, 2026 and December 31,
+                     Desember 2025, kurs konversi yang digunakan                2025, the conversion rates used were disclosed
+                     diungkapkan pada Catatan 2 atas laporan                    in Note 2 to the consolidated financial
+                     keuangan konsolidasian.

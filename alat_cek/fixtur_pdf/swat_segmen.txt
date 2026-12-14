@@ -1,0 +1,193 @@
+33. INFORMASI SEGMEN                                                                 33.   SEGMENT INFORMATION
+
+   Informasi segmen Grup berdasarkan segmentasi produksi adalah                            The Group segment information based on segmentation in the
+   sebagai berikut:                                                                        form of production segment are as follow:
+
+
+                                                                       30 September 2026 / September 30, 2026
+                                                                 Kertas
+                          Karton                               berbentuk
+                      Bergelombang/       Kertas Berbentuk   kerucut/ Paper
+                       Corrugated         Pipa/ Paper Tube       Cone                        Kertas roll/ Paper roll           Eliminasi/ Elimination       Jumlah / Total
+   Penjualan/
+   Sales                              -                 -           1.108.452.660                                          0                            -         1.108.452.660
+
+
+   Beban Pokok
+   Penjualan/ Cost
+   of Good Sold                       -                 -         (22.478.241.194)                                     -                                -      (22.478.241.194)
+
+   Laba Bruto/
+   Gross Profit                       -                 -         (21.369.788.534)                                         -                            -      (21.369.788.534)
+
+
+   Beban Usaha/
+   Operating
+   Expense                            -                 -           1.752.487.777                                          -                            -         1.752.487.777
+
+
+   Rugi Operasi/
+   Operating Profit                   -                 -         (19.617.300.757)                                     -                                -      (19.617.300.757)
+
+
+   Penghasilan
+   Keuangan/
+   Finance Income                     -                 -                  44.667                                      -                                -               44.667
+   Beban
+   Keuangan/
+   Finance
+   Keuangan                           -                 -          (2.092.245.824)                                     -                                -       (2.092.245.824)
+
+   Rugi Sebelum
+   Pajak
+   Penghasilan/
+   Loss before
+   income tax                         -                 -         (21.709.501.914)                                     -                                -      (21.709.501.914)
+
+   Manfaat Pajak
+   Penghasilan/
+   Income Tax
+   Benefit                                                                                                                                                                   -
+   Rugi neto / Net
+   loss                                                                                                                                                        (21.709.501.914)
+   Penghasilan komprehensif
+   lain/ Other comprehensive
+   income                                                                                                                                                                    -
+
+
+   Jumlah rugi Komprehensif/
+   Total comprehensive loss                                                                                                                                    (21.709.501.914)
+
+   Aset segmen/
+   Segment
+   assets                             -                 -        370.954.004.214                                       -                                -      370.954.004.214
+   Aset yang Tidak
+   Dapat
+   Dialokasikan/
+   Unlocated
+   Assets                                                                                                                                                                    -
+   Jumlah Aset/ Total Assets                                                                                                                                   370.954.004.214
+
+   Liabilitas
+   Segmen/
+   Segment
+   Liabilities                        -                 -        380.199.873.717                                       -                                -      380.199.873.717
+
+   Liabilitas yang
+   Tidak Dapat
+   Dialokasikan/
+   Unlocated
+   Liabilities                                                                                                                                                               -
+   Jumlah Liabilitis/ Total Liabilities                                                                                                                        380.199.873.717
+
+
+
+
+
+
+
+
+PT SRIWAHANA ADITYAKARTA Tbk                                                                             PT SRIWAHANA ADITYAKARTA Tbk
+DAN ENTITAS ANAKNYA                                                                                                 AND ITS SUBSIDIARY
+Catatan atas Laporan Keuangan Konsolidasian                                                                   Notes to the Consolidated Financial Statements
+Pada Tanggal 30 September 2026 (Tidak Diaudit)                                                                          As of September 30, 2026 (Unaudited)
+Dan Untuk Periode Sembilan Bulan                                                                                                    And For The Nine-month
+Yang Berakhir Pada Tanggal Tersebut                                                                                                       Period Then Ended
+(Disajikan dalam Rupiah, kecuali Dinyatakan Lain)                                                               (Expressed in Rupiah, unless Otherwise Stated)
+
+
+33. INFORMASI SEGMEN (LANJUTAN)                                                       33.   SEGMENT INFORMATION (CONTINUED)
+
+                                                                        31 Desember 2025/ December 31, 2025
+
+                                                                  Kertas
+                          Karton                                berbentuk
+                      Bergelombang/       Kertas Berbentuk    kerucut/ Paper
+                       Corrugated         Pipa/ Paper Tube        Cone                       Kertas roll/ Paper roll     Eliminasi/ Elimination       Jumlah / Total
+   Penjualan/
+   Sales               51.717.406.255        2.230.134.581             24.531.960                       42.103.799.988          (30.848.688.650)          65.227.184.134
+
+
+   Beban Pokok
+   Penjualan/ Cost
+   of Good Sold       (73.040.928.990)      (3.110.266.478)            (34.213.600)                (58.720.239.954,10)            30.848.688.650        (104.056.960.372)
+
+   Laba Bruto/
+   Gross Profit       (21.323.522.735)        (880.131.897)             (9.681.640)                   (16.616.439.966)                            -      (38.829.776.238)
+
+
+   Beban Usaha/
+   Operating
+   Expense             (3.899.270.768)        (166.040.757)             (1.826.484)                    (3.134.764.554)                            -       (7.201.902.563)
+
+
+
+   Rugi Operasi/
+   Operating Profit   (25.222.793.503)      (1.046.172.654)            (11.508.124)                   (19.751.204.520)                            -      (46.031.678.801)
+
+
+   Penghasilan
+   Keuangan/
+   Finance Income           1.039.613               44.269                     487                            835.783                             -             1.920.152
+   Beban
+   Keuangan/
+   Finance
+   Keuangan            (1.574.605.660)         (67.050.670)              (737.572)                     (1.265.882.341)                            -       (2.908.276.243)
+
+   Rugi Sebelum
+   Pajak
+   Penghasilan/
+   Loss before
+   income tax         (26.796.359.550)      (1.113.179.055)            (12.245.209)                   (21.016.251.078)                            -      (48.938.034.892)
+
+
+   Manfaat Pajak
+   Penghasilan/
+   Income Tax
+   Benefit                                                                                                                                                   109.964.531
+   Rugi neto / Net
+   loss                                                                                                                                                  (48.828.070.361)
+
+   Penghasilan komprehensif lain/
+   Other comprehensive income                                                                                                                                439.063.368
+
+   Jumlah rugi Komprehensif/
+   Total comprehensive loss                                                                                                                              (48.389.006.993)
+
+   Aset segmen/
+   Segment
+   assets             399.215.528.282       16.999.601.352            186.999.271                    320.943.776.839           (342.701.307.234)         394.644.598.510
+   Aset yang Tidak
+   Dapat
+   Dialokasikan/
+   Unlocated
+   Assets                                                                                                                                                              -
+
+   Jumlah Aset/ Total Assets                                                                                                                             394.644.598.510
+
+   Liabilitas
+   Segmen/
+   Segment
+   Liabilities        311.893.555.068       13.281.212.089            146.096.189                    250.742.489.821           (193.882.387.069)         382.180.966.098
+
+   Liabilitas yang
+   Tidak Dapat
+   Dialokasikan/
+   Unlocated
+   Liabilities                                                                                                                                                         -
+   Jumlah Liabilitis/ Total Liabilities                                                                                                                  382.180.966.098
+
+
+
+
+
+
+
+
+PT SRIWAHANA ADITYAKARTA Tbk                                                                 PT SRIWAHANA ADITYAKARTA Tbk
+DAN ENTITAS ANAKNYA                                                                                     AND ITS SUBSIDIARY
+Catatan atas Laporan Keuangan Konsolidasian                                                     Notes to the Consolidated Financial Statements
+Pada Tanggal 30 September 2026 (Tidak Diaudit)                                                            As of September 30, 2026 (Unaudited)
+Dan Untuk Periode Sembilan Bulan                                                                                      And For The Nine-month
+Yang Berakhir Pada Tanggal Tersebut                                                                                         Period Then Ended
+(Disajikan dalam Rupiah, kecuali Dinyatakan Lain)                                                 (Expressed in Rupiah, unless Otherwise Stated)

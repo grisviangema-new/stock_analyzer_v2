@@ -1,0 +1,75 @@
+31. SEGMEN OPERASI                                         31. OPERATING SEGMENT
+
+                         Segmen dilaporkan atas produk dan jasa yang                Product and services from which reportable
+                         menghasilkan pendapatan                                    segments derive their revenues
+
+                         Berikut ini adalah operasional menurut setiap              The following summary describes the operations in
+                         segmen yang dapat dilaporkan:                              each of the reportable segments:
+
+                         a. Tanker minyak, FPSO dan FSO menyediakan                a. Oil, FPSO and FSO tankers provide maritime
+                             pengangkutan laut minyak pelumas (bahan                   transportation of lubricating oil (base oil and
+
+                     31. SEGMEN OPERASI (Lanjutan)                             31. OPERATING SEGMENT (Continued)
+
+                         Aset dan liabilitas segmen                                Segment assets and liabilities
+
+                                                               30/09/2026          31/12/2025
+                                                                   US$                 US$
+                         Aset segmen                                                                              Segment assets
+                         Minyak, FPSO dan FSO                     2 72.413.158       1 99.209.572                Oil, FPSO and FSO
+                         Gas                                       63.489.436         29.259.063                              Gas
+                         Lainnya                                     2 08.521          3.555.067                           Others
+                         Total                                    3 36.111.115       2 32.023.702                           Total
+                         Eliminasi                                          -                  -                      Elimination
+                         Aset tidak dapat dialokasikan            2 12.365.673       1 36.983.626               Unallocated assets
+                         Konsolidasian                            5 48.476.788       3 69.007.328                    Consolidated
+
+
+                                                               30/09/2026          31/12/2025
+                                                                  US$                 US$
+                         Liabilitas segmen                                                                     Segment Liabilities
+                         Minyak, FPSO dan FSO                     13.343.946          12.608.110                Oil, FPSO and FSO
+                         Gas                                       5.848.659           1.419.098                             Gas
+                         Lainnya                                   3.358.372           1.577.888                           Others
+                         Total                                    22.550.977          15.605.096                            Total
+                         Eliminasi                                         -                   -                      Elimination
+                         Liabilitas yang tidak dapat dialokasi   2 42.421.393        1 50.134.094            Unallocated liabilities
+                         Konsolidasian                           2 64.972.370        1 65.739.190                    Consolidated
+
+
+                          Berikut ini merupakan analisa pendapatan dan hasil       The following is an analysis of the Group’s revenue
+                          segmen Grup berdasarkan segmen dilaporkan:               and results by reportable segments:
+
+                                                         Pendapatan segmen/           Laba (rugi) segmen/
+                                                          Segment revenues           Segment profit (loss)
+                                                      (Sembilan bulan/Nine-month)   (Sembilan bulan/Nine-month)
+                                                       2026           2025           2026         2025
+                                                        US$            US$            US$          US$
+                         Minyak, FPSO dan FSO        169.287.052      103.438.185   95.344.238   27.406.298           Oil, FPSO and FSO
+                         Gas                          10.777.927          684.411   (6.772.798)   (1.164.562)                     Gas
+                         Lainnya                       3.116.607        3.745.425    2.370.199      943.949                    Others
+                         Total                       183.181.586      1 07.868.021   90.941.639   27.185.685                    Total
+                         Eliminasi                            -         (577.402)          -             -                 Elimination
+                         Konsolidasian               183.181.586      1 07.290.619   90.941.639   27.185.685              Consolidated
+                         Beban administrasi                                         (7.311.830)   (5.042.283)    Administrative expenses
+                         Laba sebelum pajak                                        80.121.308    12.784.900            Profit before tax
+
+                      31. SEGMEN OPERASI (Lanjutan)                            31. OPERATING SEGMENT (Continued)
+
+                         Segmen geografis                                           Geographic segment
+
+                                                                         30/09/2026
+                                                             Singapura dan Marshall/   Eliminasi/   Konsolidasi/
+                                                Indonesia    Singapore and Marshall   Eliminated   Consolidated
+                                                   US$               US$               US$            US$
+                         Pendapatan ekstern      183.181.586                  -              -      183.181.586     External revenues
+                         Pendapatan antar segmen    516.906                   -        (516.906)            -   Inter-segment revenues
+                         Total                   183.698.492                  -        (516.906)    183.181.586               Total
+
+                                                                         30/09/2025
+                                                             Singapura dan Marshall/   Eliminasi/   Konsolidasi/
+                                                Indonesia    Singapore and Marshall   Eliminated   Consolidated
+                                                   US$               US$               US$            US$
+                         Pendapatan ekstern       9 9.924.101          7.366.518             -      107.290.619     External revenues
+                         Pendapatan antar segmen         -                    -              -              -   Inter-segment revenues
+                         Total                    9 9.924.101          7.366.518             -      107.290.619               Total

@@ -1,0 +1,22 @@
+              sebagai berikut:                                                          before income tax as follows:
+
+                                                                    (Penurunan)/Kenaikan
+                                                                     Laba Sebelum Pajak
+                                          Kenaikan/                     Penghasilan /
+                                        (Penurunan) /               (Decrease)/Increase in
+              Variabel               Increase/(Decrease)               Profit Before Tax                        Variable
+    30 September 2026                                                                                           September 30, 2026
+    Nilai tukar Dolar AS                  1%/(1%)                        US$ 135.449/                    Exchange rate of US Dollar
+     terhadap Rupiah                                                    (US$ 135.449)                              against Rupiah
+    Nilai tukar Dolar AS                  1%/(1%)                       (US$ 10.111)/                    Exchange rate of US Dollar
+     terhadap Euro Eropa                                                  US$ 10.111                     Against European Rupiah
+    Nilai tukar Dolar AS                  1%/(1%)                         US$36.392/                     Exchange rate of US Dollar
+     terhadap Dolar Australia                                            (US$36.392)                     against Australian Rupiah
+    Nilai tukar Dolar AS                  1%/(1%)                          US$2.494/                     Exchange rate of US Dollar
+     terhadap Dolar Singapura                                             (US$2.494)                      against Singapore Dollar
+
+    31 Desember 2025                                                                                            December 31, 2025
+    Nilai tukar Dolar AS                  1%/(1%)                       US$194.156/                      Exchange rate of US Dollar
+     terhadap Rupiah                                                    (US$194.156)                                against Rupiah
+    Nilai tukar Dolar AS                  1%/(1%)                       (US$37.849)/                     Exchange rate of US Dollar
+     terhadap Euro Eropa                                                  US$37.849                       Against European Rupiah
