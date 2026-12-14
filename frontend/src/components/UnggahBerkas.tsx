@@ -8,7 +8,7 @@ import type { BerkasImporRespons, JenisBerkas, TugasImporRespons } from '@/lib/t
 const ukuran = (b: number) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
 const waktu = (t: number) => new Date(t * 1000).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
 
-/** Unggah satu atau beberapa berkas langsung dari browser; berkas disimpan di folder 'file import' dan diimpor tanpa menjalankan skrip. */
+/** Unggah satu atau beberapa berkas langsung dari browser; berkas disimpan di folder '../file import' dan diimpor tanpa menjalankan skrip. */
 export default function UnggahBerkas({ sibuk }: { sibuk: boolean }) {
   const qc = useQueryClient()
   const input = useRef<HTMLInputElement>(null)
@@ -70,7 +70,7 @@ export default function UnggahBerkas({ sibuk }: { sibuk: boolean }) {
   return (
     <Card judul="Unggah berkas (tanpa menjalankan skrip)">
       <p className="mb-3 text-sm text-slate-600">
-        Pilih jenis berkas, seret atau pilih filenya, lalu tekan <b>Unggah &amp; impor</b>. Berkas disimpan di folder <code className="rounded bg-slate-100 px-1">file import/…</code> yang sama
+        Pilih jenis berkas, seret atau pilih filenya, lalu tekan <b>Unggah &amp; impor</b>. Berkas disimpan di folder <code className="rounded bg-slate-100 px-1">../file import/…</code> yang sama
         dengan yang dibaca skrip, lalu hanya berkas itu yang diimpor. Boleh beberapa berkas sekaligus (maks. 30).
       </p>
       <div className="flex flex-wrap gap-1.5">

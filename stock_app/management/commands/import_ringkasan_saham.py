@@ -1,4 +1,4 @@
-"""Impor file Ringkasan Saham harian IDX (semua kolom) dari 'file import/file ringkasan saham'.
+"""Impor file Ringkasan Saham harian IDX (semua kolom) dari '../file import/file ringkasan saham'.
 
   python manage.py import_ringkasan_saham                    # semua .xlsx di folder itu (urut nama = urut tanggal)
   python manage.py import_ringkasan_saham --kering           # simulasi, tidak menyimpan
@@ -14,15 +14,15 @@ from datetime import date
 
 from django.core.management.base import BaseCommand, CommandError
 
-from stock_app.folder_impor import folder_impor
-from stock_app.impor_pasar import impor_ringkasan_dari_path
+from stock_app.management.folder_impor import folder_impor
+from stock_app.management.impor_pasar import impor_ringkasan_dari_path
 
 
 class Command(BaseCommand):
     help = "Impor Ringkasan Saham harian IDX ke tabel Ringkasan Perdagangan."
 
     def add_arguments(self, parser):
-        parser.add_argument('--folder', help="Folder berisi xlsx (default: <proyek>/file import/file ringkasan saham).")
+        parser.add_argument('--folder', help="Folder berisi xlsx (default: <induk proyek>/file import/file ringkasan saham).")
         parser.add_argument('--file', help="Satu file xlsx.")
         parser.add_argument('--tanggal', help="Tanggal data YYYY-MM-DD (bila tidak ada di nama file).")
         parser.add_argument('--perbarui-harga', action='store_true',

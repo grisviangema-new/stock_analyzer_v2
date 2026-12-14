@@ -1,0 +1,15 @@
+# Paket Python aplikasi. Dipasang otomatis oleh instal.bat / instal.ps1:
+#   .venv\Scripts\python -m pip install -r requirements.txt
+Django>=6.1,<6.2
+djangorestframework>=3.16
+django-filter>=25.1
+django-cors-headers>=4.6
+openpyxl>=3.1
+pdfplumber>=0.11
+numpy>=2.0
+# OCR untuk PDF hasil pindai (pengganti AI lokal). Model OCR sudah termasuk di dalam paket.
+rapidocr-onnxruntime>=1.2
+# Opsional (hanya bila dipakai):
+#   cryptography / msoffcrypto-tool   membuka Cheat Sheet bersandi
+#   pandas, undetected-chromedriver    sync_profiles / unduh_laporan_idx (unduh dari situs IDX)
+#   psycopg[binary]                    sekali saja: pindahkan_ke_sqlite dari PostgreSQL lama

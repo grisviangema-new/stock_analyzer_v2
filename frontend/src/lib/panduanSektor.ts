@@ -1,6 +1,6 @@
 // Rujukan analisis bisnis per kelompok usaha (sama dengan "Kelompok usaha" pada profil emiten).
 // Isi adalah kerangka berpikir umum, bukan rekomendasi; angka patokan harus diperiksa ulang terhadap kondisi dan regulasi terbaru.
-// `kpi` pada metrik = kode DefinisiKPI (stock_app/kpi_seed.py) bila metrik itu bisa dicatat di menu Kinerja KPI.
+// `kpi` pada metrik = kode DefinisiKPI (stock_app/management/kpi_seed.py) bila metrik itu bisa dicatat di menu Kinerja KPI.
 
 export type SiklusSektor = 'Defensif' | 'Semi-siklikal' | 'Siklikal' | 'Pertumbuhan struktural'
 

@@ -1,4 +1,4 @@
-"""Impor file kepemilikan efek >5% (SID) IDX/KSEI dari 'file import/file data kepemilikan saham'.
+"""Impor file kepemilikan efek >5% (SID) IDX/KSEI dari '../file import/file data kepemilikan saham'.
 
   python manage.py import_kepemilikan                  # semua .xlsx di folder itu (urut nama = urut tanggal)
   python manage.py import_kepemilikan --kering         # simulasi: tampilkan perubahan yang AKAN dicatat
@@ -14,15 +14,15 @@ from datetime import date
 
 from django.core.management.base import BaseCommand, CommandError
 
-from stock_app.folder_impor import folder_impor
-from stock_app.impor_pasar import Galat, impor_kepemilikan_dari_path
+from stock_app.management.folder_impor import folder_impor
+from stock_app.management.impor_pasar import Galat, impor_kepemilikan_dari_path
 
 
 class Command(BaseCommand):
     help = "Impor kepemilikan saham >5% (SID); hanya perubahan yang dicatat."
 
     def add_arguments(self, parser):
-        parser.add_argument('--folder', help="Folder berisi xlsx (default: <proyek>/file import/file data kepemilikan saham).")
+        parser.add_argument('--folder', help="Folder berisi xlsx (default: <induk proyek>/file import/file data kepemilikan saham).")
         parser.add_argument('--file', help="Satu file xlsx.")
         parser.add_argument('--tanggal', help="Tanggal posisi YYYY-MM-DD (bila tidak terbaca dari file).")
         parser.add_argument('--paksa', action='store_true', help="Izinkan mengimpor file yang lebih lama dari data tersimpan.")

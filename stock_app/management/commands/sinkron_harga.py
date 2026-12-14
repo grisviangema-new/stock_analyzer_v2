@@ -21,7 +21,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from ...harga_sumber import (
+from ..harga_sumber import (
     GalatSumber, ambil_harga_yahoo, jendela_minggu, pilih_penghapusan_tahun_lalu, ringkas_harga, tentukan_rentang,
 )
 from ...models import HargaSaham, ProfilPerusahaan

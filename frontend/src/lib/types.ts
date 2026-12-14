@@ -991,11 +991,11 @@ export interface KpiStatSeri {
 export interface KpiStatistikRespons { emiten: string; nama: string; kelompok_usaha: string; kpi: KpiStatSeri[] }
 
 
-// ---- Dokumen PDF (catatan laporan keuangan, laporan tahunan, surat) & temuan AI lokal
+// ---- Dokumen PDF (catatan laporan keuangan, laporan tahunan, surat)
 export interface DokumenPdf {
   id: number; emiten: number; emiten_kode: string; jenis: 'laporan_keuangan' | 'surat' | 'annual_report'; jenis_display: string
   tahun: number | null; periode: string; tanggal_periode: string | null; judul: string; nama_berkas: string; jumlah_halaman: number
-  jumlah_catatan: number; jumlah_temuan: number
+  jumlah_catatan: number
 }
 export interface CatatanLaporan {
   id: number; emiten_kode: string; dokumen: number; nomor: number; judul_id: string; judul_en: string; kategori: string; penting: boolean
@@ -1004,7 +1004,3 @@ export interface CatatanLaporan {
 export interface BarisAngka { label: string; label_en: string; grup: string; nilai: number[] }
 export interface CatatanLaporanDetail extends CatatanLaporan { teks: string; teks_id: string; teks_en: string; baris_angka: BarisAngka[] }
 export interface HalamanDokumen { id: number; dokumen: number; nomor: number; bab: string; cuplikan: string; teks: string; teks_id: string; teks_en: string }
-export interface TemuanAI {
-  id: number; emiten_kode: string; dokumen: number; topik: string; topik_display: string; pernyataan: string; kutipan: string
-  halaman: number | null; angka: string[]; sumber: string; model: string
-}

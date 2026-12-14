@@ -6,7 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
-from .eps_hitung import laba_induk_disesuaikan
+from .management.eps_hitung import laba_induk_disesuaikan
 
 PERSEN = [MinValueValidator(Decimal('0')), MaxValueValidator(Decimal('100'))]
 
@@ -2109,7 +2109,7 @@ class NilaiMakro(TimeStampedModel):
 # --------------------------------------------------------------------------
 # Satu tabel per kelompok usaha (pertambangan, perkebunan, properti, retail, dst), OneToOne ke LaporanKeuangan.
 # Berisi data operasional yang tidak ada di laba rugi/neraca (volume, harga per ton, gerai, bed, dll).
-# Kelas di bawah dibangkitkan dari stock_app/sektoral_katalog.py (lihat alat_cek/buat_model_sektoral.py).
+# Kelas di bawah dibangkitkan dari stock_app/management/sektoral_katalog.py (lihat stock_app/management/alat_cek/buat_model_sektoral.py).
 # Kolom 'uang' memakai mata uang & skala laporan induk; rasio turunannya dihitung di sektoral.py.
 # ==========================================================================
 
@@ -2498,7 +2498,7 @@ class KepemilikanLimaPersen(TimeStampedModel):
 
 
 # ==========================================
-# DOKUMEN PDF: catatan laporan keuangan, surat penjelasan, laporan tahunan, temuan AI lokal
+# DOKUMEN PDF: catatan laporan keuangan, surat penjelasan, laporan tahunan
 # ==========================================
 class DokumenPdf(TimeStampedModel):
     """Satu berkas PDF yang diimpor (laporan keuangan lengkap dengan catatannya, surat penjelasan BEI, atau laporan tahunan)."""
@@ -2526,7 +2526,7 @@ class DokumenPdf(TimeStampedModel):
 
 
 class HalamanDokumen(models.Model):
-    """Teks tiap halaman PDF (untuk pencarian & AI). teks = hasil layout apa adanya; teks_id/teks_en = kolom kiri/kanan bila dua kolom."""
+    """Teks tiap halaman PDF (untuk pencarian; halaman hasil pindai dibaca dengan OCR). teks = hasil layout apa adanya; teks_id/teks_en = kolom kiri/kanan bila dua kolom."""
     dokumen = models.ForeignKey(DokumenPdf, on_delete=models.CASCADE, related_name='halaman')
     nomor = models.IntegerField()
     bab = models.CharField(max_length=40, blank=True)
@@ -2567,25 +2567,3 @@ class CatatanLaporan(TimeStampedModel):
 
     def __str__(self):
         return f"{self.emiten.emiten} catatan {self.nomor}: {self.judul_id}"
-
-
-class TemuanAI(TimeStampedModel):
-    """Temuan hasil analisis AI lokal; hanya yang kutipan & angkanya lolos verifikasi terhadap teks sumber yang disimpan."""
-    dokumen = models.ForeignKey(DokumenPdf, on_delete=models.CASCADE, related_name='temuan_ai')
-    emiten = models.ForeignKey(ProfilPerusahaan, on_delete=models.CASCADE, related_name='temuan_ai')
-    topik = models.CharField(max_length=30)
-    pernyataan = models.TextField()
-    kutipan = models.TextField(help_text="Kutipan harfiah dari dokumen sumber")
-    halaman = models.IntegerField(null=True, blank=True)
-    angka = models.JSONField(default=list, blank=True)
-    sumber = models.CharField(max_length=60, blank=True)
-    model = models.CharField(max_length=60, blank=True)
-
-    class Meta:
-        verbose_name = "Temuan AI"
-        verbose_name_plural = "Temuan AI (terverifikasi)"
-        ordering = ['emiten__emiten', 'dokumen', 'topik', 'halaman']
-        indexes = [models.Index(fields=['emiten', 'topik'], name='stock_app_t_emiten__ta_idx')]
-
-    def __str__(self):
-        return f"{self.emiten.emiten} {self.topik} hlm {self.halaman}"

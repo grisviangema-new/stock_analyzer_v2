@@ -20,7 +20,6 @@ import SwotKartu, { adaSwot } from '@/components/SwotKartu'
 import ValuasiRingkas from '@/components/ValuasiRingkas'
 import CatatanPdfPanel from '@/components/CatatanPdfPanel'
 import HargaGrafik from '@/components/HargaGrafik'
-import SorotanDokumen from '@/components/SorotanDokumen'
 import { href } from '@/lib/router'
 import { hitungMos } from '@/lib/analisisHitung'
 
@@ -204,8 +203,6 @@ function Ringkasan({ kode, onBukaValuasi, onBukaCatatan, onBukaTimeline, onBukaK
             </Card>
 
             <ValuasiTerakhir kode={kode} harga={keAngka(d.harga_terakhir?.close)} tglHarga={d.harga_terakhir?.tanggal} onBuka={onBukaValuasi} />
-
-            <SorotanDokumen kode={kode} />
 
             {d.hsc && (
               <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">

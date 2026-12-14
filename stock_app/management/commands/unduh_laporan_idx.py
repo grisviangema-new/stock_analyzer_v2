@@ -1,4 +1,4 @@
-"""Unduh laporan keuangan Excel (XBRL) TERBARU dari IDX ke folder "file import/file lk excel", lalu perbarui database dari file itu.
+"""Unduh laporan keuangan Excel (XBRL) TERBARU dari IDX ke folder "../file import/file lk excel", lalu perbarui database dari file itu.
 
   python manage.py unduh_laporan_idx --kode SWAT,CASS      # satu atau beberapa emiten
   python manage.py unduh_laporan_idx                        # semua emiten aktif di database (lama; ada jeda antar permintaan)
@@ -23,8 +23,8 @@ from django.core.management.base import BaseCommand, CommandError
 
 import os
 
-from stock_app import unduh_idx as U
-from stock_app.folder_impor import folder_impor
+from stock_app.management import unduh_idx as U
+from stock_app.management.folder_impor import folder_impor
 from stock_app.models import ProfilPerusahaan
 
 URL_HALAMAN = "https://www.idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan"
@@ -53,7 +53,7 @@ PESAN_BLOKIR = ("IDX menolak permintaan (Cloudflare). Selesaikan captcha di jend
 
 
 class Command(BaseCommand):
-    help = "Unduh laporan keuangan Excel terbaru dari IDX ke 'file import/file lk excel' lalu impor ke database."
+    help = "Unduh laporan keuangan Excel terbaru dari IDX ke '../file import/file lk excel' lalu impor ke database."
 
     def add_arguments(self, parser):
         parser.add_argument('--kode', default='', help="Kode emiten dipisah koma (kosong = semua emiten aktif di database).")

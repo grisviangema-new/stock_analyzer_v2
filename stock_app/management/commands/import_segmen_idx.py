@@ -1,6 +1,6 @@
 """Impor catatan segmen dari file laporan keuangan IDX (xlsx) ke tabel Breakdown.
 
-  python manage.py import_segmen_idx              # semua file di folder "file import/file lk excel"
+  python manage.py import_segmen_idx              # semua file di folder "../file import/file lk excel"
   python manage.py import_segmen_idx --kering     # simulasi: tampilkan hasil baca, tidak menyimpan
   python manage.py import_segmen_idx --folder "D:\\data\\laporan"
 
@@ -19,9 +19,9 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from stock_app import idx_laporan as I
-from stock_app.folder_impor import folder_impor
-from stock_app import idx_segmen as S
+from stock_app.management import idx_laporan as I
+from stock_app.management.folder_impor import folder_impor
+from stock_app.management import idx_segmen as S
 from stock_app.models import LaporanKeuangan, LaporanKeuanganBreakdown
 
 
@@ -46,7 +46,7 @@ class Command(BaseCommand):
     help = "Impor catatan segmen (produk, domestik/ekspor, pelanggan, mata uang) dari file IDX ke Breakdown."
 
     def add_arguments(self, parser):
-        parser.add_argument('--folder', help="Folder berisi file (default: <proyek>/file import/file lk excel).")
+        parser.add_argument('--folder', help="Folder berisi file (default: <induk proyek>/file import/file lk excel).")
         parser.add_argument('--kering', action='store_true', help="Simulasi: baca & laporkan, tidak menyimpan.")
 
     def handle(self, *a, **o):

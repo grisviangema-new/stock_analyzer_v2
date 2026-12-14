@@ -24,7 +24,6 @@ import os
 import re
 import sys
 import threading
-import shutil
 from decimal import Decimal
 
 from django.conf import settings
@@ -32,14 +31,14 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Max, Q
 
-from stock_app import cheatsheet_xlsx as cs
-from stock_app.kpi_seed import KPI_AWAL
-from stock_app.makro_seed import muat_indikator_makro
+from stock_app.management import cheatsheet_xlsx as cs
+from stock_app.management.kpi_seed import KPI_AWAL
+from stock_app.management.makro_seed import muat_indikator_makro
 from stock_app.models import (
     DefinisiKPI, HargaSaham, IndikatorMakro, NilaiMakro, KlasifikasiIndustri, LaporanArusKas, LaporanKeuangan, LaporanLabaRugi, Neraca,
     NilaiKPI, ProfilPerusahaan, RingkasanKeuangan, RiwayatDividen,
 )
-from stock_app.office_dekripsi import DekripsiGagal, KataSandiSalah, buka_buffer
+from stock_app.management.office_dekripsi import DekripsiGagal, KataSandiSalah, buka_buffer
 
 CATATAN = "Impor Cheat Sheet"
 KODE_KPI_BANK = ('CAR', 'NIM', 'NPL_GROSS', 'NPL_NET', 'LDR', 'CASA', 'BOPO')
@@ -164,7 +163,7 @@ class Command(BaseCommand):
             if not os.path.exists(f):
                 raise CommandError(f"File tidak ditemukan: {f}")
             return f
-        from stock_app.folder_impor import folder_impor
+        from stock_app.management.folder_impor import folder_impor
         base = str(settings.BASE_DIR)
         for pola in ('*Cheat*Sheet*.xlsx', '*cheat*sheet*.xlsx'):
             hit = []
@@ -174,18 +173,11 @@ class Command(BaseCommand):
             hit = [h for h in hit if not os.path.basename(h).startswith('~$')]
             if hit:
                 return hit[0]
-        raise CommandError("File cheat sheet tidak ditemukan di 'file import/file cheat sheet'; pakai --file.")
+        raise CommandError("File cheat sheet tidak ditemukan di '../file import/file cheat sheet'; pakai --file.")
 
     def _cadangan(self):
-        cfg = settings.DATABASES['default']
-        if 'sqlite' not in cfg['ENGINE']:
-            self.stdout.write("DB bukan SQLite: cadangan dilewati (buat dump sendiri bila perlu).")
-            return
-        sumber = str(cfg['NAME'])
-        tujuan = f"{sumber}.cadangan-sebelum-cheatsheet"
-        if not os.path.exists(tujuan):
-            shutil.copy2(sumber, tujuan)
-            self.stdout.write(f"Cadangan database: {tujuan}")
+        from django.core.management import call_command
+        call_command('backup_database', catatan='sebelum-cheatsheet', stdout=self.stdout)
 
     # ------------------------------------------------------------------
     def _emiten(self, db, bank):

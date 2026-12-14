@@ -367,7 +367,7 @@ function PerbandinganKuartal({ semua, item, basis, mataUang }: {
     <Card judul={`Kuartal sebelumnya vs terbaru${sebelum ? ` (${sebelum.label} → ${terbaru.label})` : ''}`}>
       {!sebelum ? (
         <p className="text-sm text-slate-500">
-          Laporan kuartal sebelum {terbaru.label} ({labelQ(idxQ(terbaru) - 1)}) belum ada di database. Letakkan file laporannya di folder “file import/file laporan keuangan” lalu jalankan impor.
+          Laporan kuartal sebelum {terbaru.label} ({labelQ(idxQ(terbaru) - 1)}) belum ada di database. Letakkan file laporannya di folder “../file import/file laporan keuangan” lalu jalankan impor.
         </p>
       ) : (
         <>
@@ -472,7 +472,7 @@ function BagianQoQ({ semua, mataUang, unit }: { semua: PeriodeKeuangan[]; mataUa
         {butuhKuartalLalu.length > 0 && (
           <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-xs text-amber-800">
             Angka laba rugi/arus kas per kuartal belum bisa dihitung untuk: <b>{butuhKuartalLalu.join(', ')}</b>, karena laporan kuartal sebelumnya belum ada di database
-            (angka kuartal = kumulatif dikurangi kuartal sebelumnya). Neraca tetap tampil. Letakkan file laporan kuartal yang kurang di folder “file import/file lk excel” lalu jalankan impor.
+            (angka kuartal = kumulatif dikurangi kuartal sebelumnya). Neraca tetap tampil. Letakkan file laporan kuartal yang kurang di folder “../file import/file lk excel” lalu jalankan impor.
           </p>
         )}
       </Card>

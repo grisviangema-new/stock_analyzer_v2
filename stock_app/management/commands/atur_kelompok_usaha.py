@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 
 from django.core.management.base import BaseCommand
 
-from stock_app.kelompok_klasifikasi import KEUANGAN, tebak_kelompok
+from stock_app.management.kelompok_klasifikasi import KEUANGAN, tebak_kelompok
 from stock_app.models import ProfilPerusahaan
 
 
