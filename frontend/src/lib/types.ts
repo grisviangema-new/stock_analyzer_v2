@@ -569,6 +569,8 @@ export interface PeriodeKeuangan {
   yoy_basis?: 'periode_sama' | 'fy' | null
   fcf_perkiraan?: boolean
   tanpa_beban_bunga?: boolean
+  /** kurs Rp per 1 unit mata uang laporan yang dicantumkan emiten (laporan non-rupiah dari file IDX) */
+  kurs_laporan?: number | null
   /** diisi di frontend saat konversi: mata uang & kurs laporan asli */
   mata_uang_asli?: string
   kurs?: number | null

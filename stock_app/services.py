@@ -102,9 +102,11 @@ def hitung_pasar(emiten, harga, laporan):
         eps = ringkasan.eps_tahunan
         eps_adj = ringkasan.eps_tahunan_disesuaikan
         bvps = ringkasan.bvps
-        if laporan.mata_uang != 'IDR':     # laporan USD: ubah ke rupiah dengan kurs akhir periode (sama dengan tab Nilai Wajar)
-            from .management.analisis_cheatsheet import _kurs_pada, _kurs_usd
-            k = _kurs_pada(_kurs_usd(), laporan.periode_laporan)
+        if laporan.mata_uang != 'IDR':     # laporan USD: ubah ke rupiah dengan kurs dari laporan; cadangan kurs makro akhir periode
+            k = laporan.kurs_idr()
+            if k is None:
+                from .management.analisis_cheatsheet import _kurs_pada, _kurs_usd
+                k = _kurs_pada(_kurs_usd(), laporan.periode_laporan)
             eps = eps * Decimal(str(k)) if (eps is not None and k) else None
             eps_adj = eps_adj * Decimal(str(k)) if (eps_adj is not None and k) else None
             bvps = bvps * Decimal(str(k)) if (bvps is not None and k) else None

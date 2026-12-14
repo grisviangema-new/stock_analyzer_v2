@@ -85,8 +85,17 @@ const MAKS_SERI = 8
 
 type Tampilan = 'IDR' | 'USD' | 'asli'
 
-/** Konversi laporan IDR <-> USD dengan satu kurs USD/IDR (nilai uang dikali/dibagi kurs; rasio & jumlah saham tidak berubah). */
-function konversi(p: PeriodeKeuangan, target: Tampilan, kurs: number | null): PeriodeKeuangan {
+/** Kurs USD/IDR untuk satu periode: kurs isian pengguna; kalau tidak ada, kurs yang dicantumkan di laporan USD itu
+ *  (kurs konversi pada tanggal pelaporan, dari file IDX); kalau tidak ada juga, kurs terkini indikator makro. */
+function kursPeriode(p: PeriodeKeuangan, kursUmum: number | null, kursManual: number | null): number | null {
+  if (kursManual) return kursManual
+  if (p.mata_uang === 'USD' && p.kurs_laporan) return p.kurs_laporan
+  return kursUmum
+}
+
+/** Konversi laporan IDR <-> USD (nilai uang dikali/dibagi kurs; rasio & jumlah saham tidak berubah). */
+function konversi(p: PeriodeKeuangan, target: Tampilan, kursUmum: number | null, kursManual: number | null = null): PeriodeKeuangan {
+  const kurs = kursPeriode(p, kursUmum, kursManual)
   const bisa = (p.mata_uang === 'USD' || p.mata_uang === 'IDR') && target !== 'asli' && p.mata_uang !== target
   if (!bisa || !kurs) return { ...p, mata_uang_asli: p.mata_uang, kurs: null }
   const faktor = target === 'IDR' ? kurs : 1 / kurs
@@ -648,12 +657,15 @@ function Isi({ d }: { d: KeuanganRespons }) {
   const asli = d.periode ?? []
   const kursAsli = d.kurs?.nilai ?? null
   const kursManualAngka = Number(kursManual.replace(',', '.'))
-  const kursPakai = kursManual.trim() !== '' && kursManualAngka > 0 ? kursManualAngka : kursAsli
+  const kursIsian = kursManual.trim() !== '' && kursManualAngka > 0 ? kursManualAngka : null
+  const kursPakai = kursIsian ?? kursAsli
   const adaUsd = asli.some((p) => p.mata_uang === 'USD')
   const perluKurs = tampilan !== 'asli' && asli.some((p) => p.mata_uang !== tampilan)   // ada laporan yang harus dikonversi
+  // laporan USD yang mencantumkan kurs sendiri diterjemahkan dengan kurs itu (kecuali kurs diisi manual)
+  const kursDariLaporan = !kursIsian && tampilan === 'IDR' && asli.some((p) => p.mata_uang === 'USD' && p.kurs_laporan)
   const semua = useMemo(
-    () => hitungKuartal(asli.map((p) => konversi(p, tampilan, kursPakai))),
-    [asli, tampilan, kursPakai],
+    () => hitungKuartal(asli.map((p) => konversi(p, tampilan, kursAsli, kursIsian))),
+    [asli, tampilan, kursAsli, kursIsian],
   )
   // Grafik (laba rugi, neraca, arus kas, rasio) selalu satu titik per tahun = laporan terakhir tahun itu; kuartalan hanya di tab Q-o-Q, rentang bebas hanya di Tabel.
   const tahunan = useMemo(() => pilihPeriode(semua, 'tahunan'), [semua])
@@ -679,7 +691,7 @@ function Isi({ d }: { d: KeuanganRespons }) {
           opsi={[{ id: 'IDR', teks: 'Rupiah (IDR)' }, { id: 'USD', teks: 'Dolar AS (USD)' }, { id: 'asli', teks: 'Mata uang asli' }]} />
         {perluKurs && (
           <label className="text-xs text-slate-600">
-            Kurs USD/IDR (kosong = terkini)<br />
+            Kurs USD/IDR (kosong = {kursDariLaporan ? 'kurs laporan' : 'terkini'})<br />
             <input className="w-28 rounded-md border border-slate-300 px-2 py-1 text-sm" inputMode="decimal"
               value={kursManual} placeholder={kursAsli ? String(Math.round(kursAsli)) : 'isi kurs'} onChange={(e) => setKursManual(e.target.value)} />
           </label>
@@ -697,11 +709,17 @@ function Isi({ d }: { d: KeuanganRespons }) {
         <details className="rounded-md border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs text-sky-900">
           <summary className="cursor-pointer select-none">
             <b>Laporan asli: {(d.mata_uang_asli ?? []).join(' & ') || 'IDR'}.</b>{' '}
-            {perluKurs && kursPakai ? <>Tampil dalam {tampilan === 'IDR' ? 'rupiah' : 'dolar AS'}, kurs Rp {angka(kursPakai, 0)}. </> : null}
+            {perluKurs && kursDariLaporan ? <>Tampil dalam rupiah dengan kurs dari masing-masing laporan. </>
+              : perluKurs && kursPakai ? <>Tampil dalam {tampilan === 'IDR' ? 'rupiah' : 'dolar AS'}, kurs Rp {angka(kursPakai, 0)}. </> : null}
             <span className="underline">Rincian</span>
           </summary>
           <p className="mt-1.5">
-          {perluKurs && kursPakai
+          {perluKurs && kursDariLaporan
+            ? <>Laporan USD diterjemahkan ke rupiah dengan <b>kurs yang dicantumkan emiten di laporannya</b> (kurs konversi pada
+              tanggal pelaporan, lihat kolom &quot;Kurs dipakai&quot; di tab Tabel), jadi tiap periode memakai kursnya sendiri.
+              {kursAsli ? <> Periode tanpa kurs laporan memakai kurs terkini Rp {angka(kursAsli, 0)}.</> : null}
+              {' '}Isi kolom Kurs untuk memakai satu kurs bagi semua periode.</>
+            : perluKurs && kursPakai
             ? <>Ditampilkan dalam {tampilan === 'IDR' ? 'rupiah' : 'dolar AS'} dengan kurs USD/IDR <b>Rp {angka(kursPakai, 0)}</b>
               {kursManual.trim() !== '' && kursManualAngka > 0
                 ? ' (kurs isian Anda)'
@@ -756,6 +774,7 @@ export function TabelKeuangan({ kode, aksi }: { kode: string; aksi?: ReactNode }
   const d = q.data
   const asli = useMemo(() => (d?.tersedia ? d.periode ?? [] : []), [d])
   const kurs = d?.kurs?.nilai ?? null
+  const kursDariLaporan = tampilan === 'IDR' && asli.some((p) => p.mata_uang === 'USD' && p.kurs_laporan)
   const periode = useMemo(
     () => pilihPeriode(hitungKuartal(asli.map((p) => konversi(p, tampilan, kurs))), rentang),
     [asli, tampilan, kurs, rentang],
@@ -771,8 +790,9 @@ export function TabelKeuangan({ kode, aksi }: { kode: string; aksi?: ReactNode }
           opsi={[{ id: 'tahunan', teks: 'Tahunan' }, { id: 'semua', teks: 'Semua kuartal' }, { id: '8', teks: '8 laporan terakhir' }]} />
         <Pilihan label="Mata uang tampilan" nilai={tampilan} onUbah={setTampilan}
           opsi={[{ id: 'IDR', teks: 'Rupiah (IDR)' }, { id: 'USD', teks: 'Dolar AS (USD)' }, { id: 'asli', teks: 'Mata uang asli' }]} />
-        {butuhKurs && !kurs && <span className="text-xs text-amber-700">Belum ada kurs USDIDR; angka tetap dalam mata uang asli.</span>}
-        {butuhKurs && kurs && <span className="text-xs text-slate-500">Kurs USD/IDR Rp {angka(kurs, 0)} untuk semua periode.</span>}
+        {butuhKurs && kursDariLaporan && <span className="text-xs text-slate-500">Laporan USD memakai kurs dari laporannya masing-masing (lihat kolom Kurs dipakai).</span>}
+        {butuhKurs && !kursDariLaporan && !kurs && <span className="text-xs text-amber-700">Belum ada kurs USDIDR; angka tetap dalam mata uang asli.</span>}
+        {butuhKurs && !kursDariLaporan && kurs && <span className="text-xs text-slate-500">Kurs USD/IDR Rp {angka(kurs, 0)} untuk semua periode.</span>}
       </div>
   )
   return <BagianTabel periode={periode} judul="Tabel keuangan" aksi={aksi} atas={kontrol} />

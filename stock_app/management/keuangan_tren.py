@@ -247,7 +247,7 @@ def bangun_periode(daftar_raw, standar=True):
         item = {
             'laporan_id': raw.get('laporan_id'), 'tahun': raw['tahun'], 'periode': raw['periode'], 'bulan': bulan,
             'label': f"{raw['tahun']} {raw['periode']}", 'periode_laporan': raw.get('periode_laporan'),
-            'mata_uang': raw.get('mata_uang', 'IDR'), 'skala': raw.get('skala'),
+            'mata_uang': raw.get('mata_uang', 'IDR'), 'skala': raw.get('skala'), 'kurs_laporan': raw.get('kurs_laporan'),
             'laba_rugi': {k: _bulat(v, 2) for k, v in lr.items()},
             'neraca': {k: _bulat(v, 2) for k, v in nr.items()},
             'arus_kas': {k: _bulat(v, 2) for k, v in ak.items()},
@@ -381,7 +381,7 @@ def bangun_keuangan(emiten, limit=40):
     from ..models import LaporanKeuangan
     LR, NR, AK, RS = 'laporan_laba_rugi__', 'neraca__', 'laporan_arus_kas__', 'ringkasan__'
     rows = list(LaporanKeuangan.objects.filter(emiten=emiten).values(
-        'id', 'tahun', 'periode', 'periode_laporan', 'skala', 'mata_uang',
+        'id', 'tahun', 'periode', 'periode_laporan', 'skala', 'mata_uang', 'kurs_laporan',
         LR + 'penjualan', LR + 'cogs', LR + 'beban_operasional', LR + 'penyusutan_amortisasi', LR + 'beban_keuangan',
         LR + 'penghasilan_lainnya', LR + 'beban_lainnya', LR + 'laba_sebelum_pajak', LR + 'beban_pajak',
         LR + 'laba_bersih', LR + 'laba_bersih_induk',
@@ -407,6 +407,7 @@ def bangun_keuangan(emiten, limit=40):
         raw = {
             'laporan_id': r['id'], 'tahun': r['tahun'], 'periode': r['periode'],
             'periode_laporan': r['periode_laporan'], 'skala': r['skala'], 'mata_uang': r['mata_uang'],
+            'kurs_laporan': float(r['kurs_laporan']) if r['kurs_laporan'] else None,
             'penjualan': _kali(ambil(LR + 'penjualan', RS + 'pendapatan_total'), s),
             'cogs': _kali(r[LR + 'cogs'], s), 'beban_operasional': _kali(r[LR + 'beban_operasional'], s),
             'penyusutan_amortisasi': _kali(r[LR + 'penyusutan_amortisasi'], s),
