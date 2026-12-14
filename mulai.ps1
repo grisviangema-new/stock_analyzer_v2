@@ -52,8 +52,10 @@ function Tunggu-Port($port, $detik) {
 
 # --- Python (venv proyek bila ada)
 $py = Join-Path $root '.venv\Scripts\python.exe'
-if (-not (Test-Path $py)) {
-    Write-Host ".venv tidak ditemukan. Jalankan instal.bat (menu 1) dulu untuk memasang aplikasi." -ForegroundColor Red
+$venvOk = $false
+if (Test-Path $py) { try { & $py -c "import sys" 2>$null | Out-Null; $venvOk = ($LASTEXITCODE -eq 0) } catch { } }
+if (-not $venvOk) {
+    Write-Host ".venv tidak ada atau rusak (mis. disalin dari komputer lain). Jalankan instal.bat menu 2 untuk membuatnya ulang." -ForegroundColor Red
     exit 1
 }
 

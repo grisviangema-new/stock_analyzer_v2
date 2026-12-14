@@ -64,6 +64,15 @@ function Folder-Backup { return Path-Env 'BACKUP_DIR' (Join-Path $induk 'backup 
 # ------------------------------------------------------------------ Python & Node
 $py = Join-Path $root '.venv\Scripts\python.exe'
 
+function Venv-Sehat {
+    # .venv yang disalin dari komputer/pengguna lain menunjuk ke python.exe yang tidak ada (lihat .venv\pyvenv.cfg)
+    if (-not (Test-Path $py)) { return $false }
+    try {
+        & $py -c "import sys" 2>$null | Out-Null
+        return ($LASTEXITCODE -eq 0)
+    } catch { return $false }
+}
+
 function Cari-Python {
     foreach ($c in @(@('py', '-3.13'), @('py', '-3.12'), @('py', '-3'), @('python'))) {
         if (Ada $c[0]) {
@@ -104,6 +113,10 @@ function Pastikan-Node {
 
 function Pasang-Paket {
     Langkah "Lingkungan Python (.venv)"
+    if ((Test-Path $py) -and -not (Venv-Sehat)) {
+        Peringatan ".venv rusak (dibuat di komputer/pengguna lain; python aslinya tidak ada). Dibuat ulang."
+        Remove-Item -LiteralPath (Join-Path $root '.venv') -Recurse -Force
+    }
     if (-not (Test-Path $py)) {
         $c = Pastikan-Python
         & $c[0] @($c[1..9] | Where-Object { $_ }) -m venv (Join-Path $root '.venv')
@@ -176,7 +189,7 @@ function Pindahkan-FolderImpor {
 
 # ------------------------------------------------------------------ database
 function Pastikan-Venv {
-    if (-not (Test-Path $py)) { Galat "Paket belum terpasang. Jalankan menu 1 atau 2 dulu."; return $false }
+    if (-not (Venv-Sehat)) { Galat "Paket belum terpasang atau .venv rusak. Jalankan menu 2 (atau 1) dulu."; return $false }
     return $true
 }
 
