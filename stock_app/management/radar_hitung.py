@@ -84,3 +84,48 @@ def pertumbuhan_yoy(sekarang, lalu):
     if sekarang is None or lalu in (None, 0):
         return None
     return round((float(sekarang) - float(lalu)) / abs(float(lalu)) * 100, 1)
+
+
+URUT_PERIODE = {'Q1': 1, 'Q2': 2, 'Q3': 3, 'Q4': 4}
+
+
+def cakupan_laporan(baris, kode_aktif, maks_daftar=400):
+    """Seberapa banyak emiten aktif yang sudah punya laporan keuangan periode terbaru.
+
+    baris: iterable (kode, tahun, periode) semua laporan; kode_aktif: kumpulan kode emiten aktif.
+    Periode acuan = periode terbaru yang sudah dimiliki minimal 0,5% emiten aktif (min. 3), supaya satu-dua
+    laporan yang salah tanggal/terbit sangat awal tidak dijadikan acuan."""
+    terakhir = {}
+    for kode, tahun, periode in baris:
+        if kode not in kode_aktif:
+            continue
+        k = (tahun, URUT_PERIODE.get(periode, 0))
+        if kode not in terakhir or k > terakhir[kode]:
+            terakhir[kode] = k
+    n_aktif = len(kode_aktif)
+    per_periode = {}
+    for k in terakhir.values():
+        per_periode[k] = per_periode.get(k, 0) + 1
+    urut = sorted(per_periode, reverse=True)
+    acuan = None
+    for k in urut:
+        # emiten yang laporan terakhirnya periode k ATAU lebih baru
+        if sum(per_periode[x] for x in urut if x >= k) >= max(3, n_aktif * 0.005):
+            acuan = k
+            break
+    label = lambda k: f"Q{k[1]} {k[0]}" if k[1] else str(k[0])   # noqa: E731
+    sudah = sorted(kode for kode, k in terakhir.items() if acuan and k >= acuan)
+    belum = sorted(kode for kode in kode_aktif if not (acuan and terakhir.get(kode, (0, 0)) >= acuan))
+    sebaran = [{'label': label(k), 'jumlah': per_periode[k]} for k in urut[:4]]
+    lain = sum(per_periode[k] for k in urut[4:])
+    if lain:
+        sebaran.append({'label': 'lebih lama', 'jumlah': lain})
+    tanpa = n_aktif - len(terakhir)
+    if tanpa:
+        sebaran.append({'label': 'belum ada laporan', 'jumlah': tanpa})
+    return {
+        'periode': label(acuan) if acuan else None,
+        'emiten_aktif': n_aktif, 'sudah': len(sudah), 'belum': len(belum),
+        'persen': round(len(sudah) / n_aktif * 100, 1) if n_aktif else None,
+        'sebaran': sebaran, 'kode_belum': belum[:maks_daftar],
+    }

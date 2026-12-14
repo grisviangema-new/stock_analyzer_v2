@@ -3,7 +3,7 @@ import { useRadar, useRingkasanMakro } from '@/hooks/useApi'
 import { Badge, Card, KodeEmiten as Kode, Muat, SubTabs } from '@/components/ui'
 import { angka, persen, ringkas, tanggal, warnaTanda } from '@/lib/format'
 import { href } from '@/lib/router'
-import type { RadarLaporan, RadarPerubahan } from '@/lib/types'
+import type { CakupanLaporan, RadarLaporan, RadarPerubahan } from '@/lib/types'
 
 type Jendela = '1w' | '1m' | 'ytd'
 const JENDELA = [
@@ -51,6 +51,60 @@ function BarisLaporan({ l }: { l: RadarLaporan }) {
   )
 }
 
+/** Berapa emiten aktif yang sudah punya laporan keuangan periode terbaru, plus sebaran periode laporan terakhirnya. */
+function KelengkapanLaporan({ c }: { c: CakupanLaporan }) {
+  const [buka, setBuka] = useState(false)
+  if (!c.periode) {
+    return <Card judul="Kelengkapan laporan keuangan"><p className="text-sm text-slate-400">Belum ada laporan keuangan. Gunakan Impor Data → Laporan IDX.</p></Card>
+  }
+  const pct = c.persen ?? 0
+  const warna = pct >= 90 ? 'bg-emerald-500' : pct >= 50 ? 'bg-sky-500' : 'bg-amber-500'
+  const maks = Math.max(1, ...c.sebaran.map((s) => s.jumlah))
+  return (
+    <Card judul={`Kelengkapan laporan keuangan terakhir (${c.periode})`} className="lg:col-span-2"
+      aksi={<a href={href('/impor')} className="text-xs text-sky-700 hover:underline">Unduh / impor laporan →</a>}>
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-semibold tabular-nums text-slate-800">{c.sudah.toLocaleString('id-ID')}</span>
+            <span className="text-sm text-slate-500">dari {c.emiten_aktif.toLocaleString('id-ID')} emiten aktif sudah punya laporan {c.periode}</span>
+          </div>
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
+            <div className={`h-full ${warna}`} style={{ width: `${pct}%` }} />
+          </div>
+          <div className="mt-1 flex justify-between text-xs text-slate-500">
+            <span>{persen(pct, 1)} lengkap</span>
+            <span>{c.belum.toLocaleString('id-ID')} emiten belum</span>
+          </div>
+          {c.belum > 0 && (
+            <button type="button" onClick={() => setBuka(!buka)} className="mt-2 text-xs text-sky-700 hover:underline">
+              {buka ? 'Sembunyikan' : 'Lihat'} emiten yang belum punya laporan {c.periode}
+            </button>
+          )}
+        </div>
+        <div>
+          <div className="mb-1 text-xs font-semibold text-slate-500">Laporan terakhir yang dimiliki tiap emiten</div>
+          <ul className="space-y-1 text-sm">
+            {c.sebaran.map((s) => (
+              <li key={s.label} className="grid grid-cols-[9.5rem_minmax(0,1fr)_3.5rem] items-center gap-2">
+                <span className="text-slate-600">{s.label}</span>
+                <span className="h-2 rounded bg-slate-100"><span className={`block h-2 rounded ${s.label === c.periode ? 'bg-emerald-500' : s.label === 'belum ada laporan' ? 'bg-rose-400' : 'bg-slate-400'}`} style={{ width: `${(s.jumlah / maks) * 100}%` }} /></span>
+                <span className="text-right tabular-nums text-slate-700">{s.jumlah.toLocaleString('id-ID')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {buka && (
+        <div className="mt-3 flex max-h-48 flex-wrap gap-x-3 gap-y-1 overflow-auto rounded bg-slate-50 p-2 text-sm">
+          {c.kode_belum.map((k) => <Kode key={k} k={k} />)}
+          {c.belum > c.kode_belum.length && <span className="text-xs text-slate-400">…dan {c.belum - c.kode_belum.length} lainnya</span>}
+        </div>
+      )}
+    </Card>
+  )
+}
+
 function Indikator() {
   const q = useRingkasanMakro(0)
   if (!q.data) return null
@@ -85,6 +139,7 @@ export default function RadarPasar() {
           const sehat = d.kesehatan
           return (
             <div className="grid gap-4 lg:grid-cols-2">
+              <KelengkapanLaporan c={sehat.cakupan_laporan} />
               <Card judul={`Pergerakan saham${d.tanggal_harga ? ` (per ${tanggal(d.tanggal_harga)})` : ''}`}>
                 {!d.tanggal_harga ? (
                   <p className="text-sm text-slate-400">Belum ada data harga. Jalankan impor harga di menu Impor Data.</p>
@@ -144,7 +199,7 @@ export default function RadarPasar() {
                   <li className="flex justify-between"><span>Punya klasifikasi sektor</span><b>{sehat.dengan_klasifikasi}</b></li>
                   <li className="flex justify-between"><span>Kelompok usaha terisi (bukan Umum)</span><b>{sehat.kelompok_terisi}</b></li>
                   <li className="flex justify-between"><span>Jenis saham terisi</span><b>{sehat.dengan_jenis_saham}</b></li>
-                  <li className="flex justify-between"><span>Punya laporan keuangan</span><b>{sehat.dengan_laporan}</b></li>
+                  <li className="flex justify-between"><span>Punya laporan keuangan (periode apa pun)</span><b>{sehat.dengan_laporan}</b></li>
                   <li className="flex justify-between"><span>Harga terakhir</span><b>{tanggal(sehat.harga_terakhir)}</b></li>
                   <li className="flex justify-between"><span>Makro terakhir</span><b>{tanggal(sehat.makro_terakhir)}</b></li>
                   <li className="flex justify-between">

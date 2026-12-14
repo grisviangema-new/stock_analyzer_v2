@@ -418,6 +418,15 @@ _sek = rh.panas_sektor(_r['per_emiten'], {'NAIK': 'A', 'TURN': 'A'}, minimal=2)
 cek('radar: median sektor', len(_sek) == 1 and _sek[0]['jumlah'] == 2)
 cek('radar: sektor kecil dilewati', rh.panas_sektor(_r['per_emiten'], {'NAIK': 'A', 'TURN': 'A'}) == [])
 cek('radar: yoy laba rugi', rh.pertumbuhan_yoy(50, -100) == 150.0 and rh.pertumbuhan_yoy(5, 0) is None)
+_ak = {f'E{i:03d}' for i in range(300)}
+_bl = [(k, 2026, 'Q2') for k in sorted(_ak)[:290]] + [(k, 2026, 'Q3') for k in sorted(_ak)[:5]] + [('X999', 2026, 'Q3'), ('E000', 2025, 'Q4')]
+_ck = rh.cakupan_laporan(_bl, _ak)
+cek('cakupan laporan: acuan periode terbaru (>=0,5%), hitung sudah/belum, emiten nonaktif diabaikan',
+    _ck['periode'] == 'Q3 2026' and _ck['sudah'] == 5 and _ck['belum'] == 295 and _ck['emiten_aktif'] == 300
+    and [x['jumlah'] for x in _ck['sebaran']] == [5, 285, 10])
+_ck1 = rh.cakupan_laporan([('E000', 2027, 'Q1')] + _bl, _ak)
+cek('cakupan laporan: satu laporan "terlalu awal" tidak jadi acuan', _ck1['periode'] == 'Q3 2026' and _ck1['sudah'] == 5)
+cek('cakupan laporan: kosong', rh.cakupan_laporan([], set())['periode'] is None)
 
 
 # ---- DER seragam: total liabilitas / total ekuitas (bukan ekuitas induk) ----
