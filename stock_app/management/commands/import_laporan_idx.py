@@ -32,7 +32,7 @@ from stock_app.models import (
 NAMA_LOG = '.import_laporan_idx.json'
 CATATAN = "Impor laporan IDX"
 # Naikkan bila pembacaan file bertambah (mis. pos neraca baru): file yang sudah diimpor otomatis diimpor ulang pada jalan berikutnya.
-VERSI_BACA = 3   # 2 = + aset tetap & goodwill; 3 = asuransi, bank syariah, properti/infrastruktur, tahun buku non-Desember
+VERSI_BACA = 3   # 2 = + aset tetap & goodwill; 3 = asuransi, bank syariah, properti/infrastruktur, tahun buku non-Desember, kurs laporan
 PAPAN = {'utama': 'UTAMA', 'main': 'UTAMA', 'pengembangan': 'PENGEMBANGAN', 'development': 'PENGEMBANGAN',
          'akselerasi': 'AKSELERASI', 'acceleration': 'AKSELERASI', 'ekonomi baru': 'NEW_ECONOMY',
          'new economy': 'NEW_ECONOMY'}
@@ -171,7 +171,8 @@ class Command(BaseCommand):
                 return f"{h['kode']} {h['tahun']} {h['periode']} sudah ada (dilewati)"
             baru = lap is None
             vals = dict(periode_laporan=h['periode_laporan'], tanggal_rilis=h['tanggal_rilis'], mata_uang=h['mata_uang'],
-                        skala=h['skala'], sudah_diaudit=h['diaudit'], is_konsolidasi=True)
+                        skala=h['skala'], sudah_diaudit=h['diaudit'], is_konsolidasi=True,
+                        kurs_laporan=D(h.get('kurs'), 6))
             if baru:
                 lap = LaporanKeuangan.objects.create(emiten=e, tahun=h['tahun'], periode=h['periode'], **vals)
             else:
@@ -218,6 +219,8 @@ class Command(BaseCommand):
         except Exception as ex:
             seg = f" [Breakdown dilewati: {type(ex).__name__}: {ex}]"
         catatan = ''.join(f" [{c}]" for c in h.get('catatan') or [])
+        if h['mata_uang'] != 'IDR':
+            catatan += f" [kurs Rp {h['kurs']:,.0f}]" if h.get('kurs') else " [kurs tidak dicantumkan di laporan]"
         jenis = f" ({h['jenis']})" if h['jenis'] in ('BANK', 'ASURANSI', 'PEMBIAYAAN', 'EFEK') else ''
         return (f"{h['kode']} {h['tahun']} {h['periode']} {h['mata_uang']} (satuan {h['skala']:,}){jenis} "
                 f"{'baru' if baru else 'diperbarui'}{pindah}{info}{catatan}{seg}")

@@ -56,6 +56,23 @@ def _skala(teks):
     return 1
 
 
+def _normal_kurs(kurs, mata_uang):
+    """Kurs ke Rp per 1 unit mata uang. Sebagian emiten mengisinya dalam satuan pembulatan laporan, mis. ADRO 0,017998
+    (Rp juta per USD ribu) atau ARII 17,998 (Rp ribu per USD) untuk 17.998; USD/IDR selalu di kisaran ribuan-puluhan ribu,
+    jadi geser per kelipatan 1.000 sampai masuk kisaran itu."""
+    if not kurs or kurs <= 0:
+        return None
+    if mata_uang == 'USD':
+        for _ in range(4):
+            if kurs >= 1000:
+                break
+            kurs *= 1000
+        while kurs > 100_000:
+            kurs /= 1000
+        return round(kurs, 6) if 1000 <= kurs <= 100_000 else None
+    return kurs
+
+
 def _baca_umum(ws):
     info = {}
     for r in ws.iter_rows(min_row=1, values_only=True):
@@ -180,6 +197,10 @@ def baca_file(path_atau_file, nama_file=None):
         mata = str(umum.get('description of presentation currency') or '')
         mata_uang = 'USD' if 'USD' in mata.upper() else ('IDR' if 'IDR' in mata.upper() or 'rupiah' in mata.lower() else mata[-3:] or 'IDR')
         skala = _skala(str(umum.get('level of rounding used in financial statements') or ''))
+        # "Conversion rate at reporting date if presentation currency is other than rupiah" (Rp per 1 unit mata uang laporan)
+        kurs = None
+        if mata_uang != 'IDR':
+            kurs = _normal_kurs(next((_num(v) for k, v in umum.items() if k.startswith('conversion rate')), None), mata_uang)
 
         bs = lr = ak = None
         jenis = None
@@ -214,7 +235,7 @@ def baca_file(path_atau_file, nama_file=None):
             tahun = int(m.group(1))
         hasil.update({
             'kode': kode, 'tahun': tahun, 'periode': periode, 'periode_laporan': akhir,
-            'mata_uang': mata_uang, 'skala': skala, 'jenis': jenis,
+            'mata_uang': mata_uang, 'skala': skala, 'kurs': kurs, 'jenis': jenis,
             'tanggal_rilis': _tgl(umum.get("date of board of directors' statement letter")),
             'diaudit': 'unaudit' not in str(umum.get('type of report on financial statements') or '').lower()
                        and 'audit' in str(umum.get('type of report on financial statements') or '').lower(),

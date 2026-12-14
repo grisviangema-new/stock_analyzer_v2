@@ -339,6 +339,10 @@ class LaporanKeuangan(TimeStampedModel):
 
     mata_uang = models.CharField(max_length=3, choices=PILIHAN_MATA_UANG, default='IDR', verbose_name='Mata Uang')
     skala = models.BigIntegerField(choices=PILIHAN_SKALA, default=1000000000, verbose_name='Skala Angka (Denominasi)')
+    kurs_laporan = models.DecimalField(
+        max_digits=18, decimal_places=6, null=True, blank=True, verbose_name='Kurs ke Rupiah (dari laporan)',
+        help_text="Kurs konversi pada tanggal pelaporan yang dicantumkan emiten bila mata uang penyajian bukan rupiah "
+                  "(mis. 16.980 = Rp per 1 USD). Dipakai untuk menerjemahkan angka laporan ke rupiah.")
     is_konsolidasi = models.BooleanField(default=True, verbose_name="Laporan Konsolidasi")
     sudah_diaudit = models.BooleanField(default=False, verbose_name="Sudah Diaudit")
     url_sumber = models.URLField(max_length=500, blank=True, null=True, verbose_name="Link Laporan Resmi")
@@ -353,6 +357,14 @@ class LaporanKeuangan(TimeStampedModel):
     @property
     def jumlah_bulan(self):
         return self.JUMLAH_BULAN[self.periode]
+
+    def kurs_idr(self, cadangan=None):
+        """Rp per 1 unit mata uang laporan: 1 untuk IDR; kurs dari laporan bila ada; selain itu `cadangan`."""
+        if self.mata_uang == 'IDR':
+            return 1.0
+        if self.kurs_laporan:
+            return float(self.kurs_laporan)
+        return cadangan
 
     @property
     def eps_tahunan(self):

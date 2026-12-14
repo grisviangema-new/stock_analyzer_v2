@@ -47,7 +47,7 @@ def _kurs_pada(kurs, tgl):
 def _muat_laporan(ids):
     kurs = None
     rows = LaporanKeuangan.objects.filter(emiten_id__in=ids).values(
-        'emiten_id', 'tahun', 'periode', 'skala', 'mata_uang', 'periode_laporan',
+        'emiten_id', 'tahun', 'periode', 'skala', 'mata_uang', 'periode_laporan', 'kurs_laporan',
         'laporan_laba_rugi__penjualan', 'laporan_laba_rugi__laba_bersih', 'laporan_laba_rugi__laba_bersih_induk',
         'laporan_laba_rugi__penghasilan_lainnya', 'laporan_laba_rugi__beban_lainnya',
         'neraca__kas', 'neraca__total_aset', 'neraca__total_utang', 'neraca__total_ekuitas',
@@ -56,10 +56,12 @@ def _muat_laporan(ids):
     per_emiten = defaultdict(list)
     for r in rows:
         skala = float(r['skala'] or 1)
-        if r['mata_uang'] == 'USD':      # laporan USD dikonversi ke rupiah dengan kurs USDIDR pada akhir periode
-            if kurs is None:
-                kurs = _kurs_usd()
-            k_idr = _kurs_pada(kurs, r['periode_laporan'])
+        if r['mata_uang'] == 'USD':      # laporan USD dikonversi ke rupiah: kurs dari laporan, cadangan kurs USDIDR akhir periode
+            k_idr = float(r['kurs_laporan']) if r['kurs_laporan'] else None
+            if k_idr is None:
+                if kurs is None:
+                    kurs = _kurs_usd()
+                k_idr = _kurs_pada(kurs, r['periode_laporan'])
             if k_idr is None:
                 continue                 # tanpa kurs tidak bisa dibandingkan dengan harga (Rp): lewati
             skala *= k_idr
