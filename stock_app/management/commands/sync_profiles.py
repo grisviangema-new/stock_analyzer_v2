@@ -1,6 +1,6 @@
 """Ambil profil emiten (klasifikasi, direksi, komisaris, pemegang saham, anak perusahaan) dari API IDX.
 
-Letakkan di: stock_app/management/commands/sync_profiles.py  (logika murninya ada di stock_app/profil_idx.py)
+Letakkan di: stock_app/management/commands/sync_profiles.py  (logika murninya ada di stock_app/management/profil_idx.py)
 
 Skema kerja:
   1. Ambil DAFTAR SELURUH emiten yang tercatat langsung dari IDX (cadangan: file Excel, lalu database).
@@ -32,7 +32,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from ...models import AnakPerusahaan, BoardMember, KlasifikasiIndustri, ProfilPerusahaan, Shareholder
-from ...profil_idx import (
+from ..profil_idx import (
     DataTidakValid, baca_daftar_excel, baca_daftar_idx, ekstrak_profil, kode_valid, normalisasi_situs,
 )
 
@@ -223,7 +223,7 @@ class Command(BaseCommand):
                 raise CommandError(f"File Excel tidak ditemukan: {path}")
             return p
         kandidat = []
-        for folder in {Path.cwd(), Path(settings.BASE_DIR)}:
+        for folder in {Path.cwd(), Path(settings.BASE_DIR), Path(settings.IMPORT_DIR)}:
             kandidat += [f for f in folder.glob('*.xlsx') if 'saham' in f.name.lower() and not f.name.startswith('~$')]
         return max(kandidat, key=lambda f: f.stat().st_mtime) if kandidat else None
 

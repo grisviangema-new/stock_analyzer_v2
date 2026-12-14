@@ -19,7 +19,7 @@ from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
-from . import rencana_hitung as rh
+from .management import rencana_hitung as rh
 from .models import (
     AnakPerusahaan,
     AnalisisBandarmologi,
@@ -1389,7 +1389,7 @@ class KonsentrasiKepemilikanSerializer(EmitenBaseSerializer):
         fields = '__all__'
 
     def get_arti_tanda(self, obj):
-        from .idx_hsc import ARTI_TANDA
+        from .management.idx_hsc import ARTI_TANDA
         return ARTI_TANDA.get(obj.tanda, '')
 
 
@@ -1422,15 +1422,14 @@ class KepemilikanLimaPersenSerializer(EmitenBaseSerializer):
 
 
 # ==========================================
-# 15. DOKUMEN PDF (catatan laporan keuangan, surat, laporan tahunan, temuan AI)
+# 15. DOKUMEN PDF (catatan laporan keuangan, surat, laporan tahunan)
 # ==========================================
-from .models import CatatanLaporan, DokumenPdf, HalamanDokumen, TemuanAI  # noqa: E402
+from .models import CatatanLaporan, DokumenPdf, HalamanDokumen  # noqa: E402
 
 
 class DokumenPdfSerializer(EmitenBaseSerializer):
     jenis_display = serializers.CharField(source='get_jenis_display', read_only=True)
     jumlah_catatan = serializers.SerializerMethodField()
-    jumlah_temuan = serializers.SerializerMethodField()
 
     class Meta:
         model = DokumenPdf
@@ -1439,8 +1438,6 @@ class DokumenPdfSerializer(EmitenBaseSerializer):
     def get_jumlah_catatan(self, obj):
         return obj.catatan.count()
 
-    def get_jumlah_temuan(self, obj):
-        return obj.temuan_ai.count()
 
 
 class CatatanLaporanRingkasSerializer(EmitenBaseSerializer):
@@ -1487,20 +1484,3 @@ class HalamanDokumenSerializer(serializers.ModelSerializer):
     class Meta:
         model = HalamanDokumen
         fields = '__all__'
-
-
-class TemuanAISerializer(EmitenBaseSerializer):
-    topik_display = serializers.SerializerMethodField()
-    tahun = serializers.IntegerField(source='dokumen.tahun', read_only=True)
-    jenis_dokumen = serializers.CharField(source='dokumen.jenis', read_only=True)
-
-    class Meta:
-        model = TemuanAI
-        fields = '__all__'
-
-    def get_topik_display(self, obj):
-        try:
-            from .ai_lokal import TOPIK
-            return TOPIK[obj.topik][0]
-        except (ImportError, KeyError):
-            return obj.topik

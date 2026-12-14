@@ -5,7 +5,7 @@ import { kirim } from '@/lib/api'
 import { Badge, Button, Card, ErrorBox } from '@/components/ui'
 import type { TugasImporRespons } from '@/lib/types'
 
-/** Unduh laporan keuangan Excel terbaru dari IDX ke folder 'file import/file lk excel', lalu perbarui database dari berkas itu. */
+/** Unduh laporan keuangan Excel terbaru dari IDX ke folder '../file import/file lk excel', lalu perbarui database dari berkas itu. */
 export default function UnduhIdx({ sibuk }: { sibuk: boolean }) {
   const qc = useQueryClient()
   const [kode, setKode] = useState('')
@@ -29,7 +29,7 @@ export default function UnduhIdx({ sibuk }: { sibuk: boolean }) {
       <p className="mb-3 text-sm text-slate-600">
         Mengambil file Excel laporan keuangan langsung dari IDX. Periode dan tahun dikosongkan = <b>terbaru</b> (Q3 → Q2 → Q1 → tahunan, otomatis);
         pilih periode saja = tahun terbaru periode itu; isi tahun saja = periode terakhir yang ada di tahun itu; isi keduanya = satu laporan tertentu. Hasilnya disimpan di folder{' '}
-        <code className="rounded bg-slate-100 px-1">file import/file lk excel</code>, lalu memperbarui database dari file itu.
+        <code className="rounded bg-slate-100 px-1">../file import/file lk excel</code>, lalu memperbarui database dari file itu.
         File yang sudah ada di folder dilewati.
       </p>
       <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">

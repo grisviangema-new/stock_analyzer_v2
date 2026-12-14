@@ -1,5 +1,5 @@
 // Hitungan watchlist / skenario / rencana di sisi frontend (pratinjau saat mengisi form).
-// Cermin dari stock_app/rencana_hitung.py; angka resmi tetap dihitung backend.
+// Cermin dari stock_app/management/rencana_hitung.py; angka resmi tetap dihitung backend.
 // Berkas ini sengaja tanpa import agar bisa diuji dengan node.
 
 export type Angka = number | null

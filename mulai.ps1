@@ -7,13 +7,14 @@
     .\mulai.ps1 -LewatiSinkron     # tidak memanggil API luar (lebih cepat / sedang offline)
     .\mulai.ps1 -TanpaBrowser      # jangan buka browser otomatis
     .\mulai.ps1 -LewatiHarga      # jangan sinkron harga saham
-    .\mulai.ps1 -LewatiLaporan    # jangan impor file di 'file import\file lk excel', 'file lk pdf', 'file annual report' dan 'file hsc'
+    .\mulai.ps1 -LewatiLaporan    # jangan impor file di '..\file import\file lk excel', 'file lk pdf', 'file annual report' dan 'file hsc'
     .\mulai.ps1 -LewatiHsc        # jangan impor pengumuman HSC (pdf)
     .\mulai.ps1 -LewatiPdf        # jangan impor PDF laporan keuangan & annual report
     .\mulai.ps1 -LewatiPasar      # jangan impor ringkasan saham & kepemilikan >5% (xlsx)
     .\mulai.ps1 -RiwayatHarga 10  # riwayat harga akhir-tahun 10 tahun untuk emiten yang belum punya harga (default 5)
 
-  Atau cukup klik dua kali file mulai.bat.
+  Atau cukup klik dua kali file mulai.bat. Untuk komputer baru, jalankan dulu instal.bat.
+  Database: SQLite (db.sqlite3). Folder data berada satu tingkat di atas proyek: '..\file import' dan '..\backup database'.
 #>
 param(
     [switch]$Riwayat,
@@ -51,9 +52,12 @@ function Tunggu-Port($port, $detik) {
 
 # --- Python (venv proyek bila ada)
 $py = Join-Path $root '.venv\Scripts\python.exe'
-if (-not (Test-Path $py)) { $py = 'python'; Write-Host "Peringatan: .venv tidak ditemukan, memakai python bawaan sistem." -ForegroundColor Yellow }
+if (-not (Test-Path $py)) {
+    Write-Host ".venv tidak ditemukan. Jalankan instal.bat (menu 1) dulu untuk memasang aplikasi." -ForegroundColor Red
+    exit 1
+}
 
-# --- 0. PostgreSQL: bila .env memakai PostgreSQL lokal dan server belum jalan, nyalakan layanannya
+# --- 0. Pengaturan .env & folder data (satu tingkat di atas proyek)
 function Baca-Env($nama, $bawaan) {
     $f = Join-Path $root '.env'
     if (Test-Path $f) {
@@ -63,35 +67,32 @@ function Baca-Env($nama, $bawaan) {
     }
     return $bawaan
 }
-if ((Baca-Env 'DB_ENGINE' 'sqlite') -match '^(postgresql|postgres|pg)$') {
-    $hostDb = Baca-Env 'DB_HOST' 'localhost'
-    $portDb = [int](Baca-Env 'DB_PORT' '5432')
-    if ($hostDb -in @('localhost', '127.0.0.1', '::1') -and -not (Port-Aktif $portDb)) {
-        Langkah "Menyalakan PostgreSQL (port $portDb belum aktif)"
-        $layanan = @(Get-Service -Name 'postgresql*' -ErrorAction SilentlyContinue | Sort-Object Name -Descending)
-        if ($layanan.Count -eq 0) {
-            Write-Host "Layanan PostgreSQL tidak ditemukan di Windows. Nyalakan server secara manual lalu jalankan ulang." -ForegroundColor Red
-            exit 1
-        }
-        foreach ($l in $layanan) {
-            if ($l.Status -ne 'Running') {
-                Write-Host "Menyalakan layanan $($l.Name) ..."
-                try { Start-Service -Name $l.Name -ErrorAction Stop }
-                catch {
-                    Write-Host "Perlu izin administrator: klik Yes pada jendela yang muncul." -ForegroundColor Yellow
-                    try {
-                        Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', "Start-Service -Name '$($l.Name)'"
-                    } catch { Write-Host "Izin administrator ditolak." -ForegroundColor Yellow }
-                }
-            }
-            if (Tunggu-Port $portDb 30) { break }
-        }
-        if (-not (Port-Aktif $portDb)) {
-            Write-Host "PostgreSQL belum bisa dihubungi di port $portDb. Cek status layanan (services.msc) dan DB_PORT di .env." -ForegroundColor Red
-            exit 1
-        }
-        Write-Host "PostgreSQL aktif." -ForegroundColor Green
-    }
+function Path-Env($nama, $bawaan) {
+    $v = Baca-Env $nama ''
+    if (-not $v) { return $bawaan }
+    $v = [Environment]::ExpandEnvironmentVariables($v)
+    if ([IO.Path]::IsPathRooted($v)) { return $v }
+    return [IO.Path]::GetFullPath((Join-Path $root $v))
+}
+$dirImpor = Path-Env 'IMPORT_DIR' (Join-Path (Split-Path $root -Parent) 'file import')
+$dirLamaImpor = Join-Path $root 'file import'
+if ((Test-Path $dirLamaImpor) -and -not (Test-Path $dirImpor)) {
+    Langkah "Memindahkan folder 'file import' ke luar proyek: $dirImpor"
+    Move-Item -LiteralPath $dirLamaImpor -Destination $dirImpor
+} elseif (Test-Path $dirLamaImpor) {
+    Write-Host "Folder lama '$dirLamaImpor' masih ada; gabungkan lewat instal.bat menu 6." -ForegroundColor Yellow
+}
+if ((Baca-Env 'DB_ENGINE' '') -match '^(postgresql|postgres|pg)$') {
+    Write-Host "Catatan: database sekarang SQLite. Bila data terbaru masih di PostgreSQL, pindahkan dulu lewat instal.bat menu 5." -ForegroundColor Yellow
+}
+
+# --- 0b. Cadangan database harian (disimpan di folder 'backup database', 20 terakhir)
+$dirBackup = Path-Env 'BACKUP_DIR' (Join-Path (Split-Path $root -Parent) 'backup database')
+$hariIni = Get-Date -Format 'yyyyMMdd'
+if (-not (Get-ChildItem -Path $dirBackup -Filter "stock_analyzer_$hariIni-*.sqlite3" -ErrorAction SilentlyContinue)) {
+    Langkah "Cadangan database harian"
+    & $py manage.py backup_database
+    if ($LASTEXITCODE -ne 0) { Write-Host "Cadangan gagal; aplikasi tetap dijalankan." -ForegroundColor Yellow }
 }
 
 # --- 1. Migrasi database (aman diulang; tidak menghapus data)
@@ -110,11 +111,10 @@ if (-not $LewatiSinkron) {
 }
 
 # --- 2b. Sinkron harga saham (mingguan tahun ini, akhir tahun untuk tahun lalu) di jendela sendiri agar tidak menunda aplikasi
-# --- 2b. Impor file Excel laporan keuangan IDX yang baru diletakkan di 'file import\file lk excel' (lokal, tanpa internet)
-$dirImpor = Join-Path $root 'file import'
+# --- 2b. Impor file Excel laporan keuangan IDX yang baru diletakkan di '..\file import\file lk excel' (lokal, tanpa internet)
 $dirLap = Join-Path $dirImpor 'file lk excel'
 if (-not (Test-Path $dirLap)) { $dirLap = Join-Path $dirImpor 'file laporan keuangan' }   # nama folder lama (kompatibilitas)
-if (-not (Test-Path $dirLap)) { $dirLap = Join-Path $root 'file laporan keuangan' }
+if (-not (Test-Path $dirLap)) { $dirLap = Join-Path $dirLamaImpor 'file lk excel' }
 if (-not $LewatiLaporan -and (Test-Path $dirLap)) {
     Langkah "Impor file Excel laporan keuangan baru"
     & $py manage.py import_laporan_idx
@@ -135,7 +135,7 @@ if (-not $LewatiPdf -and -not $LewatiLaporan -and (Test-Path $dirAr) -and (Get-C
     if ($LASTEXITCODE -ne 0) { Write-Host "Impor annual report gagal sebagian; lihat pesan di atas." -ForegroundColor Yellow }
 } #>
 
-# --- 2c. Impor pengumuman HSC (High Shareholding Concentration, pdf) dari 'file import\file hsc'
+# --- 2c. Impor pengumuman HSC (High Shareholding Concentration, pdf) dari '..\file import\file hsc'
 $dirHsc = Join-Path $dirImpor 'file hsc'
 if (-not $LewatiHsc -and -not $LewatiLaporan -and (Test-Path $dirHsc) -and (Get-ChildItem $dirHsc -Filter *.pdf -ErrorAction SilentlyContinue)) {
     Langkah "Impor pengumuman HSC"

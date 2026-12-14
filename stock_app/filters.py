@@ -518,7 +518,7 @@ class KepemilikanLimaPersenFilter(EmitenFilterSet):
 
 
 # ---------- Dokumen PDF ----------
-from .models import CatatanLaporan, DokumenPdf, HalamanDokumen, TemuanAI  # noqa: E402
+from .models import CatatanLaporan, DokumenPdf, HalamanDokumen  # noqa: E402
 
 
 class DokumenPdfFilter(EmitenFilterSet):
@@ -542,9 +542,3 @@ class HalamanDokumenFilter(df.FilterSet):
     class Meta:
         model = HalamanDokumen
         fields = ['dokumen', 'bab', 'nomor']
-
-
-class TemuanAIFilter(EmitenFilterSet):
-    class Meta:
-        model = TemuanAI
-        fields = ['dokumen', 'topik']

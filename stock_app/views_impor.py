@@ -4,9 +4,9 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import tugas_impor as ti
-from . import unduh_idx as ud
-from . import unggah_impor as ui
+from .management import tugas_impor as ti
+from .management import unduh_idx as ud
+from .management import unggah_impor as ui
 
 
 class TugasImporView(APIView):
@@ -109,7 +109,7 @@ class UnggahImporView(APIView):
 
 class UnduhIdxView(APIView):
     """POST json {kode: 'SWAT,CASS' | '' (semua emiten aktif), tahun, periode ('' | tw1 | tw2 | tw3 | audit), kering, ulang, tanpa_impor} = unduh laporan Excel terbaru dari IDX
-    ke 'file import/file lk excel' lalu impor ke database (perintah unduh_laporan_idx)."""
+    ke '../file import/file lk excel' lalu impor ke database (perintah unduh_laporan_idx)."""
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def post(self, request):

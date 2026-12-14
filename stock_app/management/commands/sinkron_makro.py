@@ -22,8 +22,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from ...makro_seed import muat_indikator_makro
-from ...makro_sumber import GalatSumber, awal_minggu, ke_mingguan, unduh
+from ..makro_seed import muat_indikator_makro
+from ..makro_sumber import GalatSumber, awal_minggu, ke_mingguan, unduh
 from ...models import IndikatorMakro, NilaiMakro
 
 

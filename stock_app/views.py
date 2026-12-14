@@ -103,11 +103,11 @@ from .serializers import (
     WatchlistSahamSerializer,
     bangun_timeline_emiten,
 )
-from .analisis_cheatsheet import bangun_nilai_wajar, bangun_screener
-from .keuangan_tren import bangun_keuangan
-from .aset_simulasi import bangun_aset_kinerja, bangun_simulasi
-from .segmen import bangun_segmen
-from .sektoral import bangun_sektoral
+from .management.analisis_cheatsheet import bangun_nilai_wajar, bangun_screener
+from .management.keuangan_tren import bangun_keuangan
+from .management.aset_simulasi import bangun_aset_kinerja, bangun_simulasi
+from .management.segmen import bangun_segmen
+from .management.sektoral import bangun_sektoral
 from .services import bangun_banding, bangun_tren, hitung_pasar, kpi_terbaru, ringkas_makro, ringkas_spesifik
 
 BULK_MAKS = 5000
@@ -298,7 +298,7 @@ class ProfilPerusahaanViewSet(BaseViewSet):
     def kpi_statistik(self, request, emiten=None):
         """Kinerja KPI dari tahun ke tahun: rata-rata, std, pita +-1/+-2 std, z-score, rata-rata per tahun.
         Satu entri per KPI (dan per aset bila KPI level aset). Filter: ?kode=SSSG"""
-        from .kpi_statistik import hitung_seri
+        from .management.kpi_statistik import hitung_seri
         obj = self.get_object()
         qs = obj.nilai_kpi.select_related('kpi', 'aset')
         kode = request.query_params.get('kode')
@@ -791,7 +791,7 @@ class DefinisiKPIViewSet(BaseViewSet):
         """Isi/perbarui katalog KPI bawaan (68 KPI untuk 15 kelompok usaha). Khusus staf; aman diulang."""
         if not (request.user and request.user.is_staff):
             return Response({'detail': "Hanya staf yang boleh memuat data awal."}, status=status.HTTP_403_FORBIDDEN)
-        from .kpi_seed import muat_kpi_awal
+        from .management.kpi_seed import muat_kpi_awal
         dibuat, diperbarui = muat_kpi_awal()
         return Response({'dibuat': dibuat, 'diperbarui': diperbarui})
 
@@ -818,7 +818,7 @@ class IndikatorMakroViewSet(BaseViewSet):
         """Tambahkan katalog indikator bawaan (yield, kurs, komoditas, indeks). Aman diulang. Khusus staf."""
         if not (request.user and request.user.is_staff):
             return Response({'detail': "Hanya staf yang boleh memuat data awal."}, status=status.HTTP_403_FORBIDDEN)
-        from .makro_seed import muat_indikator_makro
+        from .management.makro_seed import muat_indikator_makro
         dibuat, ada = muat_indikator_makro()
         return Response({'dibuat': dibuat, 'sudah_ada': ada})
 
@@ -854,7 +854,7 @@ class RadarView(APIView):
     """GET /radar/ : gerak harga (naik/turun, sektor), laporan terbaru, HSC, dan kesehatan data."""
 
     def get(self, request):
-        from .radar import bangun_radar
+        from .management.radar import bangun_radar
         return Response(bangun_radar())
 
 
@@ -1165,8 +1165,8 @@ class KonsentrasiKepemilikanViewSet(BaseViewSet):
 
     @action(detail=False, methods=['post'], url_path='impor')
     def impor(self, request):
-        from . import idx_hsc
-        from .hsc_impor import impor_hsc_dari_upload
+        from .management import idx_hsc
+        from .management.hsc_impor import impor_hsc_dari_upload
         berkas = request.FILES.get('file')
         if berkas is None:
             return Response({'detail': "Pilih file pdf pengumuman HSC (field 'file')."}, status=status.HTTP_400_BAD_REQUEST)
@@ -1199,10 +1199,10 @@ class KepemilikanLimaPersenViewSet(BaseViewSet):
 
 
 # ---------- Dokumen PDF ----------
-from .models import CatatanLaporan, DokumenPdf, HalamanDokumen, TemuanAI  # noqa: E402
+from .models import CatatanLaporan, DokumenPdf, HalamanDokumen  # noqa: E402
 from .serializers import (  # noqa: E402
     CatatanLaporanRingkasSerializer, CatatanLaporanSerializer, DokumenPdfSerializer,
-    HalamanDokumenRingkasSerializer, HalamanDokumenSerializer, TemuanAISerializer)
+    HalamanDokumenRingkasSerializer, HalamanDokumenSerializer)
 
 
 class _BacaHapusViewSet(BaseViewSet):
@@ -1217,26 +1217,26 @@ class DokumenPdfViewSet(_BacaHapusViewSet):
     filterset_class = f.DokumenPdfFilter
     search_fields = ['emiten__emiten', 'judul', 'nama_berkas']
     ordering_fields = ['tahun', 'tanggal_periode', 'emiten__emiten', 'jenis']
-    http_method_names = ['get', 'head', 'options', 'delete', 'post']   # post hanya untuk aksi 'analisis'
+    http_method_names = ['get', 'head', 'options', 'delete', 'post']   # post hanya untuk aksi 'ocr'
 
     def create(self, request, *a, **k):
         return Response({'detail': 'Dokumen diisi lewat perintah impor, bukan lewat form.'}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
 
     @action(detail=True, methods=['post'])
-    def analisis(self, request, pk=None):
-        """Jalankan analisis AI lokal untuk dokumen ini di latar belakang. Body: {"ulang": true} untuk mengganti hasil lama."""
-        from . import analisis_job
+    def ocr(self, request, pk=None):
+        """Baca ulang dokumen ini dengan OCR di latar belakang. Body: {"semua": true} untuk OCR semua halaman."""
+        from .management import ocr_job
         dok = self.get_object()
         try:
-            job = analisis_job.mulai(dok.pk, bool(request.data.get('ulang')))
-        except analisis_job.Sibuk as e:
+            job = ocr_job.mulai(dok.pk, bool(request.data.get('semua')))
+        except ocr_job.Sibuk as e:
             return Response({'detail': str(e)}, status=status.HTTP_409_CONFLICT)
         return Response(job, status=status.HTTP_202_ACCEPTED)
 
-    @action(detail=True, methods=['get'], url_path='status-analisis')
-    def status_analisis(self, request, pk=None):
-        from . import analisis_job
-        job = analisis_job.status()
+    @action(detail=True, methods=['get'], url_path='status-ocr')
+    def status_ocr(self, request, pk=None):
+        from .management import ocr_job
+        job = ocr_job.status()
         return Response(job if job and job['dokumen'] == int(pk) else {'status': 'kosong', 'log': ''})
 
 
@@ -1261,12 +1261,3 @@ class HalamanDokumenViewSet(_BacaHapusViewSet):
 
     def get_serializer_class(self):
         return HalamanDokumenSerializer if self.action == 'retrieve' else HalamanDokumenRingkasSerializer
-
-
-class TemuanAIViewSet(_BacaHapusViewSet):
-    """Temuan AI lokal yang sudah diverifikasi terhadap teks sumber. ?emiten_kode=&topik=risiko&dokumen="""
-    queryset = TemuanAI.objects.select_related('emiten', 'dokumen')
-    serializer_class = TemuanAISerializer
-    filterset_class = f.TemuanAIFilter
-    search_fields = ['pernyataan', 'kutipan']
-    ordering_fields = ['topik', 'halaman', 'emiten__emiten']

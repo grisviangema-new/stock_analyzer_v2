@@ -34,7 +34,6 @@ router.register('kepemilikan-5persen', v.KepemilikanLimaPersenViewSet, basename=
 router.register('dokumen-pdf', v.DokumenPdfViewSet, basename='dokumen-pdf')
 router.register('catatan-laporan', v.CatatanLaporanViewSet, basename='catatan-laporan')
 router.register('halaman-dokumen', v.HalamanDokumenViewSet, basename='halaman-dokumen')
-router.register('temuan-ai', v.TemuanAIViewSet, basename='temuan-ai')
 
 # Analisis, proyeksi, valuasi
 router.register('analisis-kualitatif', v.AnalisisKualitatifViewSet, basename='analisis-kualitatif')

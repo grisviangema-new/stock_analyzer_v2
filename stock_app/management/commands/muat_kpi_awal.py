@@ -3,7 +3,7 @@
 Letakkan folder `management/` ini di dalam app (sejajar dengan models.py)."""
 from django.core.management.base import BaseCommand
 
-from ...kpi_seed import muat_kpi_awal
+from ..kpi_seed import muat_kpi_awal
 
 
 class Command(BaseCommand):

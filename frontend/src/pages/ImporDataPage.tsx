@@ -92,7 +92,7 @@ export default function ImporDataPage() {
       <Judul>Impor Data</Judul>
       <Petunjuk>
         Semua proses yang biasanya dijalankan oleh mulai.bat bisa dijalankan dari sini: update data makro, import laporan IDX,
-        import HSC, sinkron harga, dan lainnya. Berkas bisa diunggah langsung dari kotak &quot;Unggah berkas&quot; di bawah, atau diletakkan di sub-folder <code>file import/…</code> lebih dulu. Gunakan
+        import HSC, sinkron harga, dan lainnya. Berkas bisa diunggah langsung dari kotak &quot;Unggah berkas&quot; di bawah, atau diletakkan di sub-folder <code>../file import/…</code> lebih dulu. Gunakan
         &quot;Simulasi&quot; untuk melihat hasilnya tanpa menyimpan.
       </Petunjuk>
       <Muat q={q}>

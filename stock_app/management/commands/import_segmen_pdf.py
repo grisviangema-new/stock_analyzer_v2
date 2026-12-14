@@ -10,7 +10,7 @@ Selain itu segmen & mata uang asing tetap tampil langsung dari catatan PDF di ta
 from django.core.management.base import BaseCommand
 
 from stock_app.models import DokumenPdf
-from stock_app.simpan_segmen_pdf import simpan_segmen_pdf
+from stock_app.management.simpan_segmen_pdf import simpan_segmen_pdf
 
 
 class Command(BaseCommand):

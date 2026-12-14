@@ -1,6 +1,6 @@
 """Impor otomatis file laporan keuangan resmi IDX (FinancialStatement-<tahun>-<periode>-<KODE>.xlsx) ke database.
 
-Letakkan file xlsx hasil unduhan IDX di folder "file import/file lk excel" (folder proyek), lalu:
+Letakkan file xlsx hasil unduhan IDX di folder "../file import/file lk excel" (sejajar folder proyek), lalu:
 
   python manage.py import_laporan_idx                 # impor semua file baru / yang berubah
   python manage.py import_laporan_idx --kering        # simulasi: tampilkan hasil baca, tidak menyimpan
@@ -22,8 +22,8 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from stock_app import idx_laporan as I
-from stock_app.folder_impor import folder_impor
+from stock_app.management import idx_laporan as I
+from stock_app.management.folder_impor import folder_impor
 from stock_app.models import (
     KlasifikasiIndustri, LaporanArusKas, LaporanKeuangan, LaporanLabaRugi, Neraca, ProfilPerusahaan,
     RingkasanKeuangan,
@@ -45,10 +45,10 @@ def D(v, d=2):
 
 
 class Command(BaseCommand):
-    help = "Impor file laporan keuangan IDX (xlsx) dari folder 'file import/file lk excel' ke database."
+    help = "Impor file laporan keuangan IDX (xlsx) dari folder '../file import/file lk excel' ke database."
 
     def add_arguments(self, parser):
-        parser.add_argument('--folder', help="Folder berisi file (default: <proyek>/file import/file lk excel).")
+        parser.add_argument('--folder', help="Folder berisi file (default: <induk proyek>/file import/file lk excel).")
         parser.add_argument('--file', help="Hanya satu file xlsx (diimpor ulang walau sudah pernah diimpor).")
         parser.add_argument('--pantau', action='store_true', help="Terus memantau folder (Ctrl+C untuk berhenti).")
         parser.add_argument('--interval', type=int, default=10, help="Detik antar pemeriksaan saat --pantau (default 10).")
@@ -195,7 +195,7 @@ class Command(BaseCommand):
         # catatan segmen (Breakdown) dibaca terpisah: kegagalannya tidak boleh membatalkan laporan utama
         seg = ''
         try:
-            from stock_app import idx_segmen as S
+            from stock_app.management import idx_segmen as S
             from stock_app.management.commands.import_segmen_idx import simpan_segmen
             rows = S.baca_segmen(path)
             if rows:

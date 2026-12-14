@@ -29,7 +29,7 @@ function Unggah() {
     <Card judul="Impor pengumuman HSC (pdf)">
       <p className="mb-3 text-sm text-slate-600">
         Pilih pdf pengumuman BEI/KSEI tentang <i>High Shareholding Concentration</i>. Bisa juga meletakkan pdf di folder
-        <code className="mx-1 rounded bg-slate-100 px-1">file import/file hsc</code> lalu menjalankan
+        <code className="mx-1 rounded bg-slate-100 px-1">../file import/file hsc</code> lalu menjalankan
         <code className="mx-1 rounded bg-slate-100 px-1">python manage.py import_hsc</code> (otomatis ikut saat <code className="rounded bg-slate-100 px-1">mulai.bat</code>).
       </p>
       <div className="flex flex-wrap items-center gap-3">
