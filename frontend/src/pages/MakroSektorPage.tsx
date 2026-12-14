@@ -2,33 +2,19 @@ import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useDaftar, useSimpan } from '@/hooks/useApi'
 import { Badge, Button, Card, ErrorBox, Judul, KodeEmiten, Muat, Tabs } from '@/components/ui'
-import ResourceForm from '@/components/ResourceForm'
+import { FormAnalisisSektor, FormPeristiwaMakro } from '@/components/FormMakroSektor'
 import IndikatorMakroPanel from '@/pages/IndikatorMakroPanel'
-import { tanggal } from '@/lib/format'
-import { href } from '@/lib/router'
-import type { Makro, Sektor } from '@/lib/types'
-
-const Teks = ({ judul, isi }: { judul: string; isi: string }) =>
-  isi ? (
-    <div className="mt-2">
-      <div className="text-xs font-semibold uppercase text-slate-500">{judul}</div>
-      <p className="whitespace-pre-line text-sm text-slate-700">{isi}</p>
-    </div>
-  ) : null
+import { tanggal, unikUrut } from '@/lib/format'
+import type { KlasifikasiDetail, Makro, Sektor } from '@/lib/types'
 
 type Mode = 'daftar' | 'baru' | number
 
 /** Tombol tambah + formulir tambah/ubah untuk satu daftar; anak = isi daftar bila mode 'daftar'. */
-function Kelola({ kunci, namaBaru, judulForm, mode, setMode, children }: {
-  kunci: string; namaBaru: string; judulForm: string; mode: Mode; setMode: (m: Mode) => void; children: React.ReactNode
+function Kelola({ namaBaru, judulForm, mode, setMode, form, children }: {
+  namaBaru: string; judulForm: string; mode: Mode; setMode: (m: Mode) => void; form: React.ReactNode; children: React.ReactNode
 }) {
   if (mode !== 'daftar') {
-    return (
-      <Card judul={mode === 'baru' ? `Tambah ${judulForm}` : `Ubah ${judulForm}`}>
-        <ResourceForm kunci={kunci} idData={mode === 'baru' ? null : mode}
-          onSelesai={() => setMode('daftar')} onBatal={() => setMode('daftar')} />
-      </Card>
-    )
+    return <Card judul={mode === 'baru' ? `Tambah ${judulForm}` : `Ubah ${judulForm}`}>{form}</Card>
   }
   return (
     <div className="space-y-3">
@@ -50,32 +36,52 @@ function Aksi({ kunci, id, nama, onUbah }: { kunci: string; id: number; nama: st
   )
 }
 
+/** Klasifikasi terpilih diringkas per sektor (satu sektor bisa berisi puluhan klasifikasi). */
+function ChipSektor({ daftar, warna }: { daftar: KlasifikasiDetail[]; warna: 'hijau' | 'merah' | 'abu' }) {
+  const nama = unikUrut(daftar.map((k) => k.sektor))
+  return <>{nama.map((n) => <Badge key={n} warna={warna}>{n}</Badge>)}</>
+}
+
+const WARNA_DAMPAK = { HIGH: 'merah', MEDIUM: 'kuning', LOW: 'abu' } as const
+
 function DaftarMakro() {
   const [mode, setMode] = useState<Mode>('daftar')
   const q = useDaftar<Makro>('makro', { ordering: '-tanggal_peristiwa' })
+  const rekaman = typeof mode === 'number' ? (q.data ?? []).find((m) => m.id === mode) ?? null : null
+  const tutup = () => setMode('daftar')
   return (
-    <Kelola kunci="makro" namaBaru="Tambah peristiwa makro" judulForm="peristiwa makro" mode={mode} setMode={setMode}>
+    <Kelola namaBaru="Tambah peristiwa makro" judulForm="peristiwa makro" mode={mode} setMode={setMode}
+      form={<FormPeristiwaMakro key={String(mode)} rekaman={rekaman} onSelesai={tutup} onBatal={tutup} />}>
     <Muat q={q} kosong="Belum ada peristiwa makro. Klik Tambah peristiwa makro.">
       {(rows) => (
         <div className="space-y-3">
           {rows.map((m) => (
-            <Card key={m.id} aksi={<Aksi kunci="makro" id={m.id} nama={m.judul_peristiwa} onUbah={() => setMode(m.id)} />}>
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-semibold">{m.judul_peristiwa}</h3>
-                <Badge>{m.kategori_display}</Badge>
-                <Badge warna="kuning">{m.status_display}</Badge>
-                <Badge warna="merah">Dampak {m.tingkat_dampak_display}</Badge>
+            <Card key={m.id} aksi={<Aksi kunci="makro" id={m.id} nama={m.judul_peristiwa} onUbah={() => setMode(m.id)} />}
+              judul={<span className="flex flex-wrap items-center gap-2">
+                <span className="text-base text-slate-800">{m.judul_peristiwa}</span>
+                <Badge warna={WARNA_DAMPAK[m.tingkat_dampak as keyof typeof WARNA_DAMPAK] ?? 'abu'}>Dampak {m.tingkat_dampak_display}</Badge>
+                {m.status !== 'AKTIF' && <Badge>{m.status_display}</Badge>}
+              </span>}>
+              <div className="text-xs text-slate-500">
+                {tanggal(m.tanggal_peristiwa)} · {m.kategori_display} · {m.horizon_waktu_display}
+                {m.url_sumber && <> · <a href={m.url_sumber} target="_blank" rel="noreferrer" className="text-sky-700 hover:underline">sumber</a></>}
               </div>
-              <div className="text-xs text-slate-500">{tanggal(m.tanggal_peristiwa)}</div>
-              <Teks judul="Narasi" isi={m.narasi_utama} />
-              <Teks judul="Dampak level 1" isi={m.dampak_level_1} />
-              <Teks judul="Dampak level 2" isi={m.dampak_level_2} />
-              <Teks judul="Dampak level 3" isi={m.dampak_level_3} />
-              {m.emiten_terkait_kode.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2 text-sm">
-                  {m.emiten_terkait_kode.map((k) => (
-                    <a key={k} href={href(`/emiten/${k}`)} className="text-sky-700 hover:underline">{k}</a>
-                  ))}
+              {m.narasi_utama && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{m.narasi_utama}</p>}
+              {(m.dampak_level_1 || m.dampak_level_2 || m.dampak_level_3) && (
+                <div className="mt-3 grid gap-2 md:grid-cols-3">
+                  {([['Global / makro', m.dampak_level_1], ['Pasar Indonesia', m.dampak_level_2], ['Bisnis / sektor', m.dampak_level_3]] as const).map(([j, isi], i) => isi ? (
+                    <div key={j} className="rounded-md bg-slate-50 p-2">
+                      <div className="text-xs font-semibold text-slate-500">{i + 1}. {j}</div>
+                      <p className="whitespace-pre-line text-sm text-slate-700">{isi}</p>
+                    </div>
+                  ) : null)}
+                </div>
+              )}
+              {(m.sektor_diuntungkan_detail?.length > 0 || m.sektor_dirugikan_detail?.length > 0 || m.emiten_terkait_kode.length > 0) && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
+                  <ChipSektor daftar={m.sektor_diuntungkan_detail ?? []} warna="hijau" />
+                  <ChipSektor daftar={m.sektor_dirugikan_detail ?? []} warna="merah" />
+                  {m.emiten_terkait_kode.map((k) => <KodeEmiten key={k} k={k} />)}
                 </div>
               )}
             </Card>
@@ -87,33 +93,52 @@ function DaftarMakro() {
   )
 }
 
+const WARNA_OUTLOOK = { OVERWEIGHT: 'hijau', NEUTRAL: 'abu', UNDERWEIGHT: 'merah' } as const
+
+/** Katalis ditulis satu poin per baris; tampil sebagai daftar berpoin. */
+function Poin({ judul, isi, warna }: { judul: string; isi: string; warna: string }) {
+  const baris = isi.split('\n').map((x) => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean)
+  if (baris.length === 0) return null
+  return (
+    <div>
+      <div className={`text-xs font-semibold ${warna}`}>{judul}</div>
+      <ul className="ml-4 list-disc text-sm text-slate-700">{baris.map((b, i) => <li key={i}>{b}</li>)}</ul>
+    </div>
+  )
+}
+
 function DaftarSektor() {
   const [mode, setMode] = useState<Mode>('daftar')
   const q = useDaftar<Sektor>('sektor', { ordering: '-tanggal_analisis' })
+  const rekaman = typeof mode === 'number' ? (q.data ?? []).find((s) => s.id === mode) ?? null : null
+  const tutup = () => setMode('daftar')
   return (
-    <Kelola kunci="sektor" namaBaru="Tambah analisis sektor" judulForm="analisis sektor" mode={mode} setMode={setMode}>
+    <Kelola namaBaru="Tambah analisis sektor" judulForm="analisis sektor" mode={mode} setMode={setMode}
+      form={<FormAnalisisSektor key={String(mode)} rekaman={rekaman} onSelesai={tutup} onBatal={tutup} />}>
     <Muat q={q} kosong="Belum ada analisis sektor. Klik Tambah analisis sektor.">
       {(rows) => (
         <div className="space-y-3">
           {rows.map((s) => (
-            <Card key={s.id} aksi={<Aksi kunci="sektor" id={s.id} nama={s.nama_sektor} onUbah={() => setMode(s.id)} />}>
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-semibold">{s.nama_sektor}</h3>
-                <Badge>{s.fase_siklus_display}</Badge>
-                <Badge warna="hijau">Outlook {s.outlook_display}</Badge>
-              </div>
+            <Card key={s.id} aksi={<Aksi kunci="sektor" id={s.id} nama={s.nama_sektor} onUbah={() => setMode(s.id)} />}
+              judul={<span className="flex flex-wrap items-center gap-2">
+                <span className="text-base text-slate-800">{s.nama_sektor}</span>
+                <Badge warna={WARNA_OUTLOOK[s.outlook as keyof typeof WARNA_OUTLOOK] ?? 'abu'}>{s.outlook_display}</Badge>
+                <Badge warna="biru">{s.fase_siklus_display.replace(/\s*\(.*\)$/, '')}</Badge>
+              </span>}>
               <div className="text-xs text-slate-500">
-                {tanggal(s.tanggal_analisis)}{s.peristiwa_makro_judul && <> · terkait: {s.peristiwa_makro_judul}</>}
+                {tanggal(s.tanggal_analisis)}{s.peristiwa_makro_judul.length > 0 && <> · terkait: {s.peristiwa_makro_judul.join(', ')}</>}
               </div>
-              <Teks judul="Katalis positif" isi={s.katalis_positif} />
-              <Teks judul="Katalis negatif" isi={s.katalis_negatif} />
-              <Teks judul="Kesimpulan" isi={s.kesimpulan} />
+              {s.kesimpulan && <p className="mt-2 whitespace-pre-line text-sm text-slate-800">{s.kesimpulan}</p>}
+              {(s.katalis_positif || s.katalis_negatif) && (
+                <div className="mt-3 grid gap-3 md:grid-cols-2">
+                  <Poin judul="Pendorong" isi={s.katalis_positif} warna="text-emerald-700" />
+                  <Poin judul="Penghambat" isi={s.katalis_negatif} warna="text-rose-700" />
+                </div>
+              )}
               {s.top_picks_kode.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2 text-sm">
+                <div className="mt-3 flex flex-wrap gap-2 text-sm">
                   <span className="text-slate-500">Top picks:</span>
-                  {s.top_picks_kode.map((k) => (
-                    <KodeEmiten key={k} k={k} />
-                  ))}
+                  {s.top_picks_kode.map((k) => <KodeEmiten key={k} k={k} />)}
                 </div>
               )}
             </Card>

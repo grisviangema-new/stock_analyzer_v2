@@ -939,6 +939,8 @@ class PeristiwaMakroSerializer(serializers.ModelSerializer):
         model = PeristiwaMakro
         fields = '__all__'
         read_only_fields = ['created_at', 'updated_at']
+        # Cukup judul + narasi; dampak berlapis boleh diisi belakangan (formulir disederhanakan).
+        extra_kwargs = {k: {'required': False, 'allow_blank': True} for k in ('dampak_level_1', 'dampak_level_2', 'dampak_level_3')}
 
 
 class LampiranAnalisisSektorSerializer(ModelCleanMixin, serializers.ModelSerializer):
@@ -963,6 +965,8 @@ class AnalisisSektorSerializer(serializers.ModelSerializer):
         model = AnalisisSektor
         fields = '__all__'
         read_only_fields = ['created_at', 'updated_at']
+        # Cukup nama + kesimpulan; katalis boleh diisi belakangan (formulir disederhanakan).
+        extra_kwargs = {k: {'required': False, 'allow_blank': True} for k in ('katalis_positif', 'katalis_negatif')}
 
 
 # ==========================================

@@ -21,6 +21,16 @@ export interface KlasifikasiOpsi {
   label: string
 }
 
+export interface KlasifikasiDetail {
+  // @serializer KlasifikasiIndustriSerializer
+  id: number
+  label: string
+  sektor: string
+  subsektor: string
+  industri: string
+  subindustri: string
+}
+
 export interface Watchlist {
   // @serializer WatchlistSahamSerializer
   id: number
@@ -206,6 +216,11 @@ export interface Makro {
   dampak_level_1: string
   dampak_level_2: string
   dampak_level_3: string
+  horizon_waktu_display: string
+  sektor_diuntungkan: number[]
+  sektor_dirugikan: number[]
+  sektor_diuntungkan_detail: KlasifikasiDetail[]
+  sektor_dirugikan_detail: KlasifikasiDetail[]
   emiten_terkait: number[]
   emiten_terkait_kode: string[]
   url_sumber: string
@@ -223,8 +238,11 @@ export interface Sektor {
   katalis_positif: string
   katalis_negatif: string
   kesimpulan: string
+  klasifikasi_idx: number[]
+  top_picks: number[]
+  peristiwa_makro: number[]
   top_picks_kode: string[]
-  peristiwa_makro_judul: string | null
+  peristiwa_makro_judul: string[]
 }
 
 export interface Dashboard {
@@ -759,7 +777,7 @@ export interface SektoralTurunanDef {
   kunci: string; label: string; satuan: string; arah_baik: 'tinggi' | 'rendah' | 'netral'; penjelasan: string
 }
 export interface SektoralPeriode {
-  id: number; label: string; tahun: number; periode: string; bulan: number | null; mata_uang: string; skala: number
+  id: number; rekaman_id: number; label: string; tahun: number; periode: string; bulan: number | null; mata_uang: string; skala: number
   nilai: Record<string, number | null>; turunan: Record<string, number | null>; catatan: string
 }
 export interface SektoralRespons {

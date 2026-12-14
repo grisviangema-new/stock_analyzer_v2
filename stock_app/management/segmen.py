@@ -557,7 +557,7 @@ def bangun_segmen(emiten, laporan_id=None):
     if not lap:
         return {'tersedia': False, 'periode_tersedia': [], 'catatan_pdf': catatan_pdf_segmen(emiten),
                 'pesan': 'Belum ada data Breakdown untuk emiten ini. Breakdown diisi dari file Excel IDX (menu Impor Data) '
-                         'atau manual lewat Data Manual → Rincian laporan; impor PDF hanya mengisi Catatan.'}
+                         'atau manual lewat kotak "Isi / ubah rincian laporan" di bawah; impor PDF hanya mengisi Catatan.'}
 
     pilih = next((l for l in lap if str(l['id']) == str(laporan_id)), lap[0]) if laporan_id else lap[0]
     ids = [l['id'] for l in lap[:16]]

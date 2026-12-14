@@ -144,6 +144,7 @@ class LaporanTerkaitFilter(df.FilterSet):
     emiten_kode = df.CharFilter(field_name='laporan_keuangan__emiten__emiten', lookup_expr='iexact')
     tahun = df.NumberFilter(field_name='laporan_keuangan__tahun')
     periode = df.CharFilter(field_name='laporan_keuangan__periode', lookup_expr='iexact')
+    laporan_keuangan = df.NumberFilter(field_name='laporan_keuangan_id')
 
     class Meta:
         model = LaporanLabaRugi

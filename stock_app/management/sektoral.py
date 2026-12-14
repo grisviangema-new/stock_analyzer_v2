@@ -62,7 +62,7 @@ def bangun_sektoral(emiten, limit=16):
         return {
             'tersedia': False, 'kelompok': kel, 'kelompok_label': emiten.get_kelompok_usaha_display(), 'periode': [],
             'pesan': ("Kelompok usaha emiten ini belum diatur, sehingga laporan sektoralnya belum diketahui. "
-                      "Jalankan  python manage.py atur_kelompok_usaha  atau ubah di Data Manual → Emiten."),
+                      "Pilih kelompok usahanya di bawah ini."),
         }
 
     qs = (LaporanKeuangan.objects.filter(emiten=emiten, **{f'{related}__isnull': False})
@@ -100,7 +100,7 @@ def bangun_sektoral(emiten, limit=16):
         else:
             turunan = {d['kunci']: _f(_aman(obj, d['kunci'])) for d in turunan_def}
         periode.append({
-            'id': l.id, 'label': _label(l), 'tahun': l.tahun, 'periode': l.periode, 'bulan': bulan,
+            'id': l.id, 'rekaman_id': obj.pk, 'label': _label(l), 'tahun': l.tahun, 'periode': l.periode, 'bulan': bulan,
             'mata_uang': l.mata_uang, 'skala': l.skala, 'nilai': nilai, 'turunan': turunan,
             'catatan': getattr(obj, 'catatan', '') or '',
         })
@@ -108,5 +108,5 @@ def bangun_sektoral(emiten, limit=16):
     meta.update({'tersedia': True, 'periode': periode})
     if not periode:
         meta['pesan'] = (f"Belum ada data {meta['judul']} untuk {emiten.emiten}. "
-                         "Tambahkan lewat Data Manual (menu Laporan sektoral).")
+                         "Klik \"Isi periode baru\" untuk mengisinya.")
     return meta
