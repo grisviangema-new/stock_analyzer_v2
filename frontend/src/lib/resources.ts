@@ -17,6 +17,7 @@ export const SUMBER: Sumber[] = [
   { kunci: 'watchlist', label: 'Watchlist', grup: 'Pasar', kolom: ['emiten_kode', 'status_display', 'prioritas', 'harga_target_beli', 'harga_cut_loss', 'harga_target_jual', 'harga_terakhir'] },
   { kunci: 'skenario-harga', label: 'Skenario harga (bear/base/bull)', grup: 'Pasar', kolom: ['emiten_kode', 'skenario_display', 'harga_target', 'probabilitas', 'horizon_bulan'] },
   { kunci: 'posisi-portofolio', label: 'Portofolio (posisi saham)', grup: 'Pasar', kolom: ['emiten_kode', 'jumlah_lot', 'harga_rata_rata', 'harga_terakhir', 'untung_rugi_persen'] },
+  { kunci: 'aset-lain', label: 'Aset non-saham (kas, valas, deposito, ...)', grup: 'Pasar', kolom: ['jenis_display', 'nama', 'mata_uang', 'jumlah', 'nilai_idr', 'tanggal_jatuh_tempo'] },
   { kunci: 'rencana-investasi', label: 'Trading plan / investment plan', grup: 'Pasar', kolom: ['emiten_kode', 'jenis_display', 'status_display', 'zona_beli_bawah', 'zona_beli_atas', 'harga_cut_loss', 'target_1'] },
   { kunci: 'harga-saham', label: 'Harga saham', grup: 'Pasar', wajibEmiten: true, kolom: ['tanggal', 'open', 'high', 'low', 'close', 'volume'] },
   { kunci: 'hsc', label: 'Konsentrasi kepemilikan (HSC)', grup: 'Pasar', kolom: ['emiten_kode', 'tanggal_data', 'konsentrasi_top10', 'baru', 'tanda'] },

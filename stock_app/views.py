@@ -1261,3 +1261,17 @@ class HalamanDokumenViewSet(_BacaHapusViewSet):
 
     def get_serializer_class(self):
         return HalamanDokumenSerializer if self.action == 'retrieve' else HalamanDokumenRingkasSerializer
+
+
+# ---------------------------------------------------------------- aset non-saham
+from .models import AsetLain  # noqa: E402
+from .serializers import AsetLainSerializer  # noqa: E402
+
+
+class AsetLainViewSet(BaseViewSet):
+    """Kas, valuta asing, deposito, obligasi, reksa dana, emas, dll. Digabung dengan posisi saham untuk alokasi aset."""
+    queryset = AsetLain.objects.all()
+    serializer_class = AsetLainSerializer
+    filterset_fields = ['jenis', 'mata_uang']
+    search_fields = ['nama', 'institusi', 'catatan']
+    ordering_fields = ['jenis', 'nama', 'tanggal_jatuh_tempo', 'jumlah']

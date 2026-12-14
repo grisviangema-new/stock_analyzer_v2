@@ -15,6 +15,7 @@ router.register('watchlist', v.WatchlistSahamViewSet, basename='watchlist')
 router.register('skenario-harga', v.SkenarioHargaViewSet, basename='skenario-harga')
 router.register('posisi-portofolio', v.PosisiPortofolioViewSet, basename='posisi-portofolio')
 router.register('rencana-investasi', v.RencanaInvestasiViewSet, basename='rencana-investasi')
+router.register('aset-lain', v.AsetLainViewSet, basename='aset-lain')
 
 # Laporan keuangan
 router.register('laporan-keuangan', v.LaporanKeuanganViewSet, basename='laporan-keuangan')

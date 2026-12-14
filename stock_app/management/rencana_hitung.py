@@ -148,3 +148,77 @@ def cek_skenario(harga_per_skenario, peluang_per_skenario):
     if total > 100.0001:
         galat.append(('probabilitas', f'Total peluang semua skenario {total:g}% melebihi 100%.'))
     return galat
+
+
+# ---------------------------------------------------------------- aset non-saham (kas, valas, deposito, dst.)
+HARI_SETAHUN = 365
+AMBANG_JATUH_TEMPO_HARI = 7   # jatuh tempo dalam 7 hari ke depan -> diingatkan
+
+
+def _tanggal(x):
+    """date / 'YYYY-MM-DD' / None -> date atau None."""
+    if x is None or x == '':
+        return None
+    if hasattr(x, 'toordinal'):
+        return x
+    from datetime import date
+    try:
+        return date.fromisoformat(str(x)[:10])
+    except ValueError:
+        return None
+
+
+def ringkas_aset_lain(jumlah, harga_per_unit=None, mata_uang='IDR', kurs_idr=None, nilai_modal_idr=None,
+                      bunga_persen=None, pajak_bunga_persen=None, tanggal_mulai=None, tanggal_jatuh_tempo=None,
+                      hari_ini=None):
+    """Nilai satu aset non-saham dalam Rupiah, untung/rugi, dan bunga (deposito/obligasi).
+
+    - nilai asal = jumlah x harga per unit (harga kosong = jumlah sudah berupa uang, mis. saldo atau pokok deposito)
+    - nilai Rp   = nilai asal x kurs (mata uang IDR tidak perlu kurs; valas tanpa kurs -> None)
+    - bunga bersih per tahun = nilai Rp x bunga% x (1 - pajak%)
+    - bunga berjalan = bunga bersih per tahun x hari sejak tanggal mulai (dibatasi sampai jatuh tempo) / 365
+    """
+    from datetime import date
+    j, h, k, modal = _f(jumlah), _f(harga_per_unit), _f(kurs_idr), _f(nilai_modal_idr)
+    r, pajak = _f(bunga_persen), _f(pajak_bunga_persen)
+    mu = (mata_uang or 'IDR').strip().upper()
+    kosong = {'nilai_asal': None, 'nilai_idr': None, 'untung_rugi': None, 'untung_rugi_persen': None,
+              'bunga_bersih_per_tahun': None, 'bunga_berjalan': None, 'nilai_saat_jatuh_tempo': None,
+              'hari_ke_jatuh_tempo': None}
+    if j is None:
+        return kosong
+    nilai_asal = j * (h if h is not None else 1.0)
+    faktor = 1.0 if mu == 'IDR' else k
+    nilai_idr = nilai_asal * faktor if faktor is not None else None
+    hasil = dict(kosong, nilai_asal=round(nilai_asal, 4), nilai_idr=round(nilai_idr, 2) if nilai_idr is not None else None)
+    if nilai_idr is not None and modal:
+        ur = nilai_idr - modal
+        hasil['untung_rugi'] = round(ur, 2)
+        hasil['untung_rugi_persen'] = round(ur / modal * 100, 2)
+    hari_ini = _tanggal(hari_ini) or date.today()
+    mulai, tempo = _tanggal(tanggal_mulai), _tanggal(tanggal_jatuh_tempo)
+    if tempo is not None:
+        hasil['hari_ke_jatuh_tempo'] = (tempo - hari_ini).days
+    if r is not None and nilai_idr is not None:
+        bersih = nilai_idr * r / 100 * (1 - (pajak or 0) / 100)
+        hasil['bunga_bersih_per_tahun'] = round(bersih, 2)
+        if mulai is not None:
+            akhir = min(hari_ini, tempo) if tempo is not None else hari_ini
+            hari = max((akhir - mulai).days, 0)
+            hasil['bunga_berjalan'] = round(bersih * hari / HARI_SETAHUN, 2)
+            if tempo is not None and tempo > mulai:
+                hasil['nilai_saat_jatuh_tempo'] = round(nilai_idr + bersih * (tempo - mulai).days / HARI_SETAHUN, 2)
+    return hasil
+
+
+def peringatan_jatuh_tempo(hari_ke_jatuh_tempo):
+    """(tingkat, teks) untuk deposito/obligasi yang hampir atau sudah jatuh tempo."""
+    if hari_ke_jatuh_tempo is None:
+        return None, None
+    if hari_ke_jatuh_tempo < 0:
+        return 'bahaya', f'Sudah jatuh tempo {-hari_ke_jatuh_tempo} hari lalu: perpanjang atau cairkan, lalu perbarui datanya.'
+    if hari_ke_jatuh_tempo == 0:
+        return 'waspada', 'Jatuh tempo hari ini.'
+    if hari_ke_jatuh_tempo <= AMBANG_JATUH_TEMPO_HARI:
+        return 'waspada', f'Jatuh tempo {hari_ke_jatuh_tempo} hari lagi.'
+    return None, None

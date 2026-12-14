@@ -1004,3 +1004,34 @@ export interface CatatanLaporan {
 export interface BarisAngka { label: string; label_en: string; grup: string; nilai: number[] }
 export interface CatatanLaporanDetail extends CatatanLaporan { teks: string; teks_id: string; teks_en: string; baris_angka: BarisAngka[] }
 export interface HalamanDokumen { id: number; dokumen: number; nomor: number; bab: string; cuplikan: string; teks: string; teks_id: string; teks_en: string }
+
+export type JenisAsetLain = 'KAS' | 'VALAS' | 'DEPOSITO' | 'OBLIGASI' | 'REKSADANA' | 'EMAS' | 'KRIPTO' | 'LAINNYA'
+
+export interface AsetLain {
+  // @serializer AsetLainSerializer
+  id: number
+  jenis: JenisAsetLain
+  jenis_display: string
+  nama: string
+  institusi: string
+  mata_uang: string
+  jumlah: Desimal
+  harga_per_unit: Desimal
+  kurs_idr: Desimal
+  nilai_modal_idr: Desimal
+  bunga_persen: Desimal
+  pajak_bunga_persen: Desimal
+  tanggal_mulai: string | null
+  tanggal_jatuh_tempo: string | null
+  catatan: string
+  nilai_asal: number | null
+  nilai_idr: number | null
+  untung_rugi: number | null
+  untung_rugi_persen: number | null
+  bunga_bersih_per_tahun: number | null
+  bunga_berjalan: number | null
+  nilai_saat_jatuh_tempo: number | null
+  hari_ke_jatuh_tempo: number | null
+  peringatan: string | null
+  peringatan_tingkat: TingkatPeringatan | null
+}

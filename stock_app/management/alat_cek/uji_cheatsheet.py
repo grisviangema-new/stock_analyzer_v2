@@ -940,6 +940,24 @@ cek('skenario: urutan bear<base<bull', _rh.cek_skenario({'BEAR': 70, 'BASE': 100
 cek('skenario: total peluang maksimal 100%', _rh.cek_skenario({}, {'BEAR': 30, 'BASE': 50, 'BULL': 20}) == []
     and _rh.cek_skenario({}, {'BEAR': 30, 'BASE': 50, 'BULL': 30})[0][0] == 'probabilitas' and _rh.cek_skenario({}, {'BEAR': None}) == [])
 
+_a = _rh.ringkas_aset_lain(1000, None, 'usd', 16300, 15_500_000, hari_ini='2026-12-14')
+cek('aset lain: valas dikali kurs, untung/rugi terhadap modal Rp', _a['nilai_idr'] == 16_300_000 and _a['untung_rugi'] == 800_000
+    and _a['untung_rugi_persen'] == 5.16)
+cek('aset lain: valas tanpa kurs -> nilai Rp kosong; IDR tanpa kurs tetap terhitung; jumlah kosong -> semua None',
+    _rh.ringkas_aset_lain(1000, None, 'USD')['nilai_idr'] is None and _rh.ringkas_aset_lain(5e6)['nilai_idr'] == 5e6
+    and _rh.ringkas_aset_lain(None)['nilai_idr'] is None)
+cek('aset lain: emas 10 gr x harga per gram', _rh.ringkas_aset_lain(10, 1_900_000, 'IDR', None, 15e6)['nilai_idr'] == 19e6)
+_d = _rh.ringkas_aset_lain(100e6, None, 'IDR', None, None, 4.5, 20, '2026-01-01', '2027-01-01', hari_ini='2026-07-02')
+cek('deposito: bunga bersih 4,5% - pajak 20% = 3,6 jt/thn; berjalan 182 hari; nilai jatuh tempo; hari tersisa',
+    _d['bunga_bersih_per_tahun'] == 3_600_000 and dekat(_d['bunga_berjalan'], 3_600_000 * 182 / 365, 0.01)
+    and _d['nilai_saat_jatuh_tempo'] == 103_600_000 and _d['hari_ke_jatuh_tempo'] == 183)
+_d2 = _rh.ringkas_aset_lain(100e6, None, 'IDR', None, None, 4.5, 20, '2026-01-01', '2027-01-01', hari_ini='2027-03-01')
+cek('deposito lewat jatuh tempo: bunga berjalan berhenti di jatuh tempo, peringatan bahaya',
+    _d2['bunga_berjalan'] == 3_600_000 and _d2['hari_ke_jatuh_tempo'] < 0
+    and _rh.peringatan_jatuh_tempo(_d2['hari_ke_jatuh_tempo'])[0] == 'bahaya')
+cek('peringatan jatuh tempo: <=7 hari waspada, jauh/tanpa tanggal aman', _rh.peringatan_jatuh_tempo(5)[0] == 'waspada'
+    and _rh.peringatan_jatuh_tempo(0)[0] == 'waspada' and _rh.peringatan_jatuh_tempo(30) == (None, None) and _rh.peringatan_jatuh_tempo(None) == (None, None))
+
 # ---- laba induk disesuaikan (EPS/PER yang mencerminkan earning power)
 import eps_hitung as _eh   # noqa: E402
 cek('disesuaikan: untung non-operasional dikeluarkan, beban non-operasional ditambahkan balik',
