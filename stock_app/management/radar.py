@@ -23,22 +23,26 @@ def _laporan_terbaru(batas=12):
     qs = (LaporanKeuangan.objects.filter(tanggal_rilis__isnull=False, laporan_laba_rugi__isnull=False)
           .select_related('emiten', 'laporan_laba_rugi').order_by('-tanggal_rilis', '-id')[:batas])
     for lap in qs:
+        # mata uang harus sama (mis. laporan berganti IDR -> USD): beda mata uang tidak bisa dibandingkan YoY
         lalu = (LaporanKeuangan.objects.filter(emiten=lap.emiten, periode=lap.periode, tahun=lap.tahun - 1,
-                                               laporan_laba_rugi__isnull=False)
+                                               mata_uang=lap.mata_uang, laporan_laba_rugi__isnull=False)
                 .select_related('laporan_laba_rugi').first())
         lr = lap.laporan_laba_rugi
         laba = lr.laba_bersih_induk if lr.laba_bersih_induk is not None else lr.laba_bersih
         laba_lalu = None
         pend_lalu = None
         if lalu:
-            l2 = lalu.laporan_laba_rugi
+            # samakan satuan: laporan tahun lalu bisa memakai skala berbeda (ribuan vs jutaan)
+            l2, rasio = lalu.laporan_laba_rugi, (lalu.skala or 1) / (lap.skala or 1)
             laba_lalu = l2.laba_bersih_induk if l2.laba_bersih_induk is not None else l2.laba_bersih
-            pend_lalu = l2.penjualan
+            laba_lalu = None if laba_lalu is None else float(laba_lalu) * rasio
+            pend_lalu = None if l2.penjualan is None else float(l2.penjualan) * rasio
         hasil.append({
             'kode': lap.emiten.emiten, 'nama': lap.emiten.nama, 'tahun': lap.tahun, 'periode': lap.periode,
-            'tanggal_rilis': lap.tanggal_rilis.isoformat(),
+            'tanggal_rilis': lap.tanggal_rilis.isoformat(), 'mata_uang': lap.mata_uang,
             'laba': float(laba) * lap.skala if laba is not None else None,
             'laba_yoy': pertumbuhan_yoy(laba, laba_lalu),
+            'pendapatan': float(lr.penjualan) * lap.skala if lr.penjualan is not None else None,
             'pendapatan_yoy': pertumbuhan_yoy(lr.penjualan, pend_lalu),
         })
     return hasil

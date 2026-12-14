@@ -949,8 +949,8 @@ export interface AnakPerusahaanItem {
 export interface RadarPerubahan { kode: string; persen: number; close: number }
 export interface RadarSektor { sektor: string; jumlah: number; '1w': number | null; '1m': number | null; ytd: number | null }
 export interface RadarLaporan {
-  kode: string; nama: string; tahun: number; periode: string; tanggal_rilis: string
-  laba: number | null; laba_yoy: number | null; pendapatan_yoy: number | null
+  kode: string; nama: string; tahun: number; periode: string; tanggal_rilis: string; mata_uang: string
+  laba: number | null; laba_yoy: number | null; pendapatan: number | null; pendapatan_yoy: number | null
 }
 export interface RadarRespons {
   tanggal_harga: string | null

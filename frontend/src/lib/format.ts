@@ -116,3 +116,14 @@ export function pilihUnit(maksAbs: number, mataUang: string): 'juta' | 'miliar' 
 export function judulUnit(mataUang: string, unit: 'juta' | 'miliar' | 'triliun'): string {
   return `${mataUang}, dalam ${unit === 'juta' ? 'jutaan' : unit}`
 }
+
+/** Tanggal hari ini "YYYY-MM-DD" menurut zona waktu lokal (nilai default input type="date"). */
+export function hariIniIso(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Daftar teks unik (tanpa kosong), terurut. */
+export function unikUrut(a: (string | null | undefined)[]): string[] {
+  return [...new Set(a.filter((x): x is string => Boolean(x)))].sort((x, y) => x.localeCompare(y, 'id'))
+}

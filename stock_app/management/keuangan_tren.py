@@ -282,7 +282,8 @@ def f_score(lr, nr, ak, lr0, nr0, ak0, standar=True):
         tambah('roa_naik', 'ROA naik dibanding tahun lalu', None if (roa is None or roa0 is None) else roa > roa0)
     else:
         tambah('roa_naik', 'ROA naik dibanding tahun lalu', None)
-    tambah('akrual', 'CFO lebih besar dari laba bersih', None if (ak['cfo'] is None or laba is None) else ak['cfo'] > laba)
+    tambah('akrual', 'CFO lebih besar dari laba bersih',
+           None if (not standar or ak['cfo'] is None or laba is None) else ak['cfo'] > laba)
     if nr0 is not None and nr['utang_berbunga'] is not None and nr0['utang_berbunga'] is not None:
         lev, lev0 = _bagi(nr['utang_berbunga'], aset), _bagi(nr0['utang_berbunga'], nr0['total_aset'])
         tambah('leverage_turun', 'Utang berbunga/aset tidak naik', None if (lev is None or lev0 is None) else lev <= lev0)
@@ -331,13 +332,15 @@ def pemeriksaan(r, standar=True, tanpa_bunga=False):
         uji('margin_bersih', 'Margin laba bersih', lambda v: v > 5, '> 5%'),
         uji('roe', 'ROE', lambda v: v > 10, '> 10%'),
         uji('rasio_lancar', 'Rasio lancar', lambda v: v >= 1.0, '>= 1x', hanya_standar=True),
-        uji('der', 'DER', lambda v: v < 1.0, '< 1x'),
+        # DER, CFO/laba & FCF tidak bermakna untuk bank/asuransi/pembiayaan (simpanan nasabah = liabilitas, arus kas
+        # operasi ikut gerak kredit/simpanan), jadi hanya dinilai untuk laporan standar.
+        uji('der', 'DER', lambda v: v < 1.0, '< 1x', hanya_standar=True),
         ({'kunci': 'cakupan_bunga', 'nama': 'Cakupan bunga', 'nilai': None, 'lulus': True, 'ambang': 'tanpa beban bunga'}
          if (tanpa_bunga and r.get('cakupan_bunga') is None and standar)
          else uji('cakupan_bunga', 'Cakupan bunga', lambda v: v >= 3.0, '>= 3x', hanya_standar=True)),
         uji('nd_ebitda', 'Utang bersih / EBITDA', lambda v: v < 3.0, '< 3x', hanya_standar=True),
-        uji('cfo_laba', 'CFO / laba bersih', lambda v: v >= 1.0, '>= 1x'),
-        uji('margin_fcf', 'Margin arus kas bebas', lambda v: v > 0, '> 0%'),
+        uji('cfo_laba', 'CFO / laba bersih', lambda v: v >= 1.0, '>= 1x', hanya_standar=True),
+        uji('margin_fcf', 'Margin arus kas bebas', lambda v: v > 0, '> 0%', hanya_standar=True),
         uji('yoy_pendapatan', 'Pendapatan tumbuh (YoY)', lambda v: v > 0, '> 0%'),
         uji('yoy_laba', 'Laba bersih tumbuh (YoY)', lambda v: v > 0, '> 0%'),
     ]

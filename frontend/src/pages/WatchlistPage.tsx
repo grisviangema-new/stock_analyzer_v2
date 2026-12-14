@@ -2,14 +2,13 @@ import { Fragment, useState } from 'react'
 import { Plus, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useSimpan, useSkema, useWatchlist } from '@/hooks/useApi'
 import { ApiError } from '@/lib/api'
-import { Button, Card, ErrorBox, Judul, Muat } from '@/components/ui'
+import { Button, Card, ErrorBox, Judul, KodeEmiten, Muat } from '@/components/ui'
 import { BadgePeringatan, INPUT, Kolom, PilihEmiten } from '@/components/FormBantu'
 import WatchlistEditor from '@/components/WatchlistEditor'
 import PortofolioPanel from '@/components/PortofolioPanel'
 import RencanaPanel from '@/components/RencanaPanel'
 import { angka, persen, warnaTanda } from '@/lib/format'
 import { angkaInput, cekUrutanWatchlist } from '@/lib/rencanaHitung'
-import { href } from '@/lib/router'
 import type { Emiten, SkenarioItem, Watchlist } from '@/lib/types'
 
 function FormTambah({ ada, status, onTutup }: {
@@ -152,7 +151,7 @@ export default function WatchlistPage() {
                             <Fragment key={w.id}>
                               <tr className="border-t border-slate-100 align-top">
                                 <td className="px-2 py-2">
-                                  <a href={href(`/emiten/${w.emiten_kode}`)} className="font-semibold text-sky-700 hover:underline">{w.emiten_kode}</a>{' '}
+                                  <KodeEmiten k={w.emiten_kode} />{' '}
                                   <span className="text-slate-500">{w.emiten_nama}</span>
                                   {w.peringatan && <div className="mt-1"><BadgePeringatan tingkat={w.peringatan_tingkat} teks={w.peringatan} /></div>}
                                 </td>

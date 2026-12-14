@@ -997,9 +997,11 @@ class DashboardView(APIView):
                 break
 
         siap_beli = watchlist_queryset().filter(status='SIAP_BELI')[:10]
+        # Kunci = label status (mis. "Dipantau, Menunggu Harga"), urut sesuai pilihan di model.
+        jumlah_status = dict(WatchlistSaham.objects.values_list('status').annotate(n=Count('id')))
         status_watchlist = {
-            row['status']: row['n']
-            for row in WatchlistSaham.objects.values('status').annotate(n=Count('id'))
+            label: jumlah_status[kode]
+            for kode, label in WatchlistSaham._meta.get_field('status').choices if kode in jumlah_status
         }
 
         # Valuasi aktif dengan margin of safety tertinggi (satu entri per emiten).

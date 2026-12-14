@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useDaftar, useSimpan } from '@/hooks/useApi'
-import { Badge, Button, Card, ErrorBox, Judul, Muat, Tabs } from '@/components/ui'
+import { Badge, Button, Card, ErrorBox, Judul, KodeEmiten, Muat, Tabs } from '@/components/ui'
 import ResourceForm from '@/components/ResourceForm'
 import IndikatorMakroPanel from '@/pages/IndikatorMakroPanel'
 import { tanggal } from '@/lib/format'
@@ -112,7 +112,7 @@ function DaftarSektor() {
                 <div className="mt-2 flex flex-wrap gap-2 text-sm">
                   <span className="text-slate-500">Top picks:</span>
                   {s.top_picks_kode.map((k) => (
-                    <a key={k} href={href(`/emiten/${k}`)} className="font-semibold text-sky-700 hover:underline">{k}</a>
+                    <KodeEmiten key={k} k={k} />
                   ))}
                 </div>
               )}

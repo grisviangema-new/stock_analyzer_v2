@@ -1,12 +1,8 @@
 import { useDashboard } from '@/hooks/useApi'
-import { Badge, Card, Judul, Muat } from '@/components/ui'
+import { Badge, Card, Judul, KodeEmiten as Kode, Muat } from '@/components/ui'
 import { angka, persen, tanggal, warnaTanda } from '@/lib/format'
 import { href } from '@/lib/router'
 import RadarPasar from '@/components/RadarPasar'
-
-const Kode = ({ k }: { k: string }) => (
-  <a href={href(`/emiten/${k}`)} className="font-semibold text-sky-700 hover:underline">{k}</a>
-)
 
 export default function DashboardPage() {
   const q = useDashboard()
@@ -17,7 +13,7 @@ export default function DashboardPage() {
       <Muat q={q}>
         {(d) => (
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card judul="Watchlist per status">
+            <Card judul="Watchlist per status" aksi={<a href={href('/watchlist')} className="text-xs text-sky-700 hover:underline">Buka watchlist →</a>}>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(d.watchlist_per_status).map(([s, n]) => (
                   <Badge key={s} warna="biru">{s}: {n}</Badge>

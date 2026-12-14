@@ -127,10 +127,10 @@ cek("pembiayaan NIM 6 bln dianualisasi x2 (700x2/5000)", p6.nim_persen, 28)
 Rk = kelas_tiruan('RingkasanKeuangan')
 rk = objek(Rk, pendapatan_total=D(1000), laba_bersih=D(120), laba_bersih_induk=D(100), total_aset=D(5000),
            total_liabilitas=D(4000), total_ekuitas_induk=D(1000), jumlah_lembar_saham=D(20 * 10**9),
-           laporan_keuangan=NS(jumlah_bulan=6, skala=10**9))
+           laporan_keuangan=NS(jumlah_bulan=6, skala=10**9, neraca=NS(total_ekuitas=None)))
 cek("ringkasan net margin", rk.net_margin_persen, 10)
 cek("ringkasan ROE tahunan", rk.roe_tahunan_persen, 20)
-cek("ringkasan ROA tahunan (pakai laba konsolidasi)", rk.roa_tahunan_persen, '4.8')
+cek("ringkasan ROA tahunan (laba induk, sama dengan tab Keuangan)", rk.roa_tahunan_persen, 4)
 cek("ringkasan DER total", rk.der_total, 4)
 cek("ringkasan EPS tahunan (Rp/lembar)", rk.eps_tahunan, 10)
 cek("ringkasan BVPS (Rp/lembar)", rk.bvps, 50)

@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useDaftar, useSimpan, useSkema } from '@/hooks/useApi'
 import { ApiError } from '@/lib/api'
-import { Badge, Button, Card, Empty, ErrorBox, Judul, Spinner } from '@/components/ui'
+import { Badge, Button, Card, Empty, ErrorBox, Judul, KodeEmiten, Spinner } from '@/components/ui'
 import { BadgePeringatan, INPUT, Kolom, PilihEmiten } from '@/components/FormBantu'
 import { angka, persen, tanggal, warnaTanda } from '@/lib/format'
 import { angkaInput, cekUrutanRencana, jarakPersen, rasioRisikoImbalan, teksInput } from '@/lib/rencanaHitung'
-import { href } from '@/lib/router'
 import type { Emiten, RencanaInvestasi } from '@/lib/types'
 
 const JENIS = [{ value: 'INVESTASI', display_name: 'Investment plan (jangka panjang)' }, { value: 'TRADING', display_name: 'Trading plan (jangka pendek)' }]
@@ -167,7 +166,7 @@ function KartuRencana({ r, onUbah }: { r: RencanaInvestasi; onUbah: () => void }
     <section className="rounded-lg border border-slate-200 bg-white shadow-sm">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <a href={href(`/emiten/${r.emiten_kode}`)} className="font-semibold text-sky-700 hover:underline">{r.emiten_kode}</a>
+          <KodeEmiten k={r.emiten_kode} />
           <span className="text-sm text-slate-500">{r.emiten_nama}</span>
           <Badge warna={r.jenis === 'TRADING' ? 'kuning' : 'biru'}>{r.jenis_display}</Badge>
           <BadgePeringatan tingkat={r.peringatan_tingkat} teks={r.peringatan} />

@@ -65,7 +65,7 @@ export default function UnduhIdx({ sibuk }: { sibuk: boolean }) {
       <p className="mt-3 text-xs text-slate-500">
         IDX dilindungi Cloudflare, jadi proses ini membuka jendela Chrome di komputer ini (cara yang sama dengan <code>sync_profiles</code>).
         Bila muncul captcha, selesaikan di jendela itu dalam 3 menit; jangan menutupnya sampai proses selesai. Bila IDX tetap menolak atau
-        Chrome tidak bisa dibuka, unduh file Excel-nya sendiri dari situs IDX lalu pakai kotak &quot;Unggah berkas&quot; di atas. Hasilnya tampil di &quot;Proses terakhir&quot;.
+        Chrome tidak bisa dibuka, unduh file Excel-nya sendiri dari situs IDX lalu pakai kotak &quot;Unggah berkas&quot; di bawah. Hasilnya tampil di &quot;Proses terakhir&quot;.
       </p>
     </Card>
   )

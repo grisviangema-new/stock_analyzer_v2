@@ -106,3 +106,20 @@ export function dariApi(teks: string): string {
 export function angkaPolos(teks: string): boolean {
   return /^-?\d+(,\d+)?$/.test(teks.trim())
 }
+
+/** Hasil hitung() dari isian formulir, atau null bila kosong / tidak valid. */
+export function nilaiIsian(t: string | null | undefined): number | null {
+  if (t === undefined || t === null || t.trim() === '') return null
+  const h = hitung(t)
+  return h.ok ? h.nilai : null
+}
+
+/** Angka -> teks isian formulir (format Indonesia), dibulatkan; kosong bila bukan angka. */
+export function teksIsian(x: number | null | undefined, desimal = 2): string {
+  return x === null || x === undefined || !Number.isFinite(x) ? '' : angkaTeksId(Math.round(x * 10 ** desimal) / 10 ** desimal)
+}
+
+/** Tepat 2 desimal (batas DecimalField di server); toFixed menghindari artefak seperti 124191594.34999999. */
+export function duaDesimal(x: number): string {
+  return x.toFixed(2)
+}

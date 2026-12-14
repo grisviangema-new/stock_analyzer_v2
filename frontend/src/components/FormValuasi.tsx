@@ -2,22 +2,12 @@ import { useMemo, useState } from 'react'
 import { useDaftar, useKeuangan, useNilaiWajar, useSimpan } from '@/hooks/useApi'
 import { Badge, Button, ErrorBox, Spinner } from '@/components/ui'
 import AngkaInput from '@/components/AngkaInput'
-import { angka, keAngka, persen } from '@/lib/format'
-import { angkaTeksId, hitung } from '@/lib/hitung'
+import { angka, hariIniIso, keAngka, persen } from '@/lib/format'
+import { duaDesimal, nilaiIsian, teksIsian } from '@/lib/hitung'
 import { cariMetode, hitungIntrinsik, hitungMos, METODE } from '@/lib/analisisHitung'
 
 type Rec = Record<string, unknown>
 
-const num = (t: string | undefined | null): number | null => {
-  if (t === undefined || t === null || t.trim() === '') return null
-  const h = hitung(t)
-  return h.ok ? h.nilai : null
-}
-const teks = (x: number | null | undefined, desimal = 2): string =>
-  x === null || x === undefined || !Number.isFinite(x) ? '' : angkaTeksId(Math.round(x * 10 ** desimal) / 10 ** desimal)
-/** Tepat 2 desimal (batas DecimalField di server); toFixed menghindari artefak floating point. */
-const dua = (x: number): string => x.toFixed(2)
-const hariIni = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD, zona waktu lokal
 const INPUT = 'rounded-md border border-slate-300 px-2 py-1.5 text-sm focus:border-sky-500 focus:outline-none'
 
 /** Formulir valuasi: pilih metode, isi beberapa angka, nilai intrinsik + margin of safety dihitung otomatis. */
@@ -42,16 +32,16 @@ export default function FormValuasi({ kode, emitenId, rekaman, onSelesai, onBata
   const [isi, setIsi] = useState<Record<string, string>>(() => {
     if (!awalAsumsi || !defAwal) return {}
     const o: Record<string, string> = {}
-    for (const m of defAwal.masukan) { const v = keAngka(awalAsumsi[m.k] as string | number | null | undefined); if (v !== null) o[m.k] = teks(v, 4) }
+    for (const m of defAwal.masukan) { const v = keAngka(awalAsumsi[m.k] as string | number | null | undefined); if (v !== null) o[m.k] = teksIsian(v, 4) }
     return o
   })
   const adaAsumsiLengkap = Boolean(defAwal && !defAwal.manual && defAwal.masukan.every((m) => keAngka(awalAsumsi?.[m.k] as number | undefined) !== null))
   const [langsung, setLangsung] = useState(Boolean(rekaman) && !adaAsumsiLengkap)
-  const [ivLangsung, setIvLangsung] = useState(rekaman ? teks(keAngka(rekaman.nilai_intrinsik as string), 2) : '')
+  const [ivLangsung, setIvLangsung] = useState(rekaman ? teksIsian(keAngka(rekaman.nilai_intrinsik as string), 2) : '')
   const [nama, setNama] = useState<string | null>(rekaman ? String(rekaman.nama_skenario ?? '') : null)
-  const [tanggal, setTanggal] = useState(rekaman ? String(rekaman.tanggal_valuasi ?? hariIni()) : hariIni())
-  const [harga, setHarga] = useState<string | null>(rekaman ? teks(keAngka(rekaman.harga_pasar_saat_ini as string), 2) : null)
-  const [targetMos, setTargetMos] = useState(rekaman ? teks(keAngka(rekaman.margin_of_safety_target as string), 2) : '30')
+  const [tanggal, setTanggal] = useState(rekaman ? String(rekaman.tanggal_valuasi ?? hariIniIso()) : hariIniIso())
+  const [harga, setHarga] = useState<string | null>(rekaman ? teksIsian(keAngka(rekaman.harga_pasar_saat_ini as string), 2) : null)
+  const [targetMos, setTargetMos] = useState(rekaman ? teksIsian(keAngka(rekaman.margin_of_safety_target as string), 2) : '30')
   const [aktif, setAktif] = useState(rekaman ? Boolean(rekaman.is_aktif) : true)
   const [catatan, setCatatan] = useState(rekaman ? String(rekaman.catatan ?? '') : '')
   const [proyeksiId, setProyeksiId] = useState<string>(rekaman && rekaman.proyeksi ? String(rekaman.proyeksi) : '')
@@ -81,10 +71,10 @@ export default function FormValuasi({ kode, emitenId, rekaman, onSelesai, onBata
     const per = d.rasio_historis?.per?.rata ?? null
     const pbv = d.rasio_historis?.pbv?.rata ?? null
     return {
-      eps: teks(d.eps, 2), bvps: teks(d.bvps, 2), dps: teks(d.dps, 2),
-      per: teks(per !== null && per > 0 ? per : 12, 1), pbv: teks(pbv !== null && pbv > 0 ? pbv : 1.5, 2),
-      roe: teks(roe, 1), growth: teks(cagr !== null ? Math.min(25, Math.max(5, cagr)) : 10, 1),
-      g: '5', k: '12', fcf: teks(fcfPs, 2), g1: '8', gt: '3', r: '12',
+      eps: teksIsian(d.eps, 2), bvps: teksIsian(d.bvps, 2), dps: teksIsian(d.dps, 2),
+      per: teksIsian(per !== null && per > 0 ? per : 12, 1), pbv: teksIsian(pbv !== null && pbv > 0 ? pbv : 1.5, 2),
+      roe: teksIsian(roe, 1), growth: teksIsian(cagr !== null ? Math.min(25, Math.max(5, cagr)) : 10, 1),
+      g: '5', k: '12', fcf: teksIsian(fcfPs, 2), g1: '8', gt: '3', r: '12',
     }
   }, [d, ke.data])
 
@@ -93,15 +83,15 @@ export default function FormValuasi({ kode, emitenId, rekaman, onSelesai, onBata
   if (ke.error) return <ErrorBox error={ke.error} />
 
   const tampil = (kunci: string) => (kunci in isi ? isi[kunci] : bawaan[kunci] ?? '')
-  const hargaTampil = harga ?? teks(d?.harga ?? null, 2)
+  const hargaTampil = harga ?? teksIsian(d?.harga ?? null, 2)
   const namaTampil = nama ?? `${def.nama} ${tanggal.slice(0, 4)}`
   const manual = Boolean(def.manual) || langsung
 
   const nilaiMasukan: Record<string, number | null> = {}
-  for (const m of def.masukan) nilaiMasukan[m.k] = num(tampil(m.k))
-  const intrinsik = manual ? num(ivLangsung) : hitungIntrinsik(def.id, nilaiMasukan)
-  const hargaNum = num(hargaTampil)
-  const target = num(targetMos)
+  for (const m of def.masukan) nilaiMasukan[m.k] = nilaiIsian(tampil(m.k))
+  const intrinsik = manual ? nilaiIsian(ivLangsung) : hitungIntrinsik(def.id, nilaiMasukan)
+  const hargaNum = nilaiIsian(hargaTampil)
+  const target = nilaiIsian(targetMos)
   const mos = hitungMos(intrinsik, hargaNum, target)
   const memenuhi = mos.mos !== null && target !== null && mos.mos >= target
 
@@ -114,7 +104,7 @@ export default function FormValuasi({ kode, emitenId, rekaman, onSelesai, onBata
     if (id === '') { setIsi((s) => { const { eps: _, ...sisa } = s; return sisa }); return }
     const r = baris.find((x) => String(x.id) === id)
     const e = r ? keAngka(r.proyeksi_eps as string) : null
-    if (e !== null) setIsi((s) => ({ ...s, eps: teks(e, 2) }))
+    if (e !== null) setIsi((s) => ({ ...s, eps: teksIsian(e, 2) }))
   }
 
   async function kirim() {
@@ -132,9 +122,9 @@ export default function FormValuasi({ kode, emitenId, rekaman, onSelesai, onBata
     const data: Rec = {
       emiten: emitenId, tanggal_valuasi: tanggal, nama_skenario: namaTampil.trim(), metode: def.id,
       laporan_dasar: laporanDasar, proyeksi: proyeksiId === '' ? null : Number(proyeksiId),
-      nilai_intrinsik: dua(intrinsik),
-      harga_pasar_saat_ini: dua(hargaNum),
-      margin_of_safety_target: dua(target),
+      nilai_intrinsik: duaDesimal(intrinsik),
+      harga_pasar_saat_ini: duaDesimal(hargaNum),
+      margin_of_safety_target: duaDesimal(target),
       asumsi_kunci: asumsi, catatan: catatan.trim(), is_aktif: aktif,
     }
     setSibuk(true)

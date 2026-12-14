@@ -54,7 +54,7 @@ export default function Layout({ path, children }: { path: string; children: Rea
   )
   return (
     <div className="min-h-screen md:flex">
-      <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white md:block">
+      <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white md:sticky md:top-0 md:block md:h-screen md:overflow-y-auto">
         <div className="flex items-center gap-2 px-4 py-4 text-base font-bold text-slate-800">
           <BarChart3 className="h-5 w-5 text-sky-600" /> Monitor Saham
         </div>

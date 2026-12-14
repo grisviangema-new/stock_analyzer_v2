@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useBanding, useDaftar, useSkema } from '@/hooks/useApi'
-import { Badge, Button, Card, Judul, Muat } from '@/components/ui'
-import { angka, judulField, keAngka } from '@/lib/format'
-import { href } from '@/lib/router'
+import { Badge, Button, Card, Judul, KodeEmiten, Muat } from '@/components/ui'
+import { angka, judulField, keAngka, unikUrut } from '@/lib/format'
 import type { BandingBaris } from '@/lib/types'
 
 const INPUT = 'rounded-md border border-slate-300 px-2 py-1.5 text-sm'
@@ -17,11 +16,10 @@ const fmt = (v: unknown) => (v === null || v === undefined || v === '' ? '—' :
 
 type Mode = 'emiten' | 'kelompok' | 'industri'
 interface Klas { id: number; sektor: string; subsektor: string; industri: string }
-const unik = (a: string[]) => [...new Set(a.filter(Boolean))].sort()
 
 export default function BandingPage() {
   const skema = useSkema('emiten')
-  const klas = useDaftar<Klas>('klasifikasi')
+  const klas = useDaftar<Klas>('klasifikasi', { dipakai: true })
   const [mode, setMode] = useState<Mode>('industri')
   const [emiten, setEmiten] = useState('')
   const [kelompok, setKelompok] = useState('')
@@ -36,9 +34,9 @@ export default function BandingPage() {
   const q = useBanding(params ?? {}, params !== null)
   const kelompokOpsi = skema.data?.kelompok_usaha?.choices ?? []
   const semuaKlas = klas.data ?? []
-  const sektorOpsi = unik(semuaKlas.map((k) => k.sektor))
-  const subOpsi = unik(semuaKlas.filter((k) => k.sektor === sektor).map((k) => k.subsektor))
-  const indOpsi = unik(semuaKlas.filter((k) => k.sektor === sektor && (!subsektor || k.subsektor === subsektor)).map((k) => k.industri))
+  const sektorOpsi = unikUrut(semuaKlas.map((k) => k.sektor))
+  const subOpsi = unikUrut(semuaKlas.filter((k) => k.sektor === sektor).map((k) => k.subsektor))
+  const indOpsi = unikUrut(semuaKlas.filter((k) => k.sektor === sektor && (!subsektor || k.subsektor === subsektor)).map((k) => k.industri))
   const bisaCari = mode === 'emiten' ? emiten.trim() !== '' : mode === 'kelompok' ? kelompok !== '' : sektor !== ''
 
   function ubahMode(m: Mode) {
@@ -168,7 +166,7 @@ export default function BandingPage() {
                       {baris.map((b) => (
                         <tr key={b.emiten} className="border-b border-slate-100">
                           <td className="px-2 py-2">
-                            <a href={href(`/emiten/${b.emiten}`)} className="font-semibold text-sky-700 hover:underline">{b.emiten}</a>
+                            <KodeEmiten k={b.emiten} />
                             <div className="text-xs text-slate-500">{b.nama}</div>
                           </td>
                           <td className="px-2 py-2">{b.laporan ? `${b.laporan.tahun} ${b.laporan.periode}` : <Badge warna="merah">Tanpa laporan</Badge>}</td>
