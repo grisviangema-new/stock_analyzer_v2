@@ -55,7 +55,7 @@ function BatangTumpuk({ judul, data }: {
       <div className="flex h-7 w-full overflow-hidden rounded bg-slate-100">
         {entri.map(([kode, p], i) => (
           <div key={kode} style={{ width: `${p}%`, background: warnaMu(kode, i) }} title={`${kode}: ${angka(p, 1)}%`}
-            className="flex items-center justify-center text-xs font-semibold text-white">
+            className="flex items-center justify-center text-xs font-semibold text-[#fff]">
             {p >= 8 ? `${kode} ${angka(p, 0)}%` : ''}
           </div>
         ))}

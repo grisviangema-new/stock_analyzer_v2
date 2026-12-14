@@ -24,7 +24,7 @@ function Hasil({ job }: { job: TugasJob }) {
           </Badge>
         ))}
       </div>
-      <pre ref={log} className="max-h-80 overflow-auto rounded bg-slate-900 p-3 text-xs leading-relaxed text-slate-100 whitespace-pre-wrap">
+      <pre ref={log} className="max-h-80 overflow-auto rounded bg-slate-900 p-3 text-xs leading-relaxed text-slate-100 dark:bg-slate-50 dark:text-slate-800 whitespace-pre-wrap">
         {job.log || 'Menunggu keluaran…'}
       </pre>
       <p className="mt-2 text-xs text-slate-500">Mulai {job.mulai}{job.selesai ? `, selesai ${job.selesai}` : ''}. Setelah selesai, buka ulang halaman terkait atau tekan Ctrl+Shift+R bila angka belum berubah.</p>

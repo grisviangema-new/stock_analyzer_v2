@@ -39,21 +39,21 @@ export default function KpiBandChart({ s }: { s: KpiStatSeri }) {
           <rect x={KIRI} width={lebar} y={y(b.plus1)} height={y(b.minus1) - y(b.plus1)} fill="#0ea5e9" opacity="0.13" />
           {([[b.plus2, '+2σ'], [b.plus1, '+1σ'], [b.minus1, '−1σ'], [b.minus2, '−2σ']] as [number, string][]).map(([v, t]) => (
             <g key={t}>
-              <line x1={KIRI} x2={KIRI + lebar} y1={y(v)} y2={y(v)} stroke="#94a3b8" strokeDasharray="2 3" strokeWidth="1" />
-              {label(v, t, '#64748b')}
+              <line x1={KIRI} x2={KIRI + lebar} y1={y(v)} y2={y(v)} stroke="rgb(var(--c-slate-400))" strokeDasharray="2 3" strokeWidth="1" />
+              {label(v, t, 'rgb(var(--c-slate-500))')}
             </g>
           ))}
         </>
       )}
-      <line x1={KIRI} x2={KIRI + lebar} y1={y(s.rata)} y2={y(s.rata)} stroke="#475569" strokeDasharray="6 3" strokeWidth="1.2" />
-      {label(s.rata, 'rata', '#334155')}
+      <line x1={KIRI} x2={KIRI + lebar} y1={y(s.rata)} y2={y(s.rata)} stroke="rgb(var(--c-slate-600))" strokeDasharray="6 3" strokeWidth="1.2" />
+      {label(s.rata, 'rata', 'rgb(var(--c-slate-700))')}
       <polyline points={garis} fill="none" stroke="#0369a1" strokeWidth="1.8" strokeLinejoin="round" />
       {titik.map((t, i) => (
         <circle key={t.tanggal} cx={x(i)} cy={y(t.nilai)} r={i === titik.length - 1 ? 4.2 : 2.6} fill={warnaTitik(t.z)} stroke="white" strokeWidth="1">
           <title>{`${t.tanggal}: ${angka(t.nilai, 2)}${t.z === null ? '' : ` (z ${angka(t.z, 2)})`}`}</title>
         </circle>
       ))}
-      {tahun.map(({ i, th }) => <text key={th} x={x(i)} y={H - 8} fontSize="10" fill="#64748b" textAnchor="middle">{th}</text>)}
+      {tahun.map(({ i, th }) => <text key={th} x={x(i)} y={H - 8} fontSize="10" fill="rgb(var(--c-slate-500))" textAnchor="middle">{th}</text>)}
     </svg>
   )
 }

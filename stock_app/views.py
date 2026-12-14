@@ -899,7 +899,10 @@ class ScreenerView(APIView):
       wajib=per,roe          kriteria yang HARUS lulus (kode: pertumbuhan_laba, kas_tumbuh, ekuitas_tumbuh,
                              npm, per, pbv, pcf, der, roe)
       mos_min=30             minimal rata-rata MOS (%) dari metode yang cocok
-      urut=jumlah_lulus|mos_rata_persen|per|pbv|roe_persen|npm_persen|der|harga|emiten & arah=asc|desc
+      cagr_laba_min=10       minimal CAGR laba (%) ; cagr_tahun=3|5 (default 3)
+      urut=jumlah_lulus|mos_rata_persen|per|pbv|pcf|roe_persen|npm_persen|der|harga|emiten|laba_yoy_persen|
+           pendapatan_yoy_persen|cagr_laba_3_persen|cagr_laba_5_persen|cagr_pendapatan_3_persen|cagr_pendapatan_5_persen
+           & arah=asc|desc
       limit=200 (maks 1000)
     """
 
@@ -919,7 +922,7 @@ class ScreenerView(APIView):
         try:
             return Response(bangun_screener(qs.order_by('emiten'), p))
         except ValueError:
-            return Response({'detail': "min_lulus, mos_min, dan limit harus angka."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': "min_lulus, mos_min, cagr_laba_min, dan limit harus angka."}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class NilaiWajarView(APIView):

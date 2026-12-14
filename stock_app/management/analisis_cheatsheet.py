@@ -4,14 +4,15 @@ Logika hitung murni ada di valuasi_cheatsheet.py; modul ini hanya mengambil data
 tanpa N+1) lalu menyusun metrik per emiten.
 """
 from collections import defaultdict
+from datetime import date
 
 from django.db.models import Max, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Substr
 
 from .eps_hitung import laba_induk_disesuaikan
 from ..models import HargaSaham, LaporanKeuangan, NilaiMakro, ProfilPerusahaan, RiwayatDividen
-from .valuasi_cheatsheet import (KRITERIA, cagr, hitung_nilai_wajar, hitung_peg, riwayat_tahunan, skrining,
-                                 statistik_rasio_historis, _tumbuh)
+from .valuasi_cheatsheet import (KRITERIA, cagr, cagr_periode, hitung_nilai_wajar, hitung_peg, pertumbuhan_laba,
+                                 riwayat_tahunan, skrining, statistik_rasio_historis, _tumbuh)
 
 BULAN = LaporanKeuangan.JUMLAH_BULAN
 URUT_PERIODE = {'Q1': 1, 'Q2': 2, 'Q3': 3, 'Q4': 4}
@@ -24,6 +25,10 @@ def _f(x):
 
 def _bulat(x, d=2):
     return None if x is None else round(float(x), d)
+
+
+def _persen(x, d=2):
+    return None if x is None else round(float(x) * 100, d)
 
 
 def _kurs_usd():
@@ -56,6 +61,7 @@ def _muat_laporan(ids):
     per_emiten = defaultdict(list)
     for r in rows:
         skala = float(r['skala'] or 1)
+        fx = 1.0                         # kurs ke rupiah; nilai dalam mata uang laporan = nilai / fx
         if r['mata_uang'] == 'USD':      # laporan USD dikonversi ke rupiah: kurs dari laporan, cadangan kurs USDIDR akhir periode
             k_idr = float(r['kurs_laporan']) if r['kurs_laporan'] else None
             if k_idr is None:
@@ -65,6 +71,7 @@ def _muat_laporan(ids):
             if k_idr is None:
                 continue                 # tanpa kurs tidak bisa dibandingkan dengan harga (Rp): lewati
             skala *= k_idr
+            fx = k_idr
         laba = r['laporan_laba_rugi__laba_bersih_induk']
         if laba is None:
             laba = r['laporan_laba_rugi__laba_bersih']
@@ -78,6 +85,7 @@ def _muat_laporan(ids):
         k = lambda v: None if v is None else float(v) * skala   # noqa: E731
         per_emiten[r['emiten_id']].append({
             'tahun': r['tahun'], 'periode': r['periode'], 'bulan': bulan, 'faktor': 12.0 / bulan,
+            'mu': r['mata_uang'] or 'IDR', 'fx': fx, 'tgl': r['periode_laporan'],
             'rev': k(r['laporan_laba_rugi__penjualan']), 'laba': k(laba), 'laba_adj': k(laba_adj), 'kas': k(r['neraca__kas']),
             'aset': k(r['neraca__total_aset']), 'liab': k(r['neraca__total_utang']), 'ekuitas': k(ek),
             'ekuitas_tot': k(r['neraca__total_ekuitas']) if r['neraca__total_ekuitas'] is not None else k(ek),
@@ -156,11 +164,45 @@ def _ringkas_emiten(e, laporan, harga, tgl_harga, dps_info, param=None, harga_th
     ek_tot = T.get('ekuitas_tot', T['ekuitas'])     # DER sama dengan tab Keuangan: total liabilitas / total ekuitas
     der = T['liab'] / ek_tot if (T['liab'] is not None and ek_tot and ek_tot > 0) else None
 
-    rev_g = _tumbuh(rev_t, prior['rev'] * prior['faktor']) if prior and prior['rev'] is not None else None
-    laba_g = _tumbuh(laba_t, prior['laba'] * prior['faktor']) if prior and prior['laba'] is not None else None
-    kas_g = _tumbuh(T['kas'], prior['kas']) if prior else None
-    ek_g = _tumbuh(T['ekuitas'], prior['ekuitas']) if prior else None
-    laba_tumbuh = None if (rev_g is None or laba_g is None) else (rev_g > 0 and laba_g > 0)
+    # Pertumbuhan dihitung dalam mata uang laporan agar perubahan kurs tidak ikut terhitung. Bila mata uang kedua
+    # periode berbeda, kriteria memakai nilai rupiah (seperti sebelumnya) tetapi YoY yang ditampilkan diberi label.
+    sama_mu = prior is not None and prior['mu'] == T['mu']
+
+    def asli(x, k, tahunkan=False):
+        v = x.get(k) if x else None
+        if v is None:
+            return None
+        if sama_mu:
+            v = v / x['fx']
+        return v * x['faktor'] if tahunkan else v
+
+    g = lambda k, th=False: _tumbuh(asli(T, k, th), asli(prior, k, th)) if prior else None   # noqa: E731
+    rev_g, kas_g, ek_g = g('rev', True), g('kas'), g('ekuitas')
+    mu_prior = prior['mu'] if prior else None
+    laba_now, laba_prior = asli(T, 'laba', True), asli(prior, 'laba', True)
+    yoy_laba = pertumbuhan_laba(laba_now, laba_prior, T['mu'], mu_prior)
+    yoy_rev = pertumbuhan_laba(asli(T, 'rev', True), asli(prior, 'rev', True), T['mu'], mu_prior)
+    laba_g = None if yoy_laba['persen'] is None else yoy_laba['persen'] / 100
+    # Laba↑ lulus bila pendapatan tumbuh DAN laba sekarang positif serta lebih besar dari tahun lalu
+    # (rugi yang menyempit tidak lagi dianggap lulus).
+    laba_tumbuh = (None if (rev_g is None or laba_now is None or laba_prior is None)
+                   else (rev_g > 0 and laba_now > 0 and laba_now > laba_prior))
+
+    # YTD vs YTD (periode yang sama tahun lalu, tanpa anualisasi) untuk laporan yang belum Q4
+    ytd = {'laba': {'persen': None, 'label': None}, 'pendapatan': {'persen': None, 'label': None}}
+    if T['periode'] != 'Q4':
+        S = next((x for x in laporan if x['tahun'] == T['tahun'] - 1 and x['periode'] == T['periode']), None)
+        if S:
+            nat = lambda x, k: None if x.get(k) is None else x[k] / x['fx']   # noqa: E731
+            ytd = {'laba': pertumbuhan_laba(nat(T, 'laba'), nat(S, 'laba'), T['mu'], S['mu']),
+                   'pendapatan': pertumbuhan_laba(nat(T, 'rev'), nat(S, 'rev'), T['mu'], S['mu'])}
+
+    # CAGR 3 & 5 tahun dari data FY penuh (mata uang laporan), berakhir di FY lengkap terakhir
+    fy = {th: {'laba': None if x['laba'] is None else x['laba'] / x['fx'],
+               'rev': None if x['rev'] is None else x['rev'] / x['fx'], 'mu': x['mu']} for th, x in tahunan.items()}
+    fy_akhir = max((th for th in fy if th <= T['tahun']), default=None)
+    pertumbuhan_cagr = {'fy_akhir': fy_akhir, **{f'{nama}_{n}': cagr_periode(fy, fy_akhir, n, k)
+                                                 for nama, k in (('laba', 'laba'), ('pendapatan', 'rev')) for n in (3, 5)}}
 
     metrik = {
         'per': None if not (harga and eps and eps > 0) else harga / eps,
@@ -220,6 +262,8 @@ def _ringkas_emiten(e, laporan, harga, tgl_harga, dps_info, param=None, harga_th
         'eps': eps, 'bvps': bvps, 'cfps': cfps, 'dps': dps, 'laba_cagr': laba_cagr, 'saham': saham,
         'eps_disesuaikan': eps_adj, 'per_disesuaikan': None if not (harga and eps_adj and eps_adj > 0) else harga / eps_adj,
         'pertumbuhan': {'pendapatan': rev_g, 'laba': laba_g, 'kas': kas_g, 'ekuitas': ek_g},
+        'yoy': {'laba': yoy_laba, 'pendapatan': yoy_rev, 'mata_uang': T['mu'], 'ytd': ytd},
+        'cagr': pertumbuhan_cagr, 'tanggal_laporan': T['tgl'],
         'metrik': metrik, 'skrining': sk, 'nilai_wajar': valu,
         'riwayat': riwayat_hasil,
         'rasio_historis': statistik_rasio_historis(riwayat_hasil, eps, bvps, metrik['per'], metrik['pbv']),
@@ -243,6 +287,9 @@ def bangun_screener(qs, p):
     wajib = [k for k in wajib if k in kode_valid]
     min_lulus = int(p.get('min_lulus') or 0)
     mos_min = float(p['mos_min']) if p.get('mos_min') not in (None, '') else None
+    cagr_min = float(p['cagr_laba_min']) if p.get('cagr_laba_min') not in (None, '') else None
+    cagr_n = 5 if str(p.get('cagr_tahun') or '3') == '5' else 3
+    hari_ini = date.today()
 
     baris = []
     for e in emiten:
@@ -258,7 +305,11 @@ def bangun_screener(qs, p):
             continue
         if mos_min is not None and (nw['rata_mos_persen'] is None or nw['rata_mos_persen'] < mos_min):
             continue
+        cg, yoy = r['cagr'], r['yoy']
+        if cagr_min is not None and (cg[f'laba_{cagr_n}']['persen'] is None or cg[f'laba_{cagr_n}']['persen'] < cagr_min):
+            continue
         m = r['metrik']
+        tgl_lap = r['tanggal_laporan']
         baris.append({
             'emiten': e.emiten, 'nama': e.nama, 'kelompok_usaha': e.kelompok_usaha,
             'sektor': e.klasifikasi.sektor if e.klasifikasi else None,
@@ -270,20 +321,44 @@ def bangun_screener(qs, p):
             'pertumbuhan_laba_persen': None if r['pertumbuhan']['laba'] is None else _bulat(r['pertumbuhan']['laba'] * 100),
             'kriteria': status, 'jumlah_lulus': sk['jumlah_lulus'], 'jumlah_dinilai': sk['jumlah_dinilai'],
             'mos_rata_persen': nw['rata_mos_persen'], 'jumlah_metode_cocok': nw['jumlah_metode_cocok'],
+            'dianualisasi': r['dianualisasi'], 'mata_uang': yoy['mata_uang'],
+            'hari_harga': None if e._tgl is None else (hari_ini - e._tgl).days,
+            'laporan_lama': bool(tgl_lap and (hari_ini - tgl_lap).days > 365),
+            'laba_yoy_persen': _bulat(yoy['laba']['persen']), 'laba_yoy_label': yoy['laba']['label'],
+            'pendapatan_yoy_persen': _bulat(yoy['pendapatan']['persen']), 'pendapatan_yoy_label': yoy['pendapatan']['label'],
+            'laba_ytd_persen': _bulat(yoy['ytd']['laba']['persen']), 'laba_ytd_label': yoy['ytd']['laba']['label'],
+            'pendapatan_ytd_persen': _bulat(yoy['ytd']['pendapatan']['persen']),
+            'pendapatan_ytd_label': yoy['ytd']['pendapatan']['label'],
+            'cagr_fy_akhir': cg['fy_akhir'],
+            **{f'cagr_{k}_persen': _bulat(cg[k]['persen']) for k in ('laba_3', 'laba_5', 'pendapatan_3', 'pendapatan_5')},
+            **{f'cagr_{k}_label': cg[k]['label'] for k in ('laba_3', 'laba_5', 'pendapatan_3', 'pendapatan_5')},
+            'nilai_kriteria': {     # nilai di balik tiap kriteria (untuk tooltip chip)
+                'pertumbuhan_laba': _bulat(yoy['laba']['persen']), 'kas_tumbuh': _persen(r['pertumbuhan']['kas']),
+                'ekuitas_tumbuh': _persen(r['pertumbuhan']['ekuitas']), 'npm': _bulat(m['npm']), 'per': _bulat(m['per']),
+                'pbv': _bulat(m['pbv']), 'pcf': _bulat(m['pcf']), 'der': _bulat(m['der']), 'roe': _bulat(m['roe']),
+            },
         })
 
     urut = (p.get('urut') or 'jumlah_lulus').strip()
-    boleh = {'emiten', 'jumlah_lulus', 'mos_rata_persen', 'peg', 'per', 'pbv', 'roe_persen', 'npm_persen', 'der', 'harga'}
+    boleh = {'emiten', 'jumlah_lulus', 'mos_rata_persen', 'peg', 'per', 'pbv', 'pcf', 'roe_persen', 'npm_persen', 'der', 'harga',
+             'laba_yoy_persen', 'pendapatan_yoy_persen', 'cagr_laba_3_persen', 'cagr_laba_5_persen',
+             'cagr_pendapatan_3_persen', 'cagr_pendapatan_5_persen'}
     if urut not in boleh:
         urut = 'jumlah_lulus'
-    arah_asc = (p.get('arah') or ('asc' if urut in ('emiten', 'per', 'pbv', 'der', 'peg') else 'desc')).lower() == 'asc'
+    arah_asc = (p.get('arah') or ('asc' if urut in ('emiten', 'per', 'pbv', 'pcf', 'der', 'peg') else 'desc')).lower() == 'asc'
     ada = [b for b in baris if b[urut] is not None]
     kosong = [b for b in baris if b[urut] is None]
     ada.sort(key=lambda b: (b[urut], b['emiten']) if urut != 'jumlah_lulus' else (b['jumlah_lulus'], b['mos_rata_persen'] or -1e9), reverse=not arah_asc)
     hasil = ada + kosong
     limit = max(1, min(int(p.get('limit') or 200), 1000))
+    tgl_harga = [e._tgl for e in emiten if e._tgl]
+    terbaru = max(tgl_harga) if tgl_harga else None
     return {
         'jumlah_dianalisis': len(emiten), 'jumlah_cocok': len(hasil), 'ditampilkan': min(limit, len(hasil)),
+        'harga_terbaru': terbaru,
+        # emiten yang harganya kosong atau tertinggal > 7 hari dari harga terbaru di database
+        'jumlah_harga_usang': sum(1 for b in hasil if b['tanggal_harga'] is None or (terbaru - b['tanggal_harga']).days > 7),
+        'jumlah_laporan_lama': sum(1 for b in hasil if b['laporan_lama']),
         'kriteria': [{'kode': k, 'nama': n} for k, n in KRITERIA],
         'data': hasil[:limit],
     }

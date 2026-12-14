@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { BarChart3, BookOpen, Building2, Database, FileUp, Filter, Globe, LineChart, LayoutDashboard, Menu, Scale, Search, Star, X } from 'lucide-react'
+import { BarChart3, BookOpen, Building2, Database, FileUp, Filter, Globe, LineChart, LayoutDashboard, Menu, Monitor, Moon, Scale, Search, Star, Sun, X } from 'lucide-react'
 import { href } from '@/lib/router'
+import { useTema, type Tema } from '@/lib/tema'
 
 const MENU = [
   { path: '/', label: 'Dashboard', ikon: LayoutDashboard, awal: '' },
@@ -15,12 +16,36 @@ const MENU = [
   { path: '/data', label: 'Data Manual', ikon: Database, awal: '/data' },
 ]
 
+const PILIHAN_TEMA: { id: Tema; label: string; ikon: typeof Sun }[] = [
+  { id: 'terang', label: 'Terang', ikon: Sun },
+  { id: 'gelap', label: 'Gelap', ikon: Moon },
+  { id: 'sistem', label: 'Ikuti sistem', ikon: Monitor },
+]
+
+/** Tombol tiga pilihan tema; pilihan disimpan di browser. */
+function PilihTema({ tema, setTema }: { tema: Tema; setTema: (t: Tema) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Tema" className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5">
+      {PILIHAN_TEMA.map(({ id, label, ikon: Ikon }) => (
+        <button
+          key={id} type="button" role="radio" aria-checked={tema === id} title={`Tema: ${label}`} aria-label={label}
+          onClick={() => setTema(id)}
+          className={`rounded p-1.5 ${tema === id ? 'bg-white text-sky-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+        >
+          <Ikon className="h-3.5 w-3.5" />
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function aktif(path: string, m: (typeof MENU)[number]): boolean {
   return m.awal === '' ? path === '/' : path === m.awal || path.startsWith(`${m.awal}/`)
 }
 
 export default function Layout({ path, children }: { path: string; children: ReactNode }) {
   const [buka, setBuka] = useState(false)
+  const [tema, setTema] = useTema()
   const nav = (
     <nav className="flex flex-col gap-1 p-3">
       {MENU.map((m) => {
@@ -60,10 +85,14 @@ export default function Layout({ path, children }: { path: string; children: Rea
         </div>
         {kotakCari}
         {nav}
+        <div className="px-6 pb-4 pt-2"><PilihTema tema={tema} setTema={setTema} /></div>
       </aside>
       <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
         <div className="flex items-center gap-2 font-bold"><BarChart3 className="h-5 w-5 text-sky-600" /> Monitor Saham</div>
-        <button onClick={() => setBuka(!buka)} aria-label="Menu">{buka ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+        <div className="flex items-center gap-3">
+          <PilihTema tema={tema} setTema={setTema} />
+          <button onClick={() => setBuka(!buka)} aria-label="Menu">{buka ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+        </div>
       </div>
       {buka && <div className="border-b border-slate-200 bg-white md:hidden">{kotakCari}{nav}</div>}
       <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
