@@ -48,7 +48,6 @@ from .models import (
     PosisiPortofolio,
     ProfilPerusahaan,
     ProyeksiLabaRugi,
-    RencanaInvestasi,
     RingkasanKeuangan,
     RiwayatDividen,
     Shareholder,
@@ -92,7 +91,6 @@ from .serializers import (
     ProfilPerusahaanRingkasSerializer,
     ProfilPerusahaanSerializer,
     ProyeksiLabaRugiSerializer,
-    RencanaInvestasiSerializer,
     RingkasanKeuanganSerializer,
     RiwayatDividenSerializer,
     ShareholderSerializer,
@@ -138,7 +136,7 @@ def watchlist_queryset():
         HargaSaham.objects.filter(emiten=OuterRef('emiten')).order_by('-tanggal').values('close')[:1]
     )
     return (
-        WatchlistSaham.objects.select_related('emiten')
+        WatchlistSaham.objects.select_related('emiten', 'emiten__posisi')
         .prefetch_related('emiten__skenario_harga')
         .annotate(harga_terakhir_anotasi=Subquery(harga_terbaru))
     )
@@ -433,8 +431,8 @@ class HargaSahamViewSet(BaseViewSet):
 class WatchlistSahamViewSet(BaseViewSet):
     serializer_class = WatchlistSahamSerializer
     filterset_class = f.WatchlistSahamFilter
-    search_fields = ['emiten__emiten', 'emiten__nama', 'alasan']
-    ordering_fields = ['prioritas', 'tanggal_masuk', 'emiten__emiten']
+    search_fields = ['emiten__emiten', 'emiten__nama', 'alasan', 'kondisi_keluar']
+    ordering_fields = ['prioritas', 'tanggal_masuk', 'tanggal_tinjau', 'emiten__emiten']
 
     def get_queryset(self):
         return watchlist_queryset()
@@ -475,8 +473,7 @@ class PosisiPortofolioViewSet(BaseViewSet):
     ordering_fields = ['emiten__emiten', 'jumlah_lot', 'harga_rata_rata', 'tanggal_beli']
 
     def get_queryset(self):
-        qs = PosisiPortofolio.objects.select_related('emiten', 'emiten__klasifikasi', 'emiten__watchlist') \
-            .prefetch_related('emiten__rencana')
+        qs = PosisiPortofolio.objects.select_related('emiten', 'emiten__klasifikasi', 'emiten__watchlist')
         return _anotasi_harga(qs)
 
     def get_serializer_context(self):
@@ -488,18 +485,6 @@ class PosisiPortofolioViewSet(BaseViewSet):
                     total += float(p.harga_terakhir_anotasi) * p.jumlah_lembar
             ctx['total_nilai_pasar'] = total
         return ctx
-
-
-class RencanaInvestasiViewSet(BaseViewSet):
-    """Trading plan / investment plan per emiten."""
-    serializer_class = RencanaInvestasiSerializer
-    filterset_class = f.RencanaInvestasiFilter
-    search_fields = ['emiten__emiten', 'emiten__nama', 'alasan', 'kondisi_keluar']
-    ordering_fields = ['emiten__emiten', 'tanggal_dibuat', 'tanggal_tinjau', 'status']
-
-    def get_queryset(self):
-        qs = RencanaInvestasi.objects.select_related('emiten', 'emiten__posisi')
-        return _anotasi_harga(qs)
 
 
 # ==========================================

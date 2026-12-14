@@ -72,25 +72,16 @@ export function cekSkenario(harga: Partial<Record<JenisSkenario, Angka>>, peluan
   return galat
 }
 
-/** Galat urutan harga untuk rencana (zona beli, cut loss, target); kunci = nama field. */
+/** Galat urutan harga watchlist/rencana (zona beli, cut loss, target); kunci = nama field. */
 export function cekUrutanRencana(a: Angka, b: Angka, cut: Angka, t1: Angka, t2: Angka): Record<string, string> {
   const g: Record<string, string> = {}
+  if (cut !== null && cut <= 0) g.harga_cut_loss = 'Cut loss harus lebih dari 0.'
   if (a !== null && b !== null && a > b) g.zona_beli_atas = 'Batas atas zona beli tidak boleh lebih rendah dari batas bawah.'
   const bawah = a ?? b
-  if (cut !== null && bawah !== null && cut >= bawah) g.harga_cut_loss = 'Cut loss harus di bawah zona beli.'
+  if (cut !== null && bawah !== null && cut >= bawah && !g.harga_cut_loss) g.harga_cut_loss = 'Cut loss harus di bawah zona beli.'
   const atas = b ?? a
   if (t1 !== null && atas !== null && t1 <= atas) g.target_1 = 'Target 1 harus di atas zona beli.'
   if (t1 !== null && t2 !== null && t2 <= t1) g.target_2 = 'Target 2 harus lebih tinggi dari Target 1.'
   if (cut !== null && t1 !== null && cut >= t1 && !g.target_1) g.target_1 = 'Target 1 harus di atas cut loss.'
-  return g
-}
-
-/** Galat urutan harga untuk watchlist: cut loss < target beli < target jual. */
-export function cekUrutanWatchlist(beli: Angka, cut: Angka, jual: Angka): Record<string, string> {
-  const g: Record<string, string> = {}
-  if (beli !== null && jual !== null && jual <= beli) g.harga_target_jual = 'Target jual harus lebih tinggi dari target beli.'
-  if (cut !== null && cut <= 0) g.harga_cut_loss = 'Cut loss harus lebih dari 0.'
-  else if (cut !== null && beli !== null && cut >= beli) g.harga_cut_loss = 'Cut loss harus di bawah target beli.'
-  else if (cut !== null && jual !== null && cut >= jual) g.harga_cut_loss = 'Cut loss harus di bawah target jual.'
   return g
 }

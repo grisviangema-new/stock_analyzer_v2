@@ -51,7 +51,6 @@ from .models import (
     PosisiPortofolio,
     ProfilPerusahaan,
     ProyeksiLabaRugi,
-    RencanaInvestasi,
     RingkasanKeuangan,
     RiwayatDividen,
     Shareholder,
@@ -202,19 +201,26 @@ def _skenario_dict(sk, harga):
 
 
 class WatchlistSahamSerializer(EmitenBaseSerializer):
+    """Watchlist sekaligus trading/investment plan satu emiten."""
     emiten_nama = serializers.CharField(source='emiten.nama', read_only=True)
     status_display = display('status')
+    jenis_display = display('jenis')
     harga_terakhir = serializers.SerializerMethodField()
-    selisih_ke_target_beli_persen = serializers.SerializerMethodField(
-        help_text="Positif = harga masih di atas target beli; negatif/0 = sudah masuk area beli.",
+    selisih_ke_zona_beli_persen = serializers.SerializerMethodField(
+        help_text="Selisih harga sekarang ke batas atas zona beli. Positif = masih di atas; negatif/0 = sudah di area beli.",
+    )
+    harga_masuk_acuan = serializers.SerializerMethodField(
+        help_text="Rata-rata beli bila sudah punya posisi; kalau belum, titik tengah zona beli; kalau kosong, harga terakhir.",
     )
     jarak_cut_loss_persen = serializers.SerializerMethodField(
         help_text="Berapa persen harga masih di atas cut loss; negatif = sudah menembus.",
     )
-    potensi_target_jual_persen = serializers.SerializerMethodField()
+    potensi_target_1_persen = serializers.SerializerMethodField()
+    potensi_target_2_persen = serializers.SerializerMethodField()
     rasio_risiko_imbalan = serializers.SerializerMethodField(
-        help_text="Imbalan : risiko dari harga masuk (target beli, atau harga terakhir bila kosong) ke target jual dan cut loss.",
+        help_text="Imbalan : risiko untuk Target 1 dari harga masuk acuan.",
     )
+    posisi_lot = serializers.SerializerMethodField()
     skenario = serializers.SerializerMethodField()
     nilai_harapan = serializers.SerializerMethodField(help_text="Rata-rata target skenario tertimbang peluang.")
     potensi_nilai_harapan_persen = serializers.SerializerMethodField()
@@ -230,27 +236,39 @@ class WatchlistSahamSerializer(EmitenBaseSerializer):
     def _harga(self, obj):
         return _harga_terakhir(obj.emiten, getattr(obj, 'harga_terakhir_anotasi', None))
 
+    def _posisi(self, obj):
+        return _posisi_emiten(obj.emiten)
+
     def _skenario(self, obj):
         return sorted(obj.emiten.skenario_harga.all(), key=lambda x: x.harga_target)
 
     def get_harga_terakhir(self, obj):
         return self._harga(obj)
 
-    def get_selisih_ke_target_beli_persen(self, obj):
-        harga = self._harga(obj)
-        if harga is None or not obj.harga_target_beli:
-            return None
-        return round(float((harga - obj.harga_target_beli) / obj.harga_target_beli * 100), 2)
+    def get_selisih_ke_zona_beli_persen(self, obj):
+        atas = obj.zona_beli_atas if obj.zona_beli_atas is not None else obj.zona_beli_bawah
+        return rh.jarak_persen(atas, self._harga(obj))
+
+    def get_harga_masuk_acuan(self, obj):
+        p = self._posisi(obj)
+        acuan = rh.harga_masuk_acuan(obj.zona_beli_bawah, obj.zona_beli_atas, p.harga_rata_rata if p is not None else None)
+        return acuan if acuan is not None else rh._f(self._harga(obj))
 
     def get_jarak_cut_loss_persen(self, obj):
         return rh.jarak_ke_cut_loss(self._harga(obj), obj.harga_cut_loss)
 
-    def get_potensi_target_jual_persen(self, obj):
-        return rh.jarak_persen(self._harga(obj), obj.harga_target_jual)
+    def get_potensi_target_1_persen(self, obj):
+        return rh.jarak_persen(self._harga(obj), obj.target_1)
+
+    def get_potensi_target_2_persen(self, obj):
+        return rh.jarak_persen(self._harga(obj), obj.target_2)
 
     def get_rasio_risiko_imbalan(self, obj):
-        masuk = obj.harga_target_beli if obj.harga_target_beli is not None else self._harga(obj)
-        return rh.rasio_risiko_imbalan(masuk, obj.harga_cut_loss, obj.harga_target_jual)
+        return rh.rasio_risiko_imbalan(self.get_harga_masuk_acuan(obj), obj.harga_cut_loss, obj.target_1)
+
+    def get_posisi_lot(self, obj):
+        p = self._posisi(obj)
+        return p.jumlah_lot if p is not None else None
 
     def get_skenario(self, obj):
         harga = self._harga(obj)
@@ -268,24 +286,25 @@ class WatchlistSahamSerializer(EmitenBaseSerializer):
     def get_potensi_nilai_harapan_persen(self, obj):
         return rh.jarak_persen(self._harga(obj), self._harapan(obj)[0])
 
+    def _alert(self, obj):
+        return rh.peringatan_watchlist(obj.status, self._harga(obj), obj.zona_beli_bawah, obj.zona_beli_atas,
+                                       obj.harga_cut_loss, obj.target_1)
+
     def get_peringatan(self, obj):
-        return rh.peringatan_harga(self._harga(obj), obj.harga_cut_loss, obj.harga_target_jual)[1]
+        return self._alert(obj)[1]
 
     def get_peringatan_tingkat(self, obj):
-        return rh.peringatan_harga(self._harga(obj), obj.harga_cut_loss, obj.harga_target_jual)[0]
+        return self._alert(obj)[0]
 
     def validate(self, attrs):
-        beli = _nilai(self, attrs, 'harga_target_beli')
-        jual = _nilai(self, attrs, 'harga_target_jual')
+        galat = rh.cek_urutan_rencana(
+            *(_nilai(self, attrs, k) for k in ('zona_beli_bawah', 'zona_beli_atas', 'harga_cut_loss', 'target_1', 'target_2')),
+        )
         cut = _nilai(self, attrs, 'harga_cut_loss')
-        if beli is not None and jual is not None and jual <= beli:
-            raise serializers.ValidationError({'harga_target_jual': "Target jual harus lebih tinggi dari target beli."})
         if cut is not None and cut <= 0:
-            raise serializers.ValidationError({'harga_cut_loss': "Cut loss harus lebih dari 0."})
-        if cut is not None and beli is not None and cut >= beli:
-            raise serializers.ValidationError({'harga_cut_loss': "Cut loss harus di bawah target beli."})
-        if cut is not None and jual is not None and cut >= jual:
-            raise serializers.ValidationError({'harga_cut_loss': "Cut loss harus di bawah target jual."})
+            galat.insert(0, ('harga_cut_loss', "Cut loss harus lebih dari 0."))
+        if galat:
+            raise serializers.ValidationError(dict(reversed(galat)))
         return attrs
 
 
@@ -339,14 +358,9 @@ class SkenarioSetSerializer(serializers.Serializer):
         return daftar
 
 
-def _pilih_rencana(emiten):
-    """Rencana yang berlaku untuk sebuah emiten: yang aktif, kalau tidak ada yang masih berupa rencana (terbaru dulu)."""
-    semua = sorted(emiten.rencana.all(), key=lambda r: (r.tanggal_dibuat, r.id), reverse=True)
-    for status in ('AKTIF', 'RENCANA'):
-        for r in semua:
-            if r.status == status:
-                return r
-    return None
+def _rencana_emiten(emiten):
+    """Watchlist/rencana satu emiten (None bila emiten tidak ada di watchlist)."""
+    return getattr(emiten, 'watchlist', None)
 
 
 def _posisi_emiten(emiten):
@@ -363,7 +377,7 @@ class PosisiPortofolioSerializer(EmitenBaseSerializer):
     untung_rugi = serializers.SerializerMethodField()
     untung_rugi_persen = serializers.SerializerMethodField()
     bobot_persen = serializers.SerializerMethodField(help_text="Porsi nilai pasar posisi ini terhadap seluruh portofolio.")
-    rencana = serializers.SerializerMethodField(help_text="Rencana aktif (atau yang terbaru) untuk emiten ini, ringkas.")
+    rencana = serializers.SerializerMethodField(help_text="Ringkasan watchlist/rencana emiten ini.")
     peringatan = serializers.SerializerMethodField()
     peringatan_tingkat = serializers.SerializerMethodField()
 
@@ -379,12 +393,9 @@ class PosisiPortofolioSerializer(EmitenBaseSerializer):
         return rh.ringkas_posisi(obj.jumlah_lot, obj.harga_rata_rata, self._harga(obj))
 
     def _batas(self, obj):
-        """(cut loss, target) dari rencana aktif; bila tidak ada, dari watchlist."""
-        r = _pilih_rencana(obj.emiten)
-        if r is not None and (r.harga_cut_loss is not None or r.target_1 is not None):
-            return r.harga_cut_loss, r.target_1
-        w = getattr(obj.emiten, 'watchlist', None)
-        return (w.harga_cut_loss, w.harga_target_jual) if w is not None else (None, None)
+        """(cut loss, target 1) dari watchlist/rencana emiten ini."""
+        w = _rencana_emiten(obj.emiten)
+        return (w.harga_cut_loss, w.target_1) if w is not None else (None, None)
 
     def get_harga_terakhir(self, obj):
         return self._harga(obj)
@@ -408,7 +419,7 @@ class PosisiPortofolioSerializer(EmitenBaseSerializer):
         return rh.bobot_persen(self._hit(obj)['nilai_pasar'], self.context.get('total_nilai_pasar'))
 
     def get_rencana(self, obj):
-        r = _pilih_rencana(obj.emiten)
+        r = _rencana_emiten(obj.emiten)
         if r is None:
             return None
         harga = self._harga(obj)
@@ -431,86 +442,6 @@ class PosisiPortofolioSerializer(EmitenBaseSerializer):
         cut, target = self._batas(obj)
         return rh.peringatan_harga(self._harga(obj), cut, target)[0]
 
-
-class RencanaInvestasiSerializer(EmitenBaseSerializer):
-    emiten_nama = serializers.CharField(source='emiten.nama', read_only=True)
-    jenis_display = display('jenis')
-    status_display = display('status')
-    harga_terakhir = serializers.SerializerMethodField()
-    harga_masuk_acuan = serializers.SerializerMethodField(help_text="Rata-rata beli bila sudah punya posisi; kalau belum, titik tengah zona beli.")
-    jarak_cut_loss_persen = serializers.SerializerMethodField()
-    potensi_target_1_persen = serializers.SerializerMethodField()
-    potensi_target_2_persen = serializers.SerializerMethodField()
-    rasio_risiko_imbalan = serializers.SerializerMethodField(help_text="Imbalan : risiko untuk Target 1 dari harga masuk acuan.")
-    posisi_lot = serializers.SerializerMethodField()
-    peringatan = serializers.SerializerMethodField()
-    peringatan_tingkat = serializers.SerializerMethodField()
-
-    class Meta:
-        model = RencanaInvestasi
-        fields = '__all__'
-        read_only_fields = ['created_at', 'updated_at']
-
-    def _harga(self, obj):
-        return _harga_terakhir(obj.emiten, getattr(obj, 'harga_terakhir_anotasi', None))
-
-    def _posisi(self, obj):
-        return _posisi_emiten(obj.emiten)
-
-    def get_harga_terakhir(self, obj):
-        return self._harga(obj)
-
-    def get_harga_masuk_acuan(self, obj):
-        p = self._posisi(obj)
-        return rh.harga_masuk_acuan(obj.zona_beli_bawah, obj.zona_beli_atas, p.harga_rata_rata if p is not None else None)
-
-    def get_jarak_cut_loss_persen(self, obj):
-        return rh.jarak_ke_cut_loss(self._harga(obj), obj.harga_cut_loss)
-
-    def get_potensi_target_1_persen(self, obj):
-        return rh.jarak_persen(self._harga(obj), obj.target_1)
-
-    def get_potensi_target_2_persen(self, obj):
-        return rh.jarak_persen(self._harga(obj), obj.target_2)
-
-    def get_rasio_risiko_imbalan(self, obj):
-        return rh.rasio_risiko_imbalan(self.get_harga_masuk_acuan(obj), obj.harga_cut_loss, obj.target_1)
-
-    def get_posisi_lot(self, obj):
-        p = self._posisi(obj)
-        return p.jumlah_lot if p is not None else None
-
-    def _alert(self, obj):
-        if obj.status not in ('RENCANA', 'AKTIF'):
-            return None, None
-        harga = self._harga(obj)
-        if obj.status == 'RENCANA':
-            if harga is not None and obj.harga_cut_loss is not None and harga <= obj.harga_cut_loss:
-                return 'bahaya', 'Harga sudah di bawah cut loss; tinjau ulang rencana'
-            atas = obj.zona_beli_atas if obj.zona_beli_atas is not None else obj.zona_beli_bawah
-            if harga is not None and atas is not None and harga <= atas:
-                return 'baik', 'Harga sudah di zona beli'
-            return None, None
-        return rh.peringatan_harga(harga, obj.harga_cut_loss, obj.target_1)
-
-    def get_peringatan(self, obj):
-        return self._alert(obj)[1]
-
-    def get_peringatan_tingkat(self, obj):
-        return self._alert(obj)[0]
-
-    def validate(self, attrs):
-        galat = rh.cek_urutan_rencana(
-            *(_nilai(self, attrs, k) for k in ('zona_beli_bawah', 'zona_beli_atas', 'harga_cut_loss', 'target_1', 'target_2')),
-        )
-        if galat:
-            raise serializers.ValidationError({k: p for k, p in galat})
-        return attrs
-
-
-# ==========================================
-# 3. LAPORAN KEUANGAN
-# ==========================================
 
 class LaporanLabaRugiSerializer(ModelCleanMixin, serializers.ModelSerializer):
     # GeneratedField (dihitung database) -> read-only

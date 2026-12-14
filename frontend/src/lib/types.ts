@@ -39,23 +39,35 @@ export interface Watchlist {
   emiten_nama: string
   status: string
   status_display: string
+  jenis: 'TRADING' | 'INVESTASI'
+  jenis_display: string
   prioritas: number
   alasan: string
-  harga_target_beli: Desimal
-  harga_target_jual: Desimal
+  zona_beli_bawah: Desimal
+  zona_beli_atas: Desimal
   harga_cut_loss: Desimal
+  target_1: Desimal
+  target_2: Desimal
+  alokasi_persen: Desimal
+  horizon: string
+  kondisi_keluar: string
+  catatan_evaluasi: string
+  tanggal_masuk: string
+  tanggal_tinjau: string | null
   harga_terakhir: Desimal
-  selisih_ke_target_beli_persen: number | null
+  selisih_ke_zona_beli_persen: number | null
+  harga_masuk_acuan: number | null
   jarak_cut_loss_persen: number | null
-  potensi_target_jual_persen: number | null
+  potensi_target_1_persen: number | null
+  potensi_target_2_persen: number | null
   rasio_risiko_imbalan: number | null
+  posisi_lot: number | null
   skenario: SkenarioItem[]
   nilai_harapan: number | null
   potensi_nilai_harapan_persen: number | null
   total_peluang: number
   peringatan: string | null
   peringatan_tingkat: TingkatPeringatan | null
-  tanggal_masuk: string
 }
 
 export type TingkatPeringatan = 'bahaya' | 'waspada' | 'baik'
@@ -107,39 +119,6 @@ export interface PosisiPortofolio {
   untung_rugi_persen: number | null
   bobot_persen: number | null
   rencana: RencanaRingkas | null
-  peringatan: string | null
-  peringatan_tingkat: TingkatPeringatan | null
-}
-
-export interface RencanaInvestasi {
-  // @serializer RencanaInvestasiSerializer
-  id: number
-  emiten: number
-  emiten_kode: string
-  emiten_nama: string
-  jenis: string
-  jenis_display: string
-  status: string
-  status_display: string
-  alasan: string
-  zona_beli_bawah: Desimal
-  zona_beli_atas: Desimal
-  harga_cut_loss: Desimal
-  target_1: Desimal
-  target_2: Desimal
-  alokasi_persen: Desimal
-  horizon: string
-  kondisi_keluar: string
-  catatan_evaluasi: string
-  tanggal_dibuat: string
-  tanggal_tinjau: string | null
-  harga_terakhir: Desimal
-  harga_masuk_acuan: number | null
-  jarak_cut_loss_persen: number | null
-  potensi_target_1_persen: number | null
-  potensi_target_2_persen: number | null
-  rasio_risiko_imbalan: number | null
-  posisi_lot: number | null
   peringatan: string | null
   peringatan_tingkat: TingkatPeringatan | null
 }

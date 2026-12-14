@@ -170,33 +170,49 @@ class ProfilPerusahaan(models.Model):
 
 
 class WatchlistSaham(TimeStampedModel):
-    """Daftar pantauan untuk halaman monitoring saham potensial"""
+    """Watchlist + trading/investment plan (satu baris per emiten): status pantauan, zona beli, cut loss,
+    target, porsi portofolio, tesis, kondisi keluar, dan jadwal tinjau. Skenario bear/base/bull ada di SkenarioHarga."""
     STATUS_CHOICES = [
         ('RISET', 'Sedang Diriset'),
         ('WATCHING', 'Dipantau, Menunggu Harga'),
         ('SIAP_BELI', 'Siap Beli'),
-        ('HOLD', 'Sudah Dimiliki'),
+        ('HOLD', 'Sudah Dimiliki (rencana aktif)'),
+        ('SELESAI', 'Selesai (sudah keluar)'),
         ('HINDARI', 'Dihindari'),
     ]
+    JENIS_CHOICES = [('TRADING', 'Trading plan'), ('INVESTASI', 'Investment plan')]
     emiten = models.OneToOneField(ProfilPerusahaan, on_delete=models.CASCADE, related_name='watchlist')
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='RISET')
+    jenis = models.CharField(max_length=10, choices=JENIS_CHOICES, default='INVESTASI', verbose_name="Jenis rencana")
     prioritas = models.PositiveSmallIntegerField(
         default=3, validators=[MinValueValidator(1), MaxValueValidator(5)],
         verbose_name="Prioritas (1 = tertinggi)",
     )
-    alasan = models.TextField(blank=True, verbose_name="Alasan Masuk Watchlist")
-    harga_target_beli = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
-    harga_target_jual = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    alasan = models.TextField(blank=True, verbose_name="Alasan / tesis")
+    zona_beli_bawah = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name="Zona beli bawah")
+    zona_beli_atas = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True, verbose_name="Zona beli atas / target beli",
+        help_text="Harga tertinggi yang masih mau dibeli.",
+    )
     harga_cut_loss = models.DecimalField(
         max_digits=12, decimal_places=2, null=True, blank=True, verbose_name="Harga Cut Loss",
         help_text="Batas rugi: bila harga turun sampai sini, tesis dianggap gagal dan posisi ditutup/tidak dibeli.",
     )
+    target_1 = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name="Target 1 / target jual")
+    target_2 = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name="Target 2")
+    alokasi_persen = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True, validators=PERSEN, verbose_name="Porsi dari portofolio (%)",
+    )
+    horizon = models.CharField(max_length=60, blank=True, verbose_name="Jangka waktu", help_text="Contoh: 1-2 minggu, 6-12 bulan, 3-5 tahun")
+    kondisi_keluar = models.TextField(blank=True, verbose_name="Kondisi keluar", help_text="Selain menyentuh cut loss/target: tesis rusak, laporan jelek, dsb.")
+    catatan_evaluasi = models.TextField(blank=True, verbose_name="Catatan evaluasi")
     tanggal_masuk = models.DateField(default=timezone.localdate)
+    tanggal_tinjau = models.DateField(null=True, blank=True, verbose_name="Tinjau ulang pada")
 
     class Meta:
         ordering = ['prioritas', 'emiten__emiten']
-        verbose_name = "Watchlist Saham"
-        verbose_name_plural = "Watchlist Saham"
+        verbose_name = "Watchlist & Rencana"
+        verbose_name_plural = "Watchlist & Rencana"
 
     def __str__(self):
         return f"{self.emiten.emiten} [{self.get_status_display()}]"
@@ -248,43 +264,6 @@ class PosisiPortofolio(TimeStampedModel):
 
     def __str__(self):
         return f"{self.emiten.emiten}: {self.jumlah_lot} lot @ {self.harga_rata_rata}"
-
-
-class RencanaInvestasi(TimeStampedModel):
-    """Trading plan (jangka pendek) atau investment plan (jangka panjang) per emiten: zona beli, cut loss, target, porsi, dan kondisi keluar."""
-    JENIS_CHOICES = [('TRADING', 'Trading plan'), ('INVESTASI', 'Investment plan')]
-    STATUS_CHOICES = [
-        ('RENCANA', 'Rencana (belum masuk)'),
-        ('AKTIF', 'Aktif (sudah masuk)'),
-        ('SELESAI', 'Selesai'),
-        ('BATAL', 'Dibatalkan'),
-    ]
-    emiten = models.ForeignKey(ProfilPerusahaan, on_delete=models.CASCADE, related_name='rencana')
-    jenis = models.CharField(max_length=10, choices=JENIS_CHOICES, default='INVESTASI')
-    status = models.CharField(max_length=8, choices=STATUS_CHOICES, default='RENCANA')
-    alasan = models.TextField(blank=True, verbose_name="Alasan / tesis")
-    zona_beli_bawah = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
-    zona_beli_atas = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
-    harga_cut_loss = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
-    target_1 = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name="Target 1")
-    target_2 = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name="Target 2")
-    alokasi_persen = models.DecimalField(
-        max_digits=5, decimal_places=2, null=True, blank=True, validators=PERSEN, verbose_name="Porsi dari portofolio (%)",
-    )
-    horizon = models.CharField(max_length=60, blank=True, verbose_name="Jangka waktu", help_text="Contoh: 1-2 minggu, 6-12 bulan, 3-5 tahun")
-    kondisi_keluar = models.TextField(blank=True, verbose_name="Kondisi keluar", help_text="Selain menyentuh cut loss/target: tesis rusak, laporan jelek, dsb.")
-    catatan_evaluasi = models.TextField(blank=True, verbose_name="Catatan evaluasi")
-    tanggal_dibuat = models.DateField(default=timezone.localdate)
-    tanggal_tinjau = models.DateField(null=True, blank=True, verbose_name="Tinjau ulang pada")
-
-    class Meta:
-        ordering = ['emiten__emiten', '-tanggal_dibuat']
-        indexes = [models.Index(fields=['emiten', 'status'], name='stock_app_r_emiten__ri_idx')]
-        verbose_name = "Rencana Investasi"
-        verbose_name_plural = "Rencana Investasi"
-
-    def __str__(self):
-        return f"{self.emiten.emiten} {self.get_jenis_display()} [{self.get_status_display()}]"
 
 
 class AsetLain(TimeStampedModel):

@@ -13,5 +13,5 @@ ok('cekSkenario peluang', Object.keys(R.cekSkenario({}, { BEAR: 30, BASE: 50, BU
 ok('rencana benar lolos', Object.keys(R.cekUrutanRencana(90, 100, 80, 120, 150)).length === 0 && Object.keys(R.cekUrutanRencana(null, null, null, null, null)).length === 0)
 const g = R.cekUrutanRencana(100, 90, 105, 80, 70)
 ok('rencana salah', 'zona_beli_atas' in g && 'harga_cut_loss' in g && 'target_1' in g && 'target_2' in g)
-ok('watchlist urutan', Object.keys(R.cekUrutanWatchlist(100, 90, 130)).length === 0 && 'harga_cut_loss' in R.cekUrutanWatchlist(100, 100, 130) && 'harga_target_jual' in R.cekUrutanWatchlist(100, null, 100) && 'harga_cut_loss' in R.cekUrutanWatchlist(null, 150, 120))
+ok('cut loss harus > 0', 'harga_cut_loss' in R.cekUrutanRencana(null, null, 0, null, null) && 'harga_cut_loss' in R.cekUrutanRencana(100, 120, 130, 150, null))
 console.log(n, 'uji rencanaHitung lolos')

@@ -21,13 +21,13 @@ function bagian(d: Dashboard): Bagian[] {
       ),
     },
     {
-      judul: 'Siap beli (harga ≤ target)', kosong: d.watchlist_siap_beli.length === 0, tautan: '/watchlist', teksTautan: 'Atur target beli',
+      judul: 'Siap beli (harga ≤ target)', kosong: d.watchlist_siap_beli.length === 0, tautan: '/watchlist', teksTautan: 'Atur zona beli',
       isi: () => (
         <ul className="space-y-1 text-sm">
           {d.watchlist_siap_beli.map((w) => (
             <li key={w.id} className="flex justify-between gap-2">
               <span><Kode k={w.emiten_kode} /> <span className="text-slate-500">{w.emiten_nama}</span></span>
-              <span className="tabular-nums">{angka(w.harga_terakhir, 0)} / target {angka(w.harga_target_beli, 0)}</span>
+              <span className="tabular-nums">{angka(w.harga_terakhir, 0)} / zona beli {angka(w.zona_beli_atas ?? w.zona_beli_bawah, 0)}</span>
             </li>
           ))}
         </ul>
