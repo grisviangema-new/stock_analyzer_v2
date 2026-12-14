@@ -102,7 +102,8 @@ def _baca_sheet(ws):
 
 def _jenis(judul):
     j = judul.lower()
-    if 'general industry' in j:
+    # properti & infrastruktur memakai pos laba rugi yang sama dengan industri umum
+    if 'general industry' in j or 'property industry' in j or 'infrastructure industry' in j:
         return 'UMUM'
     if 'financial and sharia' in j or 'bank' in j:
         return 'BANK'
@@ -122,6 +123,16 @@ def _ambil(rows, *label, awalan=False):
         for en, v, _ in rows:
             e = en.lower()
             if e == t or (awalan and e.startswith(t)):
+                return v
+    return None
+
+
+def _ambil_isi(rows, *label):
+    """Seperti _ambil, tetapi lewati baris bernilai 0 (template IDX memuat semua pos, banyak yang kosong = 0)."""
+    for target in label:
+        t = target.lower()
+        for en, v, _ in rows:
+            if en.lower() == t and v:
                 return v
     return None
 
@@ -193,8 +204,16 @@ def baca_file(path_atau_file, nama_file=None):
         if bs is None or lr is None:
             raise FileTidakDikenal("Sheet posisi keuangan atau laba rugi yang terisi tidak ditemukan.")
         hasil = _terjemah(jenis, bs, lr, ak or [])
+        jenis = hasil.pop('jenis', jenis)
+        # Tahun buku: pakai tahun pada nama file IDX bila ada. Emiten dengan tahun buku tidak berakhir Desember
+        # (mis. CNTX, April-Maret) melaporkan "2025 Tahunan" dengan tanggal akhir 31-03-2026 -> tetap tahun 2025.
+        tahun = akhir.year
+        nama = nama_file or (path_atau_file if isinstance(path_atau_file, str) else getattr(path_atau_file, 'name', ''))
+        m = POLA_NAMA_FILE.search(str(nama or ''))
+        if m and abs(int(m.group(1)) - akhir.year) <= 1:
+            tahun = int(m.group(1))
         hasil.update({
-            'kode': kode, 'tahun': akhir.year, 'periode': periode, 'periode_laporan': akhir,
+            'kode': kode, 'tahun': tahun, 'periode': periode, 'periode_laporan': akhir,
             'mata_uang': mata_uang, 'skala': skala, 'jenis': jenis,
             'tanggal_rilis': _tgl(umum.get("date of board of directors' statement letter")),
             'diaudit': 'unaudit' not in str(umum.get('type of report on financial statements') or '').lower()
@@ -233,6 +252,50 @@ def pos_nonoperasional(lr):
         elif el.startswith('other expenses'):
             beban += v
     return untung, beban
+
+
+PENDAPATAN_SYARIAH = ('Revenue from fund management as mudharib',)
+BEBAN_SYARIAH = ('Third parties share on return of temporary syirkah funds',)
+
+# Laba rugi asuransi. Premi reasuransi/retrosesi DIKURANGKAN apa adanya (bertanda): mayoritas emiten melaporkannya
+# positif (= pengurang), sebagian negatif (mis. ASJT) dan angka labanya hanya cocok bila tanda dipertahankan.
+_ASR_PREMI = 'revenue from insurance premiums'
+_ASR_KURANG = ('reinsurance premiums', 'retrocession premiums')
+_ASR_TAMBAH_PREMI = ('decrease (increase) in unearned premiums', 'decrease (increase) in premium income ceded to reinsurancer')
+_ASR_PENDAPATAN = ('net investment income', 'investments income', 'commission income', 'insurance commission income',
+                   'ujrah received', 'other underwriting income', 'other insurance income', 'other operating income',
+                   'other income', 'finance income', 'interest income')
+_ASR_OPEX = ('general and administrative expenses', 'selling expenses', 'other operating expenses',
+             'interest and finance costs', 'other expenses')
+
+
+def _laba_rugi_asuransi(lr, pbt):
+    """-> (pendapatan, beban underwriting, beban usaha).
+    pendapatan = premi bruto - premi reasuransi/retrosesi +/- perubahan premi belum merupakan pendapatan
+                 + hasil investasi + pendapatan underwriting/komisi/ujrah lain + keuntungan (kerugian) efek.
+    beban usaha = umum & administrasi + pemasaran + beban operasional lain + beban keuangan.
+    beban underwriting (klaim neto, komisi, akuisisi, perubahan cadangan) = sisa agar pendapatan - beban = laba usaha;
+    dihitung sebagai sisa karena tanda pos klaim/cadangan tidak seragam antar emiten."""
+    akhir = next((i for i, (e, _, _) in enumerate(lr) if e.lower() in ('total profit from operation', 'total profit (loss) before tax')),
+                 len(lr))
+    laba_usaha = lr[akhir][1] if akhir < len(lr) else pbt
+    rev = opex = 0.0
+    ada_premi = False
+    for e, v, _ in lr[:akhir]:
+        el = e.lower()
+        if el == _ASR_PREMI:
+            rev += v
+            ada_premi = ada_premi or bool(v)
+        elif el in _ASR_KURANG:
+            rev -= v
+        elif el in _ASR_TAMBAH_PREMI or el in _ASR_PENDAPATAN or el.startswith(('gains (losses)', 'unrealised fair value gains')):
+            rev += v
+        elif el in _ASR_OPEX:
+            opex += v
+    if not ada_premi:
+        raise FileTidakDikenal("Pendapatan premi (Revenue from insurance premiums) tidak ditemukan pada laba rugi asuransi.")
+    cogs = rev - opex - (laba_usaha if laba_usaha is not None else 0.0)
+    return rev, cogs, opex
 
 
 def _terjemah(jenis, bs, lr, ak):
@@ -289,19 +352,32 @@ def _terjemah(jenis, bs, lr, ak):
         raise FileTidakDikenal("Laba (rugi) periode berjalan tidak ditemukan.")
     pajak = _ambil(lr, 'Tax benefit (expenses)')
     beban_bunga = _ambil(lr, 'Interest and finance costs', 'Interest expenses')
+    catatan = []
+    if jenis == 'BANK' and not (_ambil_isi(lr, 'Interest income') or _ambil_isi(lr, *PENDAPATAN_SYARIAH)) \
+            and _ambil_isi(lr, 'Revenue from insurance premiums'):
+        jenis = 'ASURANSI'   # mis. BHAT: memakai template keuangan & syariah, isinya laba rugi asuransi
     if jenis == 'UMUM':
         rev = _ambil(lr, 'Sales and revenue', 'Revenue', 'Total revenue', 'Net revenue')
         if rev is None:
-            raise FileTidakDikenal("Pendapatan (Sales and revenue) tidak ditemukan pada laba rugi.")
+            # emiten pra-operasi / belum berpendapatan (mis. tambang yang belum produksi): laba rugi tetap diimpor
+            rev = 0.0
+            catatan.append('pendapatan tidak dilaporkan, dicatat 0')
         cogs = _ambil(lr, 'Cost of sales and revenue', 'Cost of goods sold') or 0.0
         opex = (_ambil(lr, 'Selling expenses') or 0.0) + (_ambil(lr, 'General and administrative expenses') or 0.0)
     elif jenis == 'BANK':
-        rev = _ambil(lr, 'Interest income')
-        if rev is None:
-            raise FileTidakDikenal("Pendapatan bunga (Interest income) tidak ditemukan pada laba rugi bank.")
-        cogs = _ambil(lr, 'Interest expenses') or 0.0
+        # bank konvensional: pendapatan bunga; bank syariah: pendapatan pengelolaan dana sebagai mudharib (dijumlahkan
+        # karena bank konvensional dengan unit usaha syariah bisa memuat keduanya)
+        bunga = _ambil_isi(lr, 'Interest income') or 0.0
+        syariah = sum(_ambil_isi(lr, l) or 0.0 for l in PENDAPATAN_SYARIAH)
+        rev = bunga + syariah
+        if not rev:
+            raise FileTidakDikenal("Pendapatan bunga / pendapatan pengelolaan dana (mudharib) tidak ditemukan pada laba rugi bank.")
+        # bagi hasil untuk pemilik dana syirkah temporer dilaporkan negatif -> beban
+        cogs = abs(_ambil_isi(lr, 'Interest expenses') or 0.0) + sum(abs(_ambil_isi(lr, l) or 0.0) for l in BEBAN_SYARIAH)
         laba_usaha = _ambil(lr, 'Total profit from operation')
         opex = rev - cogs - (laba_usaha if laba_usaha is not None else (pbt if pbt is not None else laba))
+    elif jenis == 'ASURANSI':
+        rev, cogs, opex = _laba_rugi_asuransi(lr, pbt if pbt is not None else laba)
     else:   # pembiayaan, dll: jumlahkan pendapatan sebelum baris beban pertama
         idx_beban = next((i for i, (e, _, _) in enumerate(lr) if e.lower() in
                           ('interest and finance costs', 'interest expenses', 'provision for impairment losses')), None)
@@ -350,7 +426,7 @@ def _terjemah(jenis, bs, lr, ak):
     dividen = kas_jumlah('dividends paid')
     arus = {'arus_kas_operasi': kas('operating'), 'arus_kas_investasi': kas('investing'),
             'arus_kas_pendanaan': kas('financing'), 'capex': capex, 'dividen_dibayar': dividen}
-    return {'neraca': neraca, 'laba_rugi': laba_rugi, 'arus_kas': arus, 'eps': eps}
+    return {'neraca': neraca, 'laba_rugi': laba_rugi, 'arus_kas': arus, 'eps': eps, 'jenis': jenis, 'catatan': catatan}
 
 
 def kode_dari_nama_file(nama):

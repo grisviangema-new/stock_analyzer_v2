@@ -32,7 +32,7 @@ from stock_app.models import (
 NAMA_LOG = '.import_laporan_idx.json'
 CATATAN = "Impor laporan IDX"
 # Naikkan bila pembacaan file bertambah (mis. pos neraca baru): file yang sudah diimpor otomatis diimpor ulang pada jalan berikutnya.
-VERSI_BACA = 2   # 2 = + aset tetap & goodwill
+VERSI_BACA = 3   # 2 = + aset tetap & goodwill; 3 = asuransi, bank syariah, properti/infrastruktur, tahun buku non-Desember
 PAPAN = {'utama': 'UTAMA', 'main': 'UTAMA', 'pengembangan': 'PENGEMBANGAN', 'development': 'PENGEMBANGAN',
          'akselerasi': 'AKSELERASI', 'acceleration': 'AKSELERASI', 'ekonomi baru': 'NEW_ECONOMY',
          'new economy': 'NEW_ECONOMY'}
@@ -113,7 +113,8 @@ class Command(BaseCommand):
                 continue
             tanda = [st.st_mtime, st.st_size]
             catat = self.log.get(nama, {})
-            if catat.get('tanda') != tanda or (catat.get('status') == 'ok' and catat.get('versi') != VERSI_BACA):
+            # file yang sudah diimpor ATAU dulu tidak dikenali dibaca ulang bila pembaca file diperbarui
+            if catat.get('tanda') != tanda or (catat.get('status') in ('ok', 'tidak dikenal') and catat.get('versi') != VERSI_BACA):
                 baru.append((nama, p, tanda))
         if not baru:
             if not diam:
@@ -138,7 +139,7 @@ class Command(BaseCommand):
                 ok += 1
             except I.FileTidakDikenal as e:
                 self.stdout.write(self.style.WARNING(f"[lewati] {nama}: {e}"))
-                self.log[nama] = {'tanda': tanda, 'status': 'tidak dikenal'}
+                self.log[nama] = {'tanda': tanda, 'status': 'tidak dikenal', 'versi': VERSI_BACA}
                 gagal += 1
             except Exception as e:   # satu file bermasalah tidak boleh menghentikan yang lain
                 self.stdout.write(self.style.ERROR(f"[gagal] {nama}: {type(e).__name__}: {e}"))
@@ -158,6 +159,14 @@ class Command(BaseCommand):
         with transaction.atomic():
             e, info = self._emiten(h)
             lap = LaporanKeuangan.objects.filter(emiten=e, tahun=h['tahun'], periode=h['periode']).first()
+            pindah = ''
+            if lap is None:
+                # laporan yang sama pernah tersimpan dengan tahun/periode lain (mis. tahun buku April-Maret dulu tercatat
+                # sebagai tahun tanggal akhirnya): pindahkan ke tahun/periode yang benar, jangan buat duplikat
+                lap = LaporanKeuangan.objects.filter(emiten=e, periode_laporan=h['periode_laporan']).first()
+                if lap is not None:
+                    pindah = f" [dipindah dari {lap.tahun} {lap.periode}]"
+                    lap.tahun, lap.periode = h['tahun'], h['periode']
             if lap and self.o['tanpa_timpa']:
                 return f"{h['kode']} {h['tahun']} {h['periode']} sudah ada (dilewati)"
             baru = lap is None
@@ -169,6 +178,11 @@ class Command(BaseCommand):
                 for k, v in vals.items():
                     setattr(lap, k, v)
                 lap.save()
+            # salinan laporan yang sama (tanggal akhir periode sama) di tahun/periode lain = hasil impor lama yang salah tahun
+            dup = LaporanKeuangan.objects.filter(emiten=e, periode_laporan=h['periode_laporan']).exclude(pk=lap.pk)
+            if dup.exists():
+                pindah += f" [duplikat {', '.join(f'{d.tahun} {d.periode}' for d in dup)} dihapus]"
+                dup.delete()
 
             saham = self._saham(e, h)
             n, x, c = h['neraca'], h['laba_rugi'], h['arus_kas']
@@ -203,8 +217,10 @@ class Command(BaseCommand):
                 seg = f" [Breakdown: {dibuat} baris]"
         except Exception as ex:
             seg = f" [Breakdown dilewati: {type(ex).__name__}: {ex}]"
-        return (f"{h['kode']} {h['tahun']} {h['periode']} {h['mata_uang']} (satuan {h['skala']:,}) "
-                f"{'baru' if baru else 'diperbarui'}{info}{seg}")
+        catatan = ''.join(f" [{c}]" for c in h.get('catatan') or [])
+        jenis = f" ({h['jenis']})" if h['jenis'] in ('BANK', 'ASURANSI', 'PEMBIAYAAN', 'EFEK') else ''
+        return (f"{h['kode']} {h['tahun']} {h['periode']} {h['mata_uang']} (satuan {h['skala']:,}){jenis} "
+                f"{'baru' if baru else 'diperbarui'}{pindah}{info}{catatan}{seg}")
 
     def _emiten(self, h):
         p = h['profil']
