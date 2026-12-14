@@ -2,14 +2,12 @@ import { Fragment, useState } from 'react'
 import { Plus, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useSimpan, useSkema, useWatchlist } from '@/hooks/useApi'
 import { ApiError } from '@/lib/api'
-import { Button, Card, ErrorBox, Judul, KodeEmiten, Muat } from '@/components/ui'
+import { Badge, Button, Card, ErrorBox, Judul, KodeEmiten, Muat } from '@/components/ui'
 import { BadgePeringatan, INPUT, Kolom, PilihEmiten } from '@/components/FormBantu'
 import WatchlistEditor from '@/components/WatchlistEditor'
 import PortofolioPanel from '@/components/PortofolioPanel'
-import RencanaPanel from '@/components/RencanaPanel'
-import AsetLainPanel from '@/components/AsetLainPanel'
-import { angka, persen, warnaTanda } from '@/lib/format'
-import { angkaInput, cekUrutanWatchlist } from '@/lib/rencanaHitung'
+import { angka, persen, tanggal, warnaTanda } from '@/lib/format'
+import { angkaInput, cekUrutanRencana } from '@/lib/rencanaHitung'
 import type { Emiten, SkenarioItem, Watchlist } from '@/lib/types'
 
 function FormTambah({ ada, status, onTutup }: {
@@ -21,12 +19,13 @@ function FormTambah({ ada, status, onTutup }: {
   const [pilih, setPilih] = useState<Emiten | null>(null)
   const [st, setSt] = useState('RISET')
   const [prioritas, setPrioritas] = useState('3')
+  const [jenis, setJenis] = useState('INVESTASI')
   const [beli, setBeli] = useState('')
   const [cut, setCut] = useState('')
   const [jual, setJual] = useState('')
   const [alasan, setAlasan] = useState('')
   const galat = simpan.error instanceof ApiError ? simpan.error : null
-  const lokal = cekUrutanWatchlist(angkaInput(beli), angkaInput(cut), angkaInput(jual))
+  const lokal = cekUrutanRencana(null, angkaInput(beli), angkaInput(cut), angkaInput(jual), null)
 
   function kirim(e: React.FormEvent) {
     e.preventDefault()
@@ -34,8 +33,8 @@ function FormTambah({ ada, status, onTutup }: {
     simpan.mutate(
       {
         data: {
-          emiten: pilih.id, status: st, prioritas: Number(prioritas), alasan,
-          harga_target_beli: angkaInput(beli), harga_cut_loss: angkaInput(cut), harga_target_jual: angkaInput(jual),
+          emiten: pilih.id, status: st, jenis, prioritas: Number(prioritas), alasan,
+          zona_beli_atas: angkaInput(beli), harga_cut_loss: angkaInput(cut), target_1: angkaInput(jual),
         },
       },
       { onSuccess: onTutup },
@@ -56,24 +55,29 @@ function FormTambah({ ada, status, onTutup }: {
             {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </Kolom>
-        <div className="hidden md:block" />
-        <Kolom label="Target beli (Rp)" galat={lokal.harga_target_beli ?? galat?.fields.harga_target_beli}>
+        <Kolom label="Jenis rencana">
+          <select className={INPUT} value={jenis} onChange={(e) => setJenis(e.target.value)}>
+            <option value="INVESTASI">Investment plan (jangka panjang)</option>
+            <option value="TRADING">Trading plan (jangka pendek)</option>
+          </select>
+        </Kolom>
+        <Kolom label="Target beli / zona beli atas (Rp)" galat={lokal.zona_beli_atas ?? galat?.fields.zona_beli_atas}>
           <input className={INPUT} inputMode="decimal" value={beli} onChange={(e) => setBeli(e.target.value)} placeholder="opsional" />
         </Kolom>
         <Kolom label="Cut loss (Rp)" galat={lokal.harga_cut_loss ?? galat?.fields.harga_cut_loss}>
           <input className={INPUT} inputMode="decimal" value={cut} onChange={(e) => setCut(e.target.value)} placeholder="opsional" />
         </Kolom>
-        <Kolom label="Target jual (Rp)" galat={lokal.harga_target_jual ?? galat?.fields.harga_target_jual}>
+        <Kolom label="Target 1 / target jual (Rp)" galat={lokal.target_1 ?? galat?.fields.target_1}>
           <input className={INPUT} inputMode="decimal" value={jual} onChange={(e) => setJual(e.target.value)} placeholder="opsional" />
         </Kolom>
-        <Kolom label="Alasan masuk watchlist" className="md:col-span-3">
+        <Kolom label="Alasan / tesis" className="md:col-span-3">
           <textarea className={INPUT} rows={2} value={alasan} onChange={(e) => setAlasan(e.target.value)} placeholder="opsional" />
         </Kolom>
 
         <div className="flex items-center gap-2 md:col-span-3">
           <Button type="submit" disabled={!pilih || simpan.isPending || Object.keys(lokal).length > 0}>{simpan.isPending ? 'Menyimpan…' : 'Simpan'}</Button>
           <Button type="button" varian="abu" onClick={onTutup}>Batal</Button>
-          <span className="text-xs text-slate-500">Skenario bear/base/bull diisi lewat tombol “Atur” di baris emitennya.</span>
+          <span className="text-xs text-slate-500">Rencana lengkap (zona beli bawah, target 2, porsi, kondisi keluar, skenario) diisi lewat tombol “Atur”.</span>
         </div>
         {simpan.error && <div className="md:col-span-3"><ErrorBox error={simpan.error} /></div>}
       </form>
@@ -116,105 +120,122 @@ export default function WatchlistPage() {
   return (
     <div className="space-y-8">
       <section>
-        <Judul aksi={!tambah && <Button onClick={() => setTambah(true)}><Plus className="h-4 w-4" /> Tambah emiten</Button>}>Watchlist</Judul>
+        <Judul aksi={!tambah && <Button onClick={() => setTambah(true)}><Plus className="h-4 w-4" /> Tambah emiten</Button>}>Watchlist &amp; trading/investment plan</Judul>
         {simpan.error && <ErrorBox error={simpan.error} />}
         {hapus.error && <ErrorBox error={hapus.error} />}
         {tambah && <div className="mb-4"><FormTambah ada={ada} status={status} onTutup={() => setTambah(false)} /></div>}
         <Muat q={q} kosong="Watchlist masih kosong. Klik “Tambah emiten” untuk mulai.">
           {(rows) => {
             const grup = new Map<string, Watchlist[]>()
-            for (const w of [...rows].sort((a, b) => a.prioritas - b.prioritas)) {
+            const urutStatus = status.map((c) => String(c.value))
+            for (const w of [...rows].sort((a, b) => urutStatus.indexOf(a.status) - urutStatus.indexOf(b.status) || a.prioritas - b.prioritas)) {
               const arr = grup.get(w.status_display) ?? []
               arr.push(w)
               grup.set(w.status_display, arr)
             }
+            const hariIni = new Date().toISOString().slice(0, 10)
             return (
               <div className="space-y-4">
                 {[...grup.entries()].map(([nama, items]) => (
                   <Card key={nama} judul={`${nama} (${items.length})`}>
                     <div className="overflow-x-auto">
-                      <table className="w-full min-w-[56rem] text-left text-sm">
+                      <table className="w-full min-w-[64rem] text-left text-sm">
                         <thead>
                           <tr className="text-xs uppercase text-slate-500">
                             <th className="px-2 py-1">Emiten</th>
                             <th className="px-2 py-1 text-right">Harga</th>
-                            <th className="px-2 py-1 text-right">Target beli</th>
+                            <th className="px-2 py-1 text-right">Zona beli</th>
                             <th className="px-2 py-1 text-right">Cut loss</th>
-                            <th className="px-2 py-1 text-right">Target jual</th>
-                            <th className="px-2 py-1 text-right" title="Imbalan : risiko">R : R</th>
+                            <th className="px-2 py-1 text-right">Target 1 / 2</th>
+                            <th className="px-2 py-1 text-right" title="Imbalan : risiko untuk Target 1">R : R</th>
+                            <th className="px-2 py-1 text-right" title="Porsi dari portofolio yang direncanakan">Porsi</th>
                             <th className="px-2 py-1">Skenario</th>
                             <th className="px-2 py-1">Status</th>
                             <th className="px-2 py-1 text-right">Aksi</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {items.map((w) => (
-                            <Fragment key={w.id}>
-                              <tr className="border-t border-slate-100 align-top">
-                                <td className="px-2 py-2">
-                                  <KodeEmiten k={w.emiten_kode} />{' '}
-                                  <span className="text-slate-500">{w.emiten_nama}</span>
-                                  {w.peringatan && <div className="mt-1"><BadgePeringatan tingkat={w.peringatan_tingkat} teks={w.peringatan} /></div>}
-                                </td>
-                                <td className="px-2 py-2 text-right tabular-nums">{angka(w.harga_terakhir, 0)}</td>
-                                <td className="px-2 py-2 text-right tabular-nums">
-                                  {angka(w.harga_target_beli, 0)}
-                                  {w.selisih_ke_target_beli_persen !== null && (
-                                    <div className={`text-xs ${warnaTanda(-w.selisih_ke_target_beli_persen)}`} title="Selisih harga sekarang ke target beli (negatif = sudah di area beli)">{persen(w.selisih_ke_target_beli_persen, 1)}</div>
-                                  )}
-                                </td>
-                                <td className="px-2 py-2 text-right tabular-nums">
-                                  {angka(w.harga_cut_loss, 0)}
-                                  {w.jarak_cut_loss_persen !== null && <div className={`text-xs ${warnaTanda(w.jarak_cut_loss_persen)}`} title="Harga sekarang masih berapa persen di atas cut loss">{persen(w.jarak_cut_loss_persen, 1)}</div>}
-                                </td>
-                                <td className="px-2 py-2 text-right tabular-nums">
-                                  {angka(w.harga_target_jual, 0)}
-                                  {w.potensi_target_jual_persen !== null && <div className={`text-xs ${warnaTanda(w.potensi_target_jual_persen)}`} title="Potensi naik dari harga sekarang">{persen(w.potensi_target_jual_persen, 1)}</div>}
-                                </td>
-                                <td className="px-2 py-2 text-right tabular-nums">{w.rasio_risiko_imbalan === null ? '—' : `${angka(w.rasio_risiko_imbalan, 1)} : 1`}</td>
-                                <td className="px-2 py-2"><RingkasSkenario w={w} /></td>
-                                <td className="px-2 py-2">
-                                  <select
-                                    value={w.status}
-                                    disabled={simpan.isPending}
-                                    onChange={(e) => simpan.mutate({ id: w.id, data: { status: e.target.value } })}
-                                    className="rounded border border-slate-300 px-1 py-0.5 text-sm"
-                                  >
-                                    {status.map((c) => <option key={String(c.value)} value={String(c.value)}>{c.display_name}</option>)}
-                                  </select>
-                                </td>
-                                <td className="px-2 py-2 text-right">
-                                  {konfirmasi === w.id ? (
-                                    <span className="inline-flex items-center gap-2 text-xs">
-                                      <span className="text-slate-600">Hapus {w.emiten_kode}?</span>
-                                      <Button varian="bahaya" className="!px-2 !py-0.5 text-xs" disabled={hapus.isPending}
-                                        onClick={() => hapus.mutate(w.id, { onSettled: () => setKonfirmasi(null) })}>Ya, hapus</Button>
-                                      <Button varian="abu" className="!px-2 !py-0.5 text-xs" onClick={() => setKonfirmasi(null)}>Batal</Button>
-                                    </span>
-                                  ) : (
-                                    <span className="inline-flex items-center gap-1">
-                                      <button type="button" title="Atur target, cut loss, dan skenario" aria-label={`Atur harga ${w.emiten_kode}`}
-                                        className={`inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs hover:bg-sky-50 ${atur === w.id ? 'bg-sky-100 text-sky-800' : 'text-sky-700'}`}
-                                        onClick={() => setAtur(atur === w.id ? null : w.id)}>
-                                        <SlidersHorizontal className="h-3.5 w-3.5" /> Atur
-                                      </button>
-                                      <button type="button" title={`Hapus ${w.emiten_kode} dari watchlist`} aria-label={`Hapus ${w.emiten_kode}`}
-                                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600" onClick={() => setKonfirmasi(w.id)}>
-                                        <Trash2 className="h-4 w-4" />
-                                      </button>
-                                    </span>
-                                  )}
-                                </td>
-                              </tr>
-                              {atur === w.id && (
-                                <tr>
-                                  <td colSpan={9} className="px-2 pb-3">
-                                    <WatchlistEditor key={w.id} w={w} onTutup={() => setAtur(null)} />
+                          {items.map((w) => {
+                            const lewatTinjau = w.tanggal_tinjau !== null && w.tanggal_tinjau < hariIni && w.status !== 'SELESAI' && w.status !== 'HINDARI'
+                            const zona = w.zona_beli_bawah !== null && w.zona_beli_atas !== null && w.zona_beli_bawah !== w.zona_beli_atas
+                              ? `${angka(w.zona_beli_bawah, 0)}–${angka(w.zona_beli_atas, 0)}` : angka(w.zona_beli_atas ?? w.zona_beli_bawah, 0)
+                            return (
+                              <Fragment key={w.id}>
+                                <tr className="border-t border-slate-100 align-top">
+                                  <td className="px-2 py-2">
+                                    <KodeEmiten k={w.emiten_kode} />{' '}
+                                    <span className="text-slate-500">{w.emiten_nama}</span>
+                                    <div className="mt-1 flex flex-wrap gap-1">
+                                      <Badge warna={w.jenis === 'TRADING' ? 'kuning' : 'biru'}>{w.jenis === 'TRADING' ? 'Trading' : 'Investasi'}</Badge>
+                                      {w.posisi_lot !== null && <Badge warna="hijau">Dimiliki {angka(w.posisi_lot, 0)} lot</Badge>}
+                                      {w.horizon && <Badge>{w.horizon}</Badge>}
+                                      {lewatTinjau && <Badge warna="merah">Tinjau ulang {tanggal(w.tanggal_tinjau)}</Badge>}
+                                      <BadgePeringatan tingkat={w.peringatan_tingkat} teks={w.peringatan} />
+                                    </div>
+                                    {w.alasan && <div className="mt-1 line-clamp-2 max-w-md text-xs text-slate-500" title={w.alasan}>{w.alasan}</div>}
+                                  </td>
+                                  <td className="px-2 py-2 text-right tabular-nums">{angka(w.harga_terakhir, 0)}</td>
+                                  <td className="px-2 py-2 text-right tabular-nums">
+                                    {zona}
+                                    {w.selisih_ke_zona_beli_persen !== null && (
+                                      <div className={`text-xs ${warnaTanda(-w.selisih_ke_zona_beli_persen)}`} title="Selisih harga sekarang ke batas atas zona beli (negatif = sudah di area beli)">{persen(w.selisih_ke_zona_beli_persen, 1)}</div>
+                                    )}
+                                  </td>
+                                  <td className="px-2 py-2 text-right tabular-nums">
+                                    {angka(w.harga_cut_loss, 0)}
+                                    {w.jarak_cut_loss_persen !== null && <div className={`text-xs ${warnaTanda(w.jarak_cut_loss_persen)}`} title="Harga sekarang masih berapa persen di atas cut loss">{persen(w.jarak_cut_loss_persen, 1)}</div>}
+                                  </td>
+                                  <td className="px-2 py-2 text-right tabular-nums">
+                                    {angka(w.target_1, 0)}{w.target_2 !== null && <span className="text-slate-400"> / {angka(w.target_2, 0)}</span>}
+                                    {w.potensi_target_1_persen !== null && <div className={`text-xs ${warnaTanda(w.potensi_target_1_persen)}`} title="Potensi naik ke Target 1 dari harga sekarang">{persen(w.potensi_target_1_persen, 1)}</div>}
+                                  </td>
+                                  <td className="px-2 py-2 text-right tabular-nums">{w.rasio_risiko_imbalan === null ? '—' : `${angka(w.rasio_risiko_imbalan, 1)} : 1`}</td>
+                                  <td className="px-2 py-2 text-right tabular-nums">{w.alokasi_persen === null ? '—' : `${angka(w.alokasi_persen, 0)}%`}</td>
+                                  <td className="px-2 py-2"><RingkasSkenario w={w} /></td>
+                                  <td className="px-2 py-2">
+                                    <select
+                                      value={w.status}
+                                      disabled={simpan.isPending}
+                                      aria-label={`Status ${w.emiten_kode}`}
+                                      onChange={(e) => simpan.mutate({ id: w.id, data: { status: e.target.value } })}
+                                      className="rounded border border-slate-300 px-1 py-0.5 text-sm"
+                                    >
+                                      {status.map((c) => <option key={String(c.value)} value={String(c.value)}>{c.display_name}</option>)}
+                                    </select>
+                                  </td>
+                                  <td className="px-2 py-2 text-right">
+                                    {konfirmasi === w.id ? (
+                                      <span className="inline-flex items-center gap-2 text-xs">
+                                        <span className="text-slate-600">Hapus {w.emiten_kode}?</span>
+                                        <Button varian="bahaya" className="!px-2 !py-0.5 text-xs" disabled={hapus.isPending}
+                                          onClick={() => hapus.mutate(w.id, { onSettled: () => setKonfirmasi(null) })}>Ya, hapus</Button>
+                                        <Button varian="abu" className="!px-2 !py-0.5 text-xs" onClick={() => setKonfirmasi(null)}>Batal</Button>
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1">
+                                        <button type="button" title="Atur rencana: zona beli, cut loss, target, porsi, tesis, skenario" aria-label={`Atur rencana ${w.emiten_kode}`}
+                                          className={`inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs hover:bg-sky-50 ${atur === w.id ? 'bg-sky-100 text-sky-800' : 'text-sky-700'}`}
+                                          onClick={() => setAtur(atur === w.id ? null : w.id)}>
+                                          <SlidersHorizontal className="h-3.5 w-3.5" /> Atur
+                                        </button>
+                                        <button type="button" title={`Hapus ${w.emiten_kode} dari watchlist`} aria-label={`Hapus ${w.emiten_kode}`}
+                                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600" onClick={() => setKonfirmasi(w.id)}>
+                                          <Trash2 className="h-4 w-4" />
+                                        </button>
+                                      </span>
+                                    )}
                                   </td>
                                 </tr>
-                              )}
-                            </Fragment>
-                          ))}
+                                {atur === w.id && (
+                                  <tr>
+                                    <td colSpan={10} className="px-2 pb-3">
+                                      <WatchlistEditor key={w.id} w={w} onTutup={() => setAtur(null)} />
+                                    </td>
+                                  </tr>
+                                )}
+                              </Fragment>
+                            )
+                          })}
                         </tbody>
                       </table>
                     </div>
@@ -227,8 +248,6 @@ export default function WatchlistPage() {
       </section>
 
       <PortofolioPanel />
-      <AsetLainPanel />
-      <RencanaPanel />
     </div>
   )
 }

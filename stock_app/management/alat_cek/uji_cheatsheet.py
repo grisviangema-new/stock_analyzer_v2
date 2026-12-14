@@ -949,6 +949,12 @@ cek('skenario: urutan bear<base<bull', _rh.cek_skenario({'BEAR': 70, 'BASE': 100
 cek('skenario: total peluang maksimal 100%', _rh.cek_skenario({}, {'BEAR': 30, 'BASE': 50, 'BULL': 20}) == []
     and _rh.cek_skenario({}, {'BEAR': 30, 'BASE': 50, 'BULL': 30})[0][0] == 'probabilitas' and _rh.cek_skenario({}, {'BEAR': None}) == [])
 
+cek('peringatan watchlist: belum masuk -> di bawah cut loss bahaya, di zona beli baik, di atas zona aman',
+    _rh.peringatan_watchlist('WATCHING', 85, 90, 100, 88, 130)[0] == 'bahaya' and _rh.peringatan_watchlist('SIAP_BELI', 95, 90, 100, 80, 130)[0] == 'baik'
+    and _rh.peringatan_watchlist('RISET', 110, 90, 100, 80, 130) == (None, None) and _rh.peringatan_watchlist('WATCHING', 95, 90, None, 80, 130)[0] == None)
+cek('peringatan watchlist: HOLD memakai cut loss/target; selesai & dihindari tanpa peringatan',
+    _rh.peringatan_watchlist('HOLD', 135, 90, 100, 80, 130)[0] == 'baik' and _rh.peringatan_watchlist('HOLD', 79, 90, 100, 80, 130)[0] == 'bahaya'
+    and _rh.peringatan_watchlist('SELESAI', 50, 90, 100, 80, 130) == (None, None) and _rh.peringatan_watchlist('HINDARI', 50, 90, 100, 80, 130) == (None, None))
 _a = _rh.ringkas_aset_lain(1000, None, 'usd', 16300, 15_500_000, hari_ini='2026-12-14')
 cek('aset lain: valas dikali kurs, untung/rugi terhadap modal Rp', _a['nilai_idr'] == 16_300_000 and _a['untung_rugi'] == 800_000
     and _a['untung_rugi_persen'] == 5.16)

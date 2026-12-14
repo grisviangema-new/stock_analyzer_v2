@@ -133,6 +133,27 @@ def cek_urutan_rencana(zona_bawah, zona_atas, cut_loss, target_1, target_2):
     return galat
 
 
+
+STATUS_BELUM_MASUK = ('RISET', 'WATCHING', 'SIAP_BELI')
+
+
+def peringatan_watchlist(status, harga, zona_bawah, zona_atas, cut_loss, target_1):
+    """(tingkat, teks) satu baris watchlist/rencana, tergantung statusnya.
+    Belum masuk: harga di bawah cut loss -> bahaya, harga sudah di zona beli -> baik.
+    Sudah dimiliki (HOLD): menembus/dekat cut loss atau target tercapai (lihat peringatan_harga).
+    Selesai / dihindari: tidak ada peringatan."""
+    h, c = _f(harga), _f(cut_loss)
+    if status in STATUS_BELUM_MASUK:
+        if h is not None and c is not None and h <= c:
+            return 'bahaya', 'Harga sudah di bawah cut loss; tinjau ulang rencana'
+        atas = _f(zona_atas) if _f(zona_atas) is not None else _f(zona_bawah)
+        if h is not None and atas is not None and h <= atas:
+            return 'baik', 'Harga sudah di zona beli'
+        return None, None
+    if status == 'HOLD':
+        return peringatan_harga(harga, cut_loss, target_1)
+    return None, None
+
 URUTAN_SKENARIO = ['BEAR', 'BASE', 'BULL']
 
 

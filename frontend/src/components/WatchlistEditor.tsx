@@ -5,7 +5,7 @@ import { Button, ErrorBox } from '@/components/ui'
 import { INPUT, Kolom } from '@/components/FormBantu'
 import { angka, keAngka, persen, warnaTanda } from '@/lib/format'
 import {
-  angkaInput, cekSkenario, cekUrutanWatchlist, jarakKeCutLoss, jarakPersen, nilaiHarapan, rasioRisikoImbalan, teksInput,
+  angkaInput, cekSkenario, cekUrutanRencana, jarakKeCutLoss, jarakPersen, nilaiHarapan, rasioRisikoImbalan, teksInput,
   URUTAN_SKENARIO, type JenisSkenario,
 } from '@/lib/rencanaHitung'
 import type { Watchlist } from '@/lib/types'
@@ -14,12 +14,22 @@ const NAMA: Record<JenisSkenario, string> = { BEAR: 'Bear (pesimis)', BASE: 'Bas
 interface Baris { harga: string; peluang: string; horizon: string; asumsi: string }
 const KOSONG: Baris = { harga: '', peluang: '', horizon: '', asumsi: '' }
 
-/** Atur target beli, cut loss, target jual, dan skenario bear/base/bull satu emiten di watchlist. */
+/** Rencana lengkap satu emiten di watchlist: jenis (trading/investasi), zona beli, cut loss, target, porsi,
+ *  tesis, kondisi keluar, evaluasi, jadwal tinjau, dan skenario bear/base/bull. */
 export default function WatchlistEditor({ w, onTutup }: { w: Watchlist; onTutup: () => void }) {
   const qc = useQueryClient()
-  const [beli, setBeli] = useState(teksInput(w.harga_target_beli))
+  const [jenis, setJenis] = useState<string>(w.jenis)
+  const [zb, setZb] = useState(teksInput(w.zona_beli_bawah))
+  const [za, setZa] = useState(teksInput(w.zona_beli_atas))
   const [cut, setCut] = useState(teksInput(w.harga_cut_loss))
-  const [jual, setJual] = useState(teksInput(w.harga_target_jual))
+  const [t1, setT1] = useState(teksInput(w.target_1))
+  const [t2, setT2] = useState(teksInput(w.target_2))
+  const [porsi, setPorsi] = useState(teksInput(w.alokasi_persen))
+  const [horizon, setHorizon] = useState(w.horizon)
+  const [tinjau, setTinjau] = useState(w.tanggal_tinjau ?? '')
+  const [alasan, setAlasan] = useState(w.alasan)
+  const [keluar, setKeluar] = useState(w.kondisi_keluar)
+  const [evaluasi, setEvaluasi] = useState(w.catatan_evaluasi)
   const [baris, setBaris] = useState<Record<JenisSkenario, Baris>>(() => {
     const awal = { BEAR: { ...KOSONG }, BASE: { ...KOSONG }, BULL: { ...KOSONG } }
     for (const s of w.skenario) {
@@ -30,22 +40,31 @@ export default function WatchlistEditor({ w, onTutup }: { w: Watchlist; onTutup:
   const ubah = (k: JenisSkenario, f: keyof Baris, v: string) => setBaris((b) => ({ ...b, [k]: { ...b[k], [f]: v } }))
 
   const harga = keAngka(w.harga_terakhir)
-  const nBeli = angkaInput(beli)
+  const nZb = angkaInput(zb)
+  const nZa = angkaInput(za)
   const nCut = angkaInput(cut)
-  const nJual = angkaInput(jual)
+  const nT1 = angkaInput(t1)
+  const nT2 = angkaInput(t2)
+  const nPorsi = angkaInput(porsi)
   const hargaSk = Object.fromEntries(URUTAN_SKENARIO.map((k) => [k, angkaInput(baris[k].harga)])) as Record<JenisSkenario, number | null>
   const peluangSk = Object.fromEntries(URUTAN_SKENARIO.map((k) => [k, angkaInput(baris[k].peluang)])) as Record<JenisSkenario, number | null>
-  const galatW = cekUrutanWatchlist(nBeli, nCut, nJual)
+  const galatW = cekUrutanRencana(nZb, nZa, nCut, nT1, nT2)
+  if (nPorsi !== null && (nPorsi < 0 || nPorsi > 100)) galatW.alokasi_persen = 'Porsi harus antara 0 dan 100%.'
   const galatS = cekSkenario(hargaSk, peluangSk)
   const adaGalatLokal = Object.keys(galatW).length + Object.keys(galatS).length > 0
 
-  const masuk = nBeli ?? harga
-  const rr = rasioRisikoImbalan(masuk, nCut, nJual)
+  const zona = nZb !== null && nZa !== null ? (nZb + nZa) / 2 : (nZb ?? nZa)
+  const masuk = w.posisi_lot !== null && w.harga_masuk_acuan !== null ? w.harga_masuk_acuan : (zona ?? harga)
+  const rr = rasioRisikoImbalan(masuk, nCut, nT1)
   const harapan = nilaiHarapan(URUTAN_SKENARIO.map((k) => ({ harga: hargaSk[k], peluang: peluangSk[k] })))
+  const trading = jenis === 'TRADING'
 
   const simpan = useMutation({
     mutationFn: async () => {
-      await kirim('patch', `/watchlist/${w.id}/`, { harga_target_beli: nBeli, harga_cut_loss: nCut, harga_target_jual: nJual })
+      await kirim('patch', `/watchlist/${w.id}/`, {
+        jenis, zona_beli_bawah: nZb, zona_beli_atas: nZa, harga_cut_loss: nCut, target_1: nT1, target_2: nT2,
+        alokasi_persen: nPorsi, horizon, tanggal_tinjau: tinjau || null, alasan, kondisi_keluar: keluar, catatan_evaluasi: evaluasi,
+      })
       await kirim('post', '/skenario-harga/simpan-set/', {
         emiten: w.emiten,
         skenario: URUTAN_SKENARIO.filter((k) => hargaSk[k] !== null).map((k) => ({
@@ -57,18 +76,54 @@ export default function WatchlistEditor({ w, onTutup }: { w: Watchlist; onTutup:
     onSuccess: () => { void qc.invalidateQueries(); onTutup() },
   })
   const galatApi = simpan.error instanceof ApiError ? simpan.error.fields : {}
+  const g = (k: string) => galatW[k] ?? galatApi[k]
 
   return (
     <div className="space-y-4 rounded-md border border-sky-200 bg-sky-50/40 p-3">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Kolom label="Target beli (Rp)" galat={galatW.harga_target_beli ?? galatApi.harga_target_beli}>
-          <input className={INPUT} inputMode="decimal" value={beli} onChange={(e) => setBeli(e.target.value)} placeholder="harga masuk yang diincar" />
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+        <Kolom label="Jenis rencana">
+          <select className={INPUT} value={jenis} onChange={(e) => setJenis(e.target.value)}>
+            <option value="INVESTASI">Investment plan (jangka panjang)</option>
+            <option value="TRADING">Trading plan (jangka pendek)</option>
+          </select>
         </Kolom>
-        <Kolom label="Cut loss (Rp)" galat={galatW.harga_cut_loss ?? galatApi.harga_cut_loss}>
+        <Kolom label="Porsi dari portofolio (%)" galat={g('alokasi_persen')}>
+          <input className={INPUT} inputMode="decimal" value={porsi} onChange={(e) => setPorsi(e.target.value)} placeholder="mis. 10" />
+        </Kolom>
+        <Kolom label="Jangka waktu" galat={g('horizon')}>
+          <input className={INPUT} value={horizon} onChange={(e) => setHorizon(e.target.value)} placeholder={trading ? 'mis. 1–4 minggu' : 'mis. 3–5 tahun'} />
+        </Kolom>
+        <Kolom label="Tinjau ulang pada" galat={g('tanggal_tinjau')}>
+          <input type="date" className={INPUT} value={tinjau} onChange={(e) => setTinjau(e.target.value)} />
+        </Kolom>
+        <Kolom label="Zona beli bawah (Rp)" galat={g('zona_beli_bawah')}>
+          <input className={INPUT} inputMode="decimal" value={zb} onChange={(e) => setZb(e.target.value)} placeholder="opsional" />
+        </Kolom>
+        <Kolom label="Zona beli atas / target beli (Rp)" galat={g('zona_beli_atas')}>
+          <input className={INPUT} inputMode="decimal" value={za} onChange={(e) => setZa(e.target.value)} placeholder="harga tertinggi untuk beli" />
+        </Kolom>
+        <Kolom label="Cut loss (Rp)" galat={g('harga_cut_loss')}>
           <input className={INPUT} inputMode="decimal" value={cut} onChange={(e) => setCut(e.target.value)} placeholder="batas rugi" />
         </Kolom>
-        <Kolom label="Target jual / target harga (Rp)" galat={galatW.harga_target_jual ?? galatApi.harga_target_jual}>
-          <input className={INPUT} inputMode="decimal" value={jual} onChange={(e) => setJual(e.target.value)} placeholder="harga untuk ambil untung" />
+        <div className="hidden md:block" />
+        <Kolom label="Target 1 / target jual (Rp)" galat={g('target_1')}>
+          <input className={INPUT} inputMode="decimal" value={t1} onChange={(e) => setT1(e.target.value)} />
+        </Kolom>
+        <Kolom label="Target 2 (Rp)" galat={g('target_2')}>
+          <input className={INPUT} inputMode="decimal" value={t2} onChange={(e) => setT2(e.target.value)} placeholder="opsional" />
+        </Kolom>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-3">
+        <Kolom label={trading ? 'Setup / alasan masuk (pola, katalis, level kunci)' : 'Tesis investasi (mengapa layak dipegang)'} galat={g('alasan')}>
+          <textarea className={INPUT} rows={3} value={alasan} onChange={(e) => setAlasan(e.target.value)} />
+        </Kolom>
+        <Kolom label="Kondisi keluar (selain cut loss/target)" galat={g('kondisi_keluar')}>
+          <textarea className={INPUT} rows={3} value={keluar} onChange={(e) => setKeluar(e.target.value)}
+            placeholder={trading ? 'mis. tembus support dengan volume besar' : 'mis. laba turun 2 kuartal berturut-turut, DER > 2x'} />
+        </Kolom>
+        <Kolom label="Catatan evaluasi (pelajaran, hasil akhir)" galat={g('catatan_evaluasi')}>
+          <textarea className={INPUT} rows={3} value={evaluasi} onChange={(e) => setEvaluasi(e.target.value)} />
         </Kolom>
       </div>
 
@@ -113,7 +168,7 @@ export default function WatchlistEditor({ w, onTutup }: { w: Watchlist; onTutup:
       <div className="flex flex-wrap gap-x-6 gap-y-1 rounded bg-white px-3 py-2 text-sm">
         <span>Harga sekarang: <b>{angka(harga, 0)}</b></span>
         <span>Jarak ke cut loss: <b className={warnaTanda(jarakKeCutLoss(harga, nCut))}>{persen(jarakKeCutLoss(harga, nCut), 1)}</b></span>
-        <span title="(target jual − harga masuk) ÷ (harga masuk − cut loss); harga masuk = target beli, atau harga sekarang bila kosong">
+        <span title="(target 1 − harga masuk) ÷ (harga masuk − cut loss); harga masuk = titik tengah zona beli, rata-rata beli bila sudah dimiliki, atau harga sekarang">
           Imbalan : risiko <b>{rr === null ? '—' : `${angka(rr, 2)} : 1`}</b>
         </span>
         <span title="Rata-rata target skenario yang diberi peluang, tertimbang peluangnya">

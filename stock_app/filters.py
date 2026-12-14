@@ -38,7 +38,6 @@ from .models import (
     PosisiPortofolio,
     ProfilPerusahaan,
     ProyeksiLabaRugi,
-    RencanaInvestasi,
     RingkasanKeuangan,
     RiwayatDividen,
     Shareholder,
@@ -107,7 +106,7 @@ class WatchlistSahamFilter(EmitenFilterSet):
 
     class Meta:
         model = WatchlistSaham
-        fields = ['status', 'prioritas']
+        fields = ['status', 'prioritas', 'jenis']
 
 
 class SkenarioHargaFilter(EmitenFilterSet):
@@ -120,12 +119,6 @@ class PosisiPortofolioFilter(EmitenFilterSet):
     class Meta:
         model = PosisiPortofolio
         fields = []
-
-
-class RencanaInvestasiFilter(EmitenFilterSet):
-    class Meta:
-        model = RencanaInvestasi
-        fields = ['jenis', 'status']
 
 
 # ---------- Laporan keuangan ----------
