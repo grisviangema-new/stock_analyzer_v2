@@ -40,6 +40,42 @@ def _tumbuh(baru, lama):
     return (baru - lama) / abs(lama)
 
 
+def pertumbuhan_laba(baru, lama, mu_baru='IDR', mu_lama='IDR'):
+    """Pertumbuhan laba/pendapatan dalam mata uang laporan: {'persen': float|None, 'label': str|None}.
+
+    Persen hanya bila basis (lama) positif. Basis <= 0 tidak punya persentase yang bermakna, jadi diberi label:
+    Turnaround (rugi -> laba), Rugi menyempit, Rugi melebar, Tetap rugi. Mata uang berbeda -> tidak dibandingkan."""
+    if baru is None or lama is None:
+        return {'persen': None, 'label': None}
+    if (mu_baru or 'IDR') != (mu_lama or 'IDR'):
+        return {'persen': None, 'label': 'Mata uang beda'}
+    if lama > 0:
+        return {'persen': (baru - lama) / lama * 100, 'label': 'Berbalik rugi' if baru < 0 else None}
+    if baru > 0:
+        return {'persen': None, 'label': 'Turnaround'}
+    if baru > lama:
+        return {'persen': None, 'label': 'Rugi menyempit'}
+    if baru < lama:
+        return {'persen': None, 'label': 'Rugi melebar'}
+    return {'persen': None, 'label': 'Tetap rugi' if baru < 0 else None}
+
+
+def cagr_periode(tahunan, akhir, n, kunci):
+    """CAGR n tahun dari data FY: tahunan = {tahun: {kunci: nilai asli, 'mu': mata uang}}, berakhir di tahun `akhir`.
+    {'persen': float|None, 'label': str|None}; None bila data kurang, nilai awal/akhir <= 0, atau mata uang berganti."""
+    if akhir is None:
+        return {'persen': None, 'label': None}
+    a, b = tahunan.get(akhir - n), tahunan.get(akhir)
+    if not a or not b or a.get(kunci) is None or b.get(kunci) is None:
+        return {'persen': None, 'label': f'Data FY kurang dari {n + 1} tahun'}
+    mu = {tahunan[t].get('mu', 'IDR') for t in range(akhir - n, akhir + 1) if t in tahunan}
+    if len(mu) > 1:
+        return {'persen': None, 'label': 'Mata uang berganti'}
+    if a[kunci] <= 0 or b[kunci] <= 0:
+        return {'persen': None, 'label': 'Nilai awal/akhir negatif'}
+    return {'persen': cagr(a[kunci], b[kunci], n) * 100, 'label': None}
+
+
 def label_potensi(potensi):
     if potensi is None:
         return None

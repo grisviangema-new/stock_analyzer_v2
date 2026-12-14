@@ -68,12 +68,12 @@ export default function LineChart({ label, labelDetail, seri, format, tinggi = 2
       >
         {garis.map((g, k) => (
           <g key={k}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(g)} y2={y(g)} stroke="#e2e8f0" strokeDasharray={k === 0 ? undefined : '3 3'} />
-            <text x={PAD.l - 8} y={y(g) + 4} textAnchor="end" fontSize="11" fill="#64748b">{format(g)}</text>
+            <line x1={PAD.l} x2={W - PAD.r} y1={y(g)} y2={y(g)} stroke="rgb(var(--c-slate-200))" strokeDasharray={k === 0 ? undefined : '3 3'} />
+            <text x={PAD.l - 8} y={y(g) + 4} textAnchor="end" fontSize="11" fill="rgb(var(--c-slate-500))">{format(g)}</text>
           </g>
         ))}
         {tampilLabel.map((i) => (
-          <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="#64748b">{label[i]}</text>
+          <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="rgb(var(--c-slate-500))">{label[i]}</text>
         ))}
         {seri.map((s) => {
           const titik = s.data.map((d, i) => ({ i, v: keAngka(d) })).filter((p): p is { i: number; v: number } => p.v !== null)
@@ -84,7 +84,7 @@ export default function LineChart({ label, labelDetail, seri, format, tinggi = 2
               {titik.length <= 40 && titik.map((p) => <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r="2.5" fill={s.warna} />)}
               {akhir && (
                 <>
-                  <circle cx={x(akhir.i)} cy={y(akhir.v)} r="4" fill={s.warna} stroke="#fff" strokeWidth="1.5" />
+                  <circle cx={x(akhir.i)} cy={y(akhir.v)} r="4" fill={s.warna} stroke="rgb(var(--c-white))" strokeWidth="1.5" />
                   <text x={x(akhir.i)} y={y(akhir.v) - 9} textAnchor="end" fontSize="11" fontWeight="600" fill={s.warna}>{format(akhir.v)}</text>
                 </>
               )}
@@ -93,11 +93,11 @@ export default function LineChart({ label, labelDetail, seri, format, tinggi = 2
         })}
         {hover !== null && (
           <g pointerEvents="none">
-            <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="#94a3b8" strokeDasharray="3 3" />
-            {titikHover.map((p) => <circle key={p.s.nama} cx={x(hover)} cy={y(p.v)} r="4" fill={p.s.warna} stroke="#fff" strokeWidth="1.5" />)}
+            <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} stroke="rgb(var(--c-slate-400))" strokeDasharray="3 3" />
+            {titikHover.map((p) => <circle key={p.s.nama} cx={x(hover)} cy={y(p.v)} r="4" fill={p.s.warna} stroke="rgb(var(--c-white))" strokeWidth="1.5" />)}
             <g transform={`translate(${kotakKiri ? x(hover) - 150 : x(hover) + 10},${PAD.t})`}>
-              <rect width="140" height={20 + titikHover.length * 15} rx="4" fill="#fff" stroke="#cbd5e1" />
-              <text x="8" y="14" fontSize="11" fontWeight="600" fill="#334155">{detail[hover]}</text>
+              <rect width="140" height={20 + titikHover.length * 15} rx="4" fill="rgb(var(--c-white))" stroke="rgb(var(--c-slate-300))" />
+              <text x="8" y="14" fontSize="11" fontWeight="600" fill="rgb(var(--c-slate-700))">{detail[hover]}</text>
               {titikHover.map((p, k) => (
                 <text key={p.s.nama} x="8" y={29 + k * 15} fontSize="11" fill={p.s.warna}>{`${p.s.nama.split(' (')[0]}: ${format(p.v)}`}</text>
               ))}

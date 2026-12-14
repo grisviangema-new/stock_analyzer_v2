@@ -241,16 +241,16 @@ export default function GrafikKeuangan({ label, seri, jenis, mode, mataUang = 'I
             {/* grid & sumbu Y di sisi kiri */}
             {sk.ticks.map((t, j) => (
               <g key={j}>
-                <line x1={padL} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? '#94a3b8' : '#e2e8f0'} strokeWidth={t === 0 ? 1 : 1} />
-                <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#64748b" className="tabular-nums">{labelTick[j]}</text>
+                <line x1={padL} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? 'rgb(var(--c-slate-400))' : 'rgb(var(--c-slate-200))'} strokeWidth={t === 0 ? 1 : 1} />
+                <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="rgb(var(--c-slate-500))" className="tabular-nums">{labelTick[j]}</text>
               </g>
             ))}
             {tampil.map((i) => (
-              <text key={i} x={x(i)} y={H - 10} textAnchor="middle" fontSize="11" fill="#64748b">{label[i]}</text>
+              <text key={i} x={x(i)} y={H - 10} textAnchor="middle" fontSize="11" fill="rgb(var(--c-slate-500))">{label[i]}</text>
             ))}
 
             {hover !== null && (
-              <rect x={padL + grup * hover} y={PAD.t} width={grup} height={tinggiPlot} fill="#f1f5f9" opacity={0.8} />
+              <rect x={padL + grup * hover} y={PAD.t} width={grup} height={tinggiPlot} fill="rgb(var(--c-slate-100))" opacity={0.8} />
             )}
 
             {/* batang berkelompok */}
@@ -287,7 +287,7 @@ export default function GrafikKeuangan({ label, seri, jenis, mode, mataUang = 'I
                   <polyline fill="none" stroke={s.warna} strokeWidth={2} strokeLinejoin="round" strokeDasharray={s.putus ? '6 4' : undefined}
                     points={titik.map((p) => `${x(p.i)},${y(p.v)}`).join(' ')} />
                   {titik.length <= 30 && titik.map((p) => (
-                    <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r={3.5} fill={s.warna} stroke="#fff" strokeWidth={2} />
+                    <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r={3.5} fill={s.warna} stroke="rgb(var(--c-white))" strokeWidth={2} />
                   ))}
                 </g>
               )
@@ -304,7 +304,7 @@ export default function GrafikKeuangan({ label, seri, jenis, mode, mataUang = 'I
               const teks = mode === 'persen' ? `${fmtLabel(v)}%` : mode === 'kali' ? `${fmtLabel(v)}x` : fmtLabel(v)
               return (
                 <text key={s.kunci} x={xx} y={v >= 0 ? y(v) - 7 : y(v) + 15} textAnchor={dekatKanan ? 'end' : 'middle'}
-                  fontSize="11" fontWeight="600" fill="#334155" className="tabular-nums">{teks}</text>
+                  fontSize="11" fontWeight="600" fill="rgb(var(--c-slate-700))" className="tabular-nums">{teks}</text>
               )
             })}
           </svg>

@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Monitor Saham</title>
+    <script>
+      // Terapkan tema (terang/gelap/ikuti sistem) sebelum halaman digambar agar tidak berkedip putih.
+      try {
+        var t = localStorage.getItem('tema')
+        if (t === 'gelap' || (t !== 'terang' && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

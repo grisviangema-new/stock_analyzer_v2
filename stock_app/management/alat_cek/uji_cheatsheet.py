@@ -87,6 +87,26 @@ cek('ddm = dps/k', dekat(r2['metode'][3]['nilai_wajar'], 5 / 0.086, 0.05))
 cek('label overvalued', v.label_potensi(-5) == 'OVERVALUED')
 
 # ---- skrining
+# ---- pertumbuhan YoY (basis negatif & mata uang) dan CAGR periode
+pl = v.pertumbuhan_laba
+cek('yoy biasa', dekat(pl(120, 100)['persen'], 20) and pl(120, 100)['label'] is None)
+cek('yoy anualisasi Q3 x 4/3', dekat(pl(90 * 4 / 3, 100)['persen'], 20))
+cek('yoy berbalik rugi tetap persen', dekat(pl(-50, 100)['persen'], -150) and pl(-50, 100)['label'] == 'Berbalik rugi')
+cek('yoy turnaround tanpa persen', pl(10, -20) == {'persen': None, 'label': 'Turnaround'})
+cek('yoy rugi menyempit/melebar', pl(-5, -20)['label'] == 'Rugi menyempit' and pl(-30, -20)['label'] == 'Rugi melebar')
+cek('yoy basis nol', pl(5, 0)['label'] == 'Turnaround' and pl(0, 0) == {'persen': None, 'label': None})
+cek('yoy beda mata uang', pl(120, 100, 'USD', 'IDR') == {'persen': None, 'label': 'Mata uang beda'})
+cek('yoy kosong', pl(None, 100) == {'persen': None, 'label': None})
+fy = {2020: {'laba': 100, 'rev': 1000, 'mu': 'IDR'}, 2021: {'laba': -5, 'rev': 1100, 'mu': 'IDR'},
+      2022: {'laba': 110, 'rev': 1200, 'mu': 'IDR'}, 2023: {'laba': 133.1, 'rev': 1331, 'mu': 'IDR'}}
+cp = v.cagr_periode
+cek('cagr 3th', dekat(cp(fy, 2023, 3, 'laba')['persen'], 10.0) and dekat(cp(fy, 2023, 3, 'rev')['persen'], 10.0))
+cek('cagr 5th data kurang', cp(fy, 2023, 5, 'laba')['persen'] is None and 'kurang' in cp(fy, 2023, 5, 'laba')['label'])
+cek('cagr awal negatif', cp(fy, 2024, 3, 'laba')['persen'] is None and cp(fy, 2021, 1, 'laba')['label'] == 'Nilai awal/akhir negatif')
+fy[2021]['mu'] = 'USD'
+cek('cagr mata uang berganti', cp(fy, 2023, 3, 'rev')['label'] == 'Mata uang berganti')
+cek('cagr tanpa akhir', cp(fy, None, 3, 'rev') == {'persen': None, 'label': None})
+
 sk = v.skrining({'laba_tumbuh': True, 'kas_growth': .1, 'ekuitas_growth': .1, 'npm': 12, 'per': 8, 'pbv': 1.5,
                  'pcf': 7, 'der': .5, 'roe': 18, 'der_berlaku': True})
 cek('9 lulus', sk['jumlah_lulus'] == 9 and sk['jumlah_dinilai'] == 9)

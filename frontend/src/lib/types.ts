@@ -449,12 +449,43 @@ export interface ScreenerBaris {
   jumlah_dinilai: number
   mos_rata_persen: number | null
   jumlah_metode_cocok: number
+  /** true bila laporan acuan belum Q4 (angka laba rugi dianualisasi) */
+  dianualisasi: boolean
+  mata_uang: string
+  /** umur harga terakhir (hari) */
+  hari_harga: number | null
+  /** periode laporan acuan berakhir lebih dari setahun lalu */
+  laporan_lama: boolean
+  /** YoY dalam mata uang laporan; persen null + label bila basis <= 0 atau mata uang berbeda */
+  laba_yoy_persen: number | null
+  laba_yoy_label: string | null
+  pendapatan_yoy_persen: number | null
+  pendapatan_yoy_label: string | null
+  laba_ytd_persen: number | null
+  laba_ytd_label: string | null
+  pendapatan_ytd_persen: number | null
+  pendapatan_ytd_label: string | null
+  /** CAGR dari data FY penuh, berakhir di FY ini */
+  cagr_fy_akhir: number | null
+  cagr_laba_3_persen: number | null
+  cagr_laba_5_persen: number | null
+  cagr_pendapatan_3_persen: number | null
+  cagr_pendapatan_5_persen: number | null
+  cagr_laba_3_label: string | null
+  cagr_laba_5_label: string | null
+  cagr_pendapatan_3_label: string | null
+  cagr_pendapatan_5_label: string | null
+  /** nilai di balik tiap kriteria (persen atau kali) */
+  nilai_kriteria: Record<KodeKriteria, number | null>
 }
 
 export interface ScreenerRespons {
   jumlah_dianalisis: number
   jumlah_cocok: number
   ditampilkan: number
+  harga_terbaru: string | null
+  jumlah_harga_usang: number
+  jumlah_laporan_lama: number
   kriteria: { kode: KodeKriteria; nama: string }[]
   data: ScreenerBaris[]
 }

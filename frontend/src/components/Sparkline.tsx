@@ -13,7 +13,7 @@ export default function Sparkline({ nilai, naik }: { nilai: number[]; naik?: boo
   const area = `${x(0)},${H} ${titik} ${x(nilai.length - 1)},${H}`
   return (
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-10 w-full" aria-hidden>
-      <line x1="0" x2={W} y1={y(nilai[0])} y2={y(nilai[0])} stroke="#cbd5e1" strokeDasharray="2 2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <line x1="0" x2={W} y1={y(nilai[0])} y2={y(nilai[0])} stroke="rgb(var(--c-slate-300))" strokeDasharray="2 2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
       <polygon points={area} fill={warna} opacity="0.08" />
       <polyline points={titik} fill="none" stroke={warna} strokeWidth="1.8" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       <circle cx={x(nilai.length - 1)} cy={y(nilai[nilai.length - 1])} r="2.6" fill={warna} />
