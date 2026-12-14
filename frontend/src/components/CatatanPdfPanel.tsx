@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useDaftar, useDetail } from '@/hooks/useApi'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { UploadCloud } from 'lucide-react'
+import { useDaftar, useDetail, useTugasImpor } from '@/hooks/useApi'
 import { get, kirim } from '@/lib/api'
-import { Badge, Card, Empty, Muat, Spinner } from '@/components/ui'
+import { Badge, Button, Card, Empty, ErrorBox, Muat, Spinner } from '@/components/ui'
 import { angka } from '@/lib/format'
-import type { CatatanLaporan, CatatanLaporanDetail, DokumenPdf, HalamanDokumen } from '@/lib/types'
+import type { CatatanLaporan, CatatanLaporanDetail, DokumenPdf, HalamanDokumen, TugasImporRespons } from '@/lib/types'
 
 const NAMA_BAB: Record<string, string> = {
   pembukaan: 'Pembukaan', ikhtisar_kinerja: 'Ikhtisar kinerja', laporan_manajemen: 'Laporan manajemen', profil_perusahaan: 'Profil perusahaan',
@@ -211,6 +212,60 @@ function TombolOcr({ dok }: { dok: DokumenPdf }) {
   )
 }
 
+type JenisUnggah = 'laporan_pdf' | 'annual_report'
+
+/** Unggah PDF langsung dari tab ini: disimpan ke folder impor yang sama lalu diimpor; daftar dokumen segar sendiri setelah selesai. */
+function UnggahPdf({ kode }: { kode: string }) {
+  const qc = useQueryClient()
+  const { q: tugas } = useTugasImpor()
+  const input = useRef<HTMLInputElement>(null)
+  const [jenis, setJenis] = useState<JenisUnggah>('laporan_pdf')
+  const [pesan, setPesan] = useState('')
+  const job = tugas.data?.job
+  const berjalan = job?.status === 'berjalan'
+  const unggah = useMutation({
+    mutationFn: ({ files, j }: { files: File[]; j: JenisUnggah }) => {
+      const fd = new FormData()
+      fd.append('jenis', j)
+      files.forEach((f) => fd.append('file', f))
+      fd.append('kode', kode)
+      return kirim<TugasImporRespons & { tersimpan: string[] }>('post', '/impor/unggah/', fd)
+    },
+    onSuccess: (r) => {
+      qc.setQueryData(['impor-tugas'], r)
+      setPesan(`${r.tersimpan.length} berkas diunggah, sedang diimpor…`)
+    },
+  })
+  const pilihBerkas = (j: JenisUnggah) => { setJenis(j); setPesan(''); input.current?.click() }
+  const logAkhir = job?.log ? job.log.trim().split('\n').slice(-3).join('\n') : ''
+  return (
+    <div className="rounded border border-dashed border-slate-300 bg-slate-50 p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button className="!py-1" disabled={unggah.isPending || berjalan} onClick={() => pilihBerkas('laporan_pdf')}>
+          <UploadCloud className="h-4 w-4" /> Unggah PDF laporan keuangan
+        </Button>
+        <Button varian="abu" className="!py-1" disabled={unggah.isPending || berjalan} onClick={() => pilihBerkas('annual_report')}>
+          <UploadCloud className="h-4 w-4" /> Unggah laporan tahunan
+        </Button>
+        <input ref={input} type="file" accept=".pdf" multiple className="hidden"
+          onChange={(e) => {
+            const files = Array.from(e.target.files ?? []).filter((f) => f.name.toLowerCase().endsWith('.pdf'))
+            e.target.value = ''
+            if (files.length) unggah.mutate({ files, j: jenis })
+          }} />
+        {unggah.isPending && <span className="text-xs text-slate-500">Mengunggah…</span>}
+        {berjalan && <Badge warna="kuning">Sedang mengimpor…</Badge>}
+        {!berjalan && pesan && job?.status === 'selesai' && <Badge warna="hijau">Impor selesai</Badge>}
+        {!berjalan && pesan && job?.status === 'ada_galat' && <Badge warna="merah">Impor ada galat</Badge>}
+      </div>
+      <p className="mt-1 text-xs text-slate-500">Berkas disimpan sebagai milik {kode}; PDF hasil pindai dibaca otomatis dengan OCR. Bisa beberapa berkas sekaligus.</p>
+      {pesan && <p className="mt-1 text-xs text-slate-600">{pesan}</p>}
+      {pesan && logAkhir && <pre className="mt-1 max-h-24 overflow-auto whitespace-pre-wrap rounded bg-white p-2 font-mono text-[11px] text-slate-600">{logAkhir}</pre>}
+      {unggah.error != null && <div className="mt-2"><ErrorBox error={unggah.error} /></div>}
+    </div>
+  )
+}
+
 type Bagian = 'catatan' | 'halaman'
 
 /** Dokumen PDF emiten: catatan atas laporan keuangan, halaman laporan tahunan, dan surat penjelasan. Halaman hasil pindai dibaca dengan OCR. */
@@ -223,7 +278,8 @@ export default function CatatanPdfPanel({ kode }: { kode: string }) {
   const bagianAktif: Bagian = bagian ?? (dok?.jenis === 'laporan_keuangan' ? 'catatan' : 'halaman')
   return (
     <Card judul="Catatan laporan keuangan, laporan tahunan & dokumen PDF">
-      <Muat q={q} kosong="Belum ada PDF yang diimpor untuk emiten ini. Letakkan PDF di folder '../file import/file lk pdf' atau '../file import/file annual report/KODE', lalu jalankan Impor Data.">
+      <div className="mb-4"><UnggahPdf kode={kode} /></div>
+      <Muat q={q} kosong="Belum ada PDF yang diimpor untuk emiten ini. Unggah lewat tombol di atas.">
         {() => dok && (
           <div className="space-y-4">
             <div className="flex flex-wrap gap-1.5">

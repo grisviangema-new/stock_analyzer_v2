@@ -35,11 +35,20 @@ BLOK_PERBANKAN = [
 ]
 ALIRAN = ('revenue', 'gross', 'ebitda', 'operating', 'net', 'bunga')    # butuh anualisasi bila bertanda ANLZ
 
+# Kode sektor IDX -> nama sektor IDX-IC berbahasa Indonesia (sama dengan yang dipakai profil IDX/sync_profiles),
+# supaya satu sektor tidak muncul tiga kali (kode, Inggris, Indonesia) di pilihan sektor.
 SEKTOR_IDX = {
-    'IDXENERGY': 'Energy', 'IDXBASIC': 'Basic Materials', 'IDXINDUST': 'Industrials',
-    'IDXNONCYC': 'Consumer Non-Cyclicals', 'IDXCYCLIC': 'Consumer Cyclicals', 'IDXHEALTH': 'Healthcare',
-    'IDXFINANCE': 'Financials', 'IDXPROPERT': 'Properties & Real Estate', 'IDXTECHNO': 'Technology',
-    'IDXINFRA': 'Infrastructures', 'IDXTRANS': 'Transportation & Logistic',
+    'IDXENERGY': 'Energi', 'IDXBASIC': 'Barang Baku', 'IDXINDUST': 'Perindustrian',
+    'IDXNONCYC': 'Barang Konsumen Primer', 'IDXCYCLIC': 'Barang Konsumen Non-Primer', 'IDXHEALTH': 'Kesehatan',
+    'IDXFINANCE': 'Keuangan', 'IDXPROPERT': 'Properti & Real Estat', 'IDXTECHNO': 'Teknologi',
+    'IDXINFRA': 'Infrastruktur', 'IDXTRANS': 'Transportasi & Logistik',
+}
+# Nama sektor berbahasa Inggris (impor Cheat Sheet versi lama) -> nama Indonesia. Dipakai rapikan_klasifikasi.
+SEKTOR_INGGRIS = {
+    'Energy': 'Energi', 'Basic Materials': 'Barang Baku', 'Industrials': 'Perindustrian',
+    'Consumer Non-Cyclicals': 'Barang Konsumen Primer', 'Consumer Cyclicals': 'Barang Konsumen Non-Primer',
+    'Healthcare': 'Kesehatan', 'Financials': 'Keuangan', 'Properties & Real Estate': 'Properti & Real Estat',
+    'Technology': 'Teknologi', 'Infrastructures': 'Infrastruktur', 'Transportation & Logistic': 'Transportasi & Logistik',
 }
 NAMA_BULAN = {'januari': 1, 'februari': 2, 'maret': 3, 'april': 4, 'mei': 5, 'juni': 6, 'juli': 7, 'agustus': 8,
               'september': 9, 'oktober': 10, 'november': 11, 'desember': 12}

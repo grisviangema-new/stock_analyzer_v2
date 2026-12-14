@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useRadar, useRingkasanMakro } from '@/hooks/useApi'
-import { Badge, Card, Muat, SubTabs } from '@/components/ui'
-import { angka, persen, tanggal, warnaTanda } from '@/lib/format'
+import { Badge, Card, KodeEmiten as Kode, Muat, SubTabs } from '@/components/ui'
+import { angka, persen, ringkas, tanggal, warnaTanda } from '@/lib/format'
 import { href } from '@/lib/router'
-import type { RadarPerubahan } from '@/lib/types'
+import type { RadarLaporan, RadarPerubahan } from '@/lib/types'
 
 type Jendela = '1w' | '1m' | 'ytd'
 const JENDELA = [
@@ -12,10 +12,6 @@ const JENDELA = [
   { id: 'ytd' as Jendela, label: 'Tahun berjalan' },
 ]
 const KUNCI = ['IHSG', 'USDIDR', 'BI_RATE', 'SBN10Y', 'BRENT', 'EMAS', 'BATUBARA_NEWC', 'CPO', 'VIX', 'DXY']
-
-const Kode = ({ k }: { k: string }) => (
-  <a href={href(`/emiten/${k}`)} className="font-semibold text-sky-700 hover:underline">{k}</a>
-)
 
 function Daftar({ baris }: { baris: RadarPerubahan[] }) {
   if (baris.length === 0) return <p className="text-sm text-slate-400">Tidak ada.</p>
@@ -29,6 +25,29 @@ function Daftar({ baris }: { baris: RadarPerubahan[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Nilai (laba/pendapatan) + pertumbuhan YoY bila laporan periode yang sama tahun lalu tersedia. */
+function NilaiYoy({ label, nilai, yoy, uang }: { label: string; nilai: number | null; yoy: number | null; uang: string }) {
+  if (nilai === null) return null
+  return (
+    <span>
+      {label} <span className={nilai < 0 ? 'text-rose-600' : 'text-slate-700'}>{uang === 'IDR' ? '' : `${uang} `}{ringkas(nilai)}</span>
+      {yoy !== null && <span className={`ml-1 ${warnaTanda(yoy)}`}>({yoy > 0 ? '+' : ''}{persen(yoy, 0)} YoY)</span>}
+    </span>
+  )
+}
+
+function BarisLaporan({ l }: { l: RadarLaporan }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+      <span><Kode k={l.kode} /> <span className="text-xs text-slate-500">{l.periode} {l.tahun} · {tanggal(l.tanggal_rilis)}</span></span>
+      <span className="flex gap-3 text-xs tabular-nums text-slate-500">
+        <NilaiYoy label="pendapatan" nilai={l.pendapatan ?? null} yoy={l.pendapatan_yoy} uang={l.mata_uang ?? 'IDR'} />
+        <NilaiYoy label="laba" nilai={l.laba} yoy={l.laba_yoy} uang={l.mata_uang ?? 'IDR'} />
+      </span>
+    </li>
   )
 }
 
@@ -114,15 +133,7 @@ export default function RadarPasar() {
                   <p className="text-sm text-slate-400">Belum ada laporan. Gunakan Impor Data → Laporan IDX.</p>
                 ) : (
                   <ul className="space-y-1.5 text-sm">
-                    {d.laporan_terbaru.map((l) => (
-                      <li key={`${l.kode}-${l.tahun}-${l.periode}`} className="flex flex-wrap items-center justify-between gap-2">
-                        <span><Kode k={l.kode} /> <span className="text-xs text-slate-500">{l.periode} {l.tahun} · {tanggal(l.tanggal_rilis)}</span></span>
-                        <span className="text-xs tabular-nums">
-                          laba <span className={warnaTanda(l.laba_yoy)}>{l.laba_yoy === null ? '—' : persen(l.laba_yoy, 0)}</span>
-                          {' · '}pendapatan <span className={warnaTanda(l.pendapatan_yoy)}>{l.pendapatan_yoy === null ? '—' : persen(l.pendapatan_yoy, 0)}</span>
-                        </span>
-                      </li>
-                    ))}
+                    {d.laporan_terbaru.map((l) => <BarisLaporan key={`${l.kode}-${l.tahun}-${l.periode}`} l={l} />)}
                   </ul>
                 )}
               </Card>

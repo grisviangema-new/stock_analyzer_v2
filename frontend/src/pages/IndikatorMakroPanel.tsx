@@ -4,7 +4,7 @@ import LineChart from '@/components/LineChart'
 import Sparkline from '@/components/Sparkline'
 import AngkaInput from '@/components/AngkaInput'
 import { Badge, Button, Card, Empty, ErrorBox, Muat } from '@/components/ui'
-import { angka, bulanTahun, tanggal } from '@/lib/format'
+import { angka, bulanTahun, hariIniIso, tanggal } from '@/lib/format'
 import { href } from '@/lib/router'
 import { ApiError } from '@/lib/api'
 import { angkaBaku, dariApi, hitung } from '@/lib/hitung'
@@ -74,10 +74,6 @@ function KartuIndikator({ d, dipilih, onPilih }: { d: IndikatorRingkas; dipilih:
 }
 
 
-function hariIni(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
 
 /** Senin pada minggu yang memuat tanggal (YYYY-MM-DD), sama dengan aturan backend. */
 function seninDari(tgl: string): string {
@@ -91,7 +87,7 @@ function InputManual({ d, rows }: { d: IndikatorRingkas; rows: NilaiMakro[] }) {
   const { simpan, hapus } = useSimpan('nilai-makro')
   const manual = d.sumber === 'MANUAL'
   const [buka, setBuka] = useState(manual)
-  const [tgl, setTgl] = useState(hariIni())
+  const [tgl, setTgl] = useState(hariIniIso())
   const [nilai, setNilai] = useState('')
   const [catatan, setCatatan] = useState('')
   const [info, setInfo] = useState<string | null>(null)
@@ -125,7 +121,7 @@ function InputManual({ d, rows }: { d: IndikatorRingkas; rows: NilaiMakro[] }) {
         <div className="mt-2 space-y-3">
           <div className="grid gap-3 sm:grid-cols-[11rem_1fr_1fr]">
             <label className="text-xs text-slate-600">Tanggal data
-              <input type="date" value={tgl} max={hariIni()} onChange={(e) => { setTgl(e.target.value); setInfo(null) }}
+              <input type="date" value={tgl} max={hariIniIso()} onChange={(e) => { setTgl(e.target.value); setInfo(null) }}
                 className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm" />
             </label>
             <label className="text-xs text-slate-600">Nilai{d.satuan ? ` (${d.satuan})` : ''}
@@ -249,7 +245,7 @@ export default function IndikatorMakroPanel() {
           <Card>
             <Empty teks="Belum ada indikator makro." />
             <p className="text-center text-sm text-slate-500">
-              Di terminal backend jalankan: <code className="rounded bg-slate-100 px-1">python manage.py sinkron_makro --seed --minggu 260</code>
+              Buka <a href={href('/impor')} className="text-sky-700 underline">Impor Data</a> lalu jalankan “Update data makro” (isi 260 minggu untuk riwayat ±5 tahun).
             </p>
           </Card>
         ) : (
@@ -263,7 +259,7 @@ export default function IndikatorMakroPanel() {
                 Data terbaru {tanggal(nilaiTerbaru)} · dibaca dari database, diperbarui lewat <code>sinkron_makro</code>
               </span>
             </div>
-            {adaUsang && <div className="rounded-md bg-amber-50 p-2 text-xs text-amber-800">Beberapa indikator ditandai “Usang” karena datanya lebih lama dari batas normal untuk frekuensinya (mingguan/harian 14 hari, bulanan 50 hari). Jalankan <code>python manage.py sinkron_makro</code>, atau isi manual bila sumbernya manual.</div>}
+            {adaUsang && <div className="rounded-md bg-amber-50 p-2 text-xs text-amber-800">Beberapa indikator ditandai “Usang” karena datanya lebih lama dari batas normal untuk frekuensinya (mingguan/harian 14 hari, bulanan 50 hari). Perbarui lewat <a href={href('/impor')} className="font-medium underline">Impor Data → Update data makro</a>, atau isi manual bila sumbernya manual.</div>}
             {terpilih && <div ref={detailRef} className="scroll-mt-4"><Detail key={terpilih.kode} d={terpilih} /></div>}
             {!terpilih && <p className="text-xs text-slate-500">Klik salah satu kartu untuk melihat grafik 2 tahun terakhir.</p>}
             {grup.map(([nama, items]) => (

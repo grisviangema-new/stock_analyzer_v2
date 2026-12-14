@@ -3,7 +3,7 @@ import { useSegmen } from '@/hooks/useApi'
 import { Badge, Card, Empty, Muat, Petunjuk, SubTabs } from '@/components/ui'
 import GrafikKeuangan, { PALET } from '@/components/GrafikKeuangan'
 import { angka, persen, uang } from '@/lib/format'
-import { hrefData } from '@/lib/router'
+import RincianEditor, { keEditorRincian } from '@/components/RincianEditor'
 import PdfCatatan from '@/components/CatatanSegmenPdf'
 import EksposurKursPdf from '@/components/EksposurKursPdf'
 import PendapatanPdf from '@/components/PendapatanPdf'
@@ -37,7 +37,7 @@ function BatangTumpuk({ judul, data }: {
     return (
       <div>
         <div className="mb-1 text-sm font-medium text-slate-700">{judul}</div>
-        <div className="rounded bg-slate-50 px-3 py-2 text-xs text-slate-400">Belum ada rincian per mata uang. Isi di Data Manual → Rincian laporan.</div>
+        <div className="rounded bg-slate-50 px-3 py-2 text-xs text-slate-400">Belum ada rincian per mata uang. <button type="button" className="underline" onClick={keEditorRincian}>Isi di bawah</button>.</div>
       </div>
     )
   }
@@ -128,7 +128,7 @@ function Kurs({ d }: { d: SegmenRespons }) {
       ) : (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Belum bisa menghitung eksposur kurs: rincian <b>Pendapatan</b> per mata uang belum diisi. Di{' '}
-          <a className="underline" href={hrefData('breakdown')}>Data Manual → Rincian laporan</a> tambahkan baris dengan
+          <button type="button" className="underline" onClick={keEditorRincian}>Isi / ubah rincian laporan</button> (di bawah) tambahkan baris dengan
           pos “Penjualan/Pendapatan”, kategori “Berdasarkan Mata Uang”, nama “USD” atau “IDR”, dan nominalnya.
         </div>
       )}
@@ -296,12 +296,13 @@ export default function SegmenPanel({ kode }: { kode: string }) {
                 <p className="mt-2 text-sm">
                   <a className="text-sky-700 underline" href="#/impor">Impor file Excel IDX</a>
                   {' · '}
-                  <a className="text-sky-700 underline" href={hrefData('breakdown')}>Isi manual di Data Manual → Rincian laporan</a>
+                  <button type="button" className="text-sky-700 underline" onClick={keEditorRincian}>Isi manual di bawah</button>
                 </p>
               </Card>
               <EksposurKursPdf k={d.catatan_pdf?.kurs_pdf} periode={d.catatan_pdf?.periode} galat={d.catatan_pdf?.galat_kurs_pdf} />
               <PendapatanPdf p={d.catatan_pdf?.pendapatan_pdf} periode={d.catatan_pdf?.periode} />
               <PdfCatatan p={d.catatan_pdf} kosongBreakdown />
+              <RincianEditor kode={kode} />
             </div>
           )
         }
@@ -309,7 +310,7 @@ export default function SegmenPanel({ kode }: { kode: string }) {
           <div className="space-y-3">
             <Petunjuk>
               Rincian ini dibaca dari catatan atas laporan keuangan (produk, domestik/ekspor, pelanggan, utang per mata uang) dan dari
-              baris yang Anda isi di Data Manual → Rincian laporan. Hasilnya <b>indikasi</b>, bukan angka resmi per mata uang.
+              baris yang Anda isi di kotak “Isi / ubah rincian laporan” di bawah. Hasilnya <b>indikasi</b>, bukan angka resmi per mata uang.
             </Petunjuk>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <SubTabs tabs={TAB} aktif={tab} onPilih={setTab} />
@@ -326,6 +327,7 @@ export default function SegmenPanel({ kode }: { kode: string }) {
             {tab === 'kontribusi' && <Kontribusi d={d} />}
             {tab === 'margin' && <Margin d={d} />}
             <PdfCatatan p={d.catatan_pdf} jenis={tab === 'kurs' ? 'mata_uang_asing' : 'segmen'} />
+            <RincianEditor key={d.periode?.id} kode={kode} laporanId={d.periode?.id} />
           </div>
         )
       }}

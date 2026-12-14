@@ -26,6 +26,7 @@ KATALOG = [
     ('kepemilikan', 'Import kepemilikan >5%', "File .xlsx kepemilikan efek >5% (SID) di folder '../file import/file data kepemilikan saham'; hanya perubahan yang dicatat.", 'import_kepemilikan', True),
     ('harga', 'Sinkron harga saham', 'Harga dari Yahoo Finance; bisa memakan beberapa menit (butuh internet).', 'sinkron_harga', True),
     ('cheatsheet', 'Import Cheat Sheet', "Workbook di folder '../file import/file cheat sheet'. Bila bersandi, atur variabel CHEATSHEET_PASSWORD lebih dulu.", 'import_cheatsheet', True),
+    ('klasifikasi', 'Rapikan nama sektor', 'Menyeragamkan sektor ganda (kode IDX / Inggris / Indonesia) ke nama Indonesia.', 'rapikan_klasifikasi', True),
     ('kelompok', 'Atur kelompok usaha', 'Menetapkan kelompok usaha emiten dari klasifikasi IDX.', 'atur_kelompok_usaha', True),
     ('kpi', 'Muat katalog KPI', 'Mengisi katalog KPI per kelompok usaha (aman diulang).', 'muat_kpi_awal', False),
     ('migrate', 'Migrasi database', 'Membuat atau memperbarui tabel (aman diulang).', 'migrate', False),

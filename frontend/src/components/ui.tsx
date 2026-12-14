@@ -1,6 +1,12 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { keAngka, warnaTanda, type Nilai } from '@/lib/format'
+import { href } from '@/lib/router'
+
+/** Kode emiten sebagai tautan ke halaman emitennya. */
+export function KodeEmiten({ k }: { k: string }) {
+  return <a href={href(`/emiten/${k}`)} className="font-semibold text-sky-700 hover:underline">{k}</a>
+}
 
 export function Card({ judul, aksi, children, className = '' }: {
   judul?: ReactNode; aksi?: ReactNode; children: ReactNode; className?: string

@@ -68,6 +68,12 @@ class KlasifikasiIndustriFilter(df.FilterSet):
     sektor = df.CharFilter(lookup_expr='icontains')
     subsektor = df.CharFilter(lookup_expr='icontains')
     industri = df.CharFilter(lookup_expr='icontains')
+    # ?dipakai=true : hanya klasifikasi yang dipakai minimal satu emiten (pilihan sektor di Screener/Bandingkan;
+    # tanpa ini daftar ikut memuat klasifikasi sisa impor lama yang tidak dipakai emiten mana pun).
+    dipakai = df.BooleanFilter(method='saring_dipakai')
+
+    def saring_dipakai(self, qs, name, value):
+        return qs.filter(daftar_perusahaan__isnull=False).distinct() if value else qs
 
     class Meta:
         model = KlasifikasiIndustri
@@ -138,6 +144,7 @@ class LaporanTerkaitFilter(df.FilterSet):
     emiten_kode = df.CharFilter(field_name='laporan_keuangan__emiten__emiten', lookup_expr='iexact')
     tahun = df.NumberFilter(field_name='laporan_keuangan__tahun')
     periode = df.CharFilter(field_name='laporan_keuangan__periode', lookup_expr='iexact')
+    laporan_keuangan = df.NumberFilter(field_name='laporan_keuangan_id')
 
     class Meta:
         model = LaporanLabaRugi

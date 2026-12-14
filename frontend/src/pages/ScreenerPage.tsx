@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useDaftar, useScreener, useSkema } from '@/hooks/useApi'
-import { Badge, Button, Card, Judul, Muat } from '@/components/ui'
-import { angka, persen } from '@/lib/format'
-import { href } from '@/lib/router'
+import { Badge, Button, Card, Judul, KodeEmiten, Muat } from '@/components/ui'
+import { angka, persen, unikUrut } from '@/lib/format'
 import type { KodeKriteria, ScreenerBaris } from '@/lib/types'
 
 const INPUT = 'rounded-md border border-slate-300 px-2 py-1.5 text-sm'
@@ -18,7 +17,6 @@ const KRITERIA: { kode: KodeKriteria; pendek: string; panjang: string }[] = [
   { kode: 'roe', pendek: 'ROE', panjang: 'ROE > 15%' },
 ]
 interface Klas { id: number; sektor: string }
-const unik = (a: string[]) => [...new Set(a.filter(Boolean))].sort()
 
 const URUT = [
   ['jumlah_lulus', 'Jumlah kriteria lulus'], ['mos_rata_persen', 'Margin of Safety'], ['per', 'PER'], ['peg', 'PEG'],
@@ -35,7 +33,7 @@ function Baris({ b }: { b: ScreenerBaris }) {
   return (
     <tr className="border-b border-slate-100 hover:bg-slate-50">
       <td className="px-2 py-1.5">
-        <a href={href(`/emiten/${b.emiten}`)} className="font-semibold text-sky-700 hover:underline">{b.emiten}</a>
+        <KodeEmiten k={b.emiten} />
         <div className="max-w-[14rem] truncate text-xs text-slate-500">{b.nama}</div>
       </td>
       <td className="px-2 py-1.5 text-right tabular-nums">{angka(b.harga, 0)}</td>
@@ -62,7 +60,7 @@ function Baris({ b }: { b: ScreenerBaris }) {
 
 export default function ScreenerPage() {
   const skema = useSkema('emiten')
-  const klas = useDaftar<Klas>('klasifikasi')
+  const klas = useDaftar<Klas>('klasifikasi', { dipakai: true })
   const [kelompok, setKelompok] = useState('')
   const [sektor, setSektor] = useState('')
   const [q, setQ] = useState('')
@@ -73,7 +71,7 @@ export default function ScreenerPage() {
   const [params, setParams] = useState<Record<string, string>>({ min_lulus: '7', urut: 'jumlah_lulus' })
   const hasil = useScreener(params, true)
   const kelompokOpsi = skema.data?.kelompok_usaha?.choices ?? []
-  const sektorOpsi = unik((klas.data ?? []).map((k) => k.sektor))
+  const sektorOpsi = unikUrut((klas.data ?? []).map((k) => k.sektor))
 
   function cari() {
     const p: Record<string, string> = { min_lulus: minLulus, urut }

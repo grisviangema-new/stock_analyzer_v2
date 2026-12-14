@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useDaftar, useSimpan } from '@/hooks/useApi'
 import { ApiError } from '@/lib/api'
-import { Badge, Button, Card, ErrorBox, Judul, Muat, Stat } from '@/components/ui'
+import { Badge, Button, Card, ErrorBox, Judul, KodeEmiten, Muat, Stat } from '@/components/ui'
 import { BadgePeringatan, INPUT, Kolom, PilihEmiten } from '@/components/FormBantu'
 import { angka, persen, rupiah, tanggal, warnaTanda } from '@/lib/format'
 import { angkaInput, teksInput } from '@/lib/rencanaHitung'
-import { href } from '@/lib/router'
 import type { Emiten, PosisiPortofolio } from '@/lib/types'
 
 function FormPosisi({ ada, awal, onTutup }: { ada: Set<number>; awal: PosisiPortofolio | null; onTutup: () => void }) {
@@ -151,7 +150,7 @@ export default function PortofolioPanel() {
                       {[...rows].sort((a, b) => (b.nilai_pasar ?? 0) - (a.nilai_pasar ?? 0)).map((p) => (
                         <tr key={p.id} className="border-t border-slate-100 align-top">
                           <td className="px-2 py-2">
-                            <a href={href(`/emiten/${p.emiten_kode}`)} className="font-semibold text-sky-700 hover:underline">{p.emiten_kode}</a>{' '}
+                            <KodeEmiten k={p.emiten_kode} />{' '}
                             <span className="text-slate-500">{p.emiten_nama}</span>
                             {p.tanggal_beli && <div className="text-xs text-slate-400">sejak {tanggal(p.tanggal_beli)}</div>}
                             {p.peringatan && <div className="mt-1"><BadgePeringatan tingkat={p.peringatan_tingkat} teks={p.peringatan} /></div>}

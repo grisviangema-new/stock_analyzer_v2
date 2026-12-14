@@ -3,7 +3,7 @@ import { useDaftar, useKeuangan, useSimpan } from '@/hooks/useApi'
 import { Button, ErrorBox, Spinner } from '@/components/ui'
 import AngkaInput from '@/components/AngkaInput'
 import { angka, keAngka, persen, uang } from '@/lib/format'
-import { angkaTeksId, hitung } from '@/lib/hitung'
+import { duaDesimal, nilaiIsian, teksIsian } from '@/lib/hitung'
 import { hitungSkenario, saranSkenario, type MasukanSkenario, type SknId } from '@/lib/analisisHitung'
 import type { PeriodeKeuangan } from '@/lib/types'
 
@@ -19,14 +19,6 @@ interface Teks { tumbuh: string; mk: string; mb: string; ap: string; al: string 
 const KOSONG: Teks = { tumbuh: '', mk: '', mb: '', ap: '', al: '' }
 const SEMUA_KOSONG: Record<SknId, Teks> = { BEAR: KOSONG, BASE: KOSONG, BULL: KOSONG }
 
-const num = (t: string): number | null => {
-  if (t.trim() === '') return null
-  const h = hitung(t)
-  return h.ok ? h.nilai : null
-}
-const teksDari = (x: number | null, desimal = 1): string => (x === null || !Number.isFinite(x) ? '' : angkaTeksId(Math.round(x * 10 ** desimal) / 10 ** desimal))
-/** Tepat 2 desimal (batas DecimalField di server); toFixed menghindari artefak seperti 124191594.34999999. */
-const dua = (x: number): string => x.toFixed(2)
 const k = (r: Rec, nama: string): number | null => keAngka(r[nama] as string | number | null | undefined)
 
 interface Dasar {
@@ -118,9 +110,9 @@ export default function FormProyeksi({ kode, awalLaporan, awalTahun, onSelesai, 
       if (pend === null || lb === null) continue
       const penuh = pend * dasar.skala
       baru[id] = {
-        tumbuh: dasarPend && dasarPend !== 0 ? teksDari((penuh / dasarPend - 1) * 100) : '',
-        mk: cogs !== null && pend !== 0 ? teksDari((1 - cogs / pend) * 100) : '',
-        mb: pend !== 0 ? teksDari((lb / pend) * 100) : '',
+        tumbuh: dasarPend && dasarPend !== 0 ? teksIsian((penuh / dasarPend - 1) * 100, 1) : '',
+        mk: cogs !== null && pend !== 0 ? teksIsian((1 - cogs / pend) * 100, 1) : '',
+        mb: pend !== 0 ? teksIsian((lb / pend) * 100, 1) : '',
         ap: String(r.alasan_penjualan ?? ''),
         al: String(r.alasan_laba_bersih ?? ''),
       }
@@ -150,7 +142,7 @@ export default function FormProyeksi({ kode, awalLaporan, awalTahun, onSelesai, 
   const mu = dasar.mataUang
   const fmt = (n: number | null) => (n === null ? '—' : uang(n, 1, mu))
 
-  const masukan = (t: Teks): MasukanSkenario => ({ tumbuh: num(t.tumbuh), marginKotor: num(t.mk), marginBersih: num(t.mb) })
+  const masukan = (t: Teks): MasukanSkenario => ({ tumbuh: nilaiIsian(t.tumbuh), marginKotor: nilaiIsian(t.mk), marginBersih: nilaiIsian(t.mb) })
   const hasil = (id: SknId) => hitungSkenario(dasarPend, masukan(isi[id]), { pakaiCogs, rasioInduk, kursIdr, saham: dasar.saham })
 
   // acuan historis: tahun penuh (Q4) terakhir
@@ -181,7 +173,7 @@ export default function FormProyeksi({ kode, awalLaporan, awalTahun, onSelesai, 
     setIsi((lama) => {
       const baru = { ...lama }
       for (const x of SKN) {
-        baru[x.id] = { ...lama[x.id], tumbuh: teksDari(s[x.id].tumbuh), mk: teksDari(s[x.id].marginKotor), mb: teksDari(s[x.id].marginBersih) }
+        baru[x.id] = { ...lama[x.id], tumbuh: teksIsian(s[x.id].tumbuh, 1), mk: teksIsian(s[x.id].marginKotor, 1), mb: teksIsian(s[x.id].marginBersih, 1) }
       }
       return baru
     })
@@ -199,7 +191,7 @@ export default function FormProyeksi({ kode, awalLaporan, awalTahun, onSelesai, 
       if (!h) { setGalat(new Error(`Skenario ${s.nama}: isi pertumbuhan pendapatan${pakaiCogs ? ', margin laba kotor,' : ''} dan margin laba bersih (angka atau rumus yang valid), atau kosongkan semuanya.`)); return }
       const m = masukan(t)
       const lama = baris.find((r) => Number(r.laporan_historis) === lap && k(r, 'tahun_proyeksi') === tahun && r.skenario === s.id)
-      const per = (x: number) => dua(x / dasar.skala)
+      const per = (x: number) => duaDesimal(x / dasar.skala)
       bodies.push({
         id: lama ? Number(lama.id) : undefined,
         data: {
@@ -210,7 +202,7 @@ export default function FormProyeksi({ kode, awalLaporan, awalTahun, onSelesai, 
           alasan_cogs: h.cogs === null ? '' : `Margin laba kotor ${angka(m.marginKotor, 1)}%.`,
           asumsi_laba_bersih: per(h.labaBersih),
           alasan_laba_bersih: t.al.trim() || `Margin laba bersih ${angka(m.marginBersih, 1)}% dari pendapatan proyeksi.`,
-          proyeksi_eps: h.eps === null ? null : dua(h.eps),
+          proyeksi_eps: h.eps === null ? null : duaDesimal(h.eps),
         },
       })
     }

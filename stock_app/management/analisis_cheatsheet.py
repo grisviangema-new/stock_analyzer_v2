@@ -4,9 +4,9 @@ Logika hitung murni ada di valuasi_cheatsheet.py; modul ini hanya mengambil data
 tanpa N+1) lalu menyusun metrik per emiten.
 """
 from collections import defaultdict
-from datetime import date
 
-from django.db.models import OuterRef, Q, Subquery, Sum
+from django.db.models import Max, OuterRef, Q, Subquery, Sum
+from django.db.models.functions import Substr
 
 from .eps_hitung import laba_induk_disesuaikan
 from ..models import HargaSaham, LaporanKeuangan, NilaiMakro, ProfilPerusahaan, RiwayatDividen
@@ -95,12 +95,21 @@ def _muat_dps(ids):
 
 
 def _muat_harga_tahun(ids):
-    """{emiten_id: {tahun: close terakhir di tahun itu}} untuk 4 tahun kalender terakhir (harga akhir tahun)."""
-    awal = date(1990, 1, 1)       # seluruh riwayat akhir-tahun (statistik PER/PBV historis butuh sepanjang mungkin)
+    """{emiten_id: {tahun: close terakhir di tahun itu}} untuk seluruh riwayat (statistik PER/PBV historis).
+
+    Tanggal terakhir per (emiten, tahun) dicari di database (GROUP BY), lalu hanya baris-baris itu yang dimuat;
+    sebelumnya seluruh riwayat harian dimuat ke Python, yang lambat bila riwayat harga sudah panjang."""
     out = defaultdict(dict)
-    for emiten_id, tgl, close in (HargaSaham.objects.filter(emiten_id__in=ids, tanggal__gte=awal)
-                                  .order_by('emiten_id', 'tanggal').values_list('emiten_id', 'tanggal', 'close')):
-        out[emiten_id][tgl.year] = float(close)        # urut naik -> yang terakhir di tahun itu menimpa
+    akhir = set(HargaSaham.objects.filter(emiten_id__in=ids)
+                .annotate(th=Substr('tanggal', 1, 4)).values('emiten_id', 'th')   # 'YYYY' (SQLite menyimpan tanggal sebagai teks)
+                .annotate(t=Max('tanggal')).values_list('emiten_id', 't'))
+    if not akhir:
+        return out
+    tanggal = {t for _, t in akhir}
+    for emiten_id, tgl, close in (HargaSaham.objects.filter(emiten_id__in=ids, tanggal__in=tanggal)
+                                  .values_list('emiten_id', 'tanggal', 'close')):
+        if (emiten_id, tgl) in akhir:
+            out[emiten_id][tgl.year] = float(close)
     return out
 
 

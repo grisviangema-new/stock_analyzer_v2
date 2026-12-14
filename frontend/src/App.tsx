@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import Layout from '@/components/Layout'
 import { cocok, useRoute } from '@/lib/router'
 import BandingPage from '@/pages/BandingPage'
@@ -14,6 +15,9 @@ import WatchlistPage from '@/pages/WatchlistPage'
 
 export default function App() {
   const path = useRoute()
+  const halaman = path.split('?')[0]
+  // Pindah halaman lewat hash tidak mengembalikan posisi gulir; tanpa ini halaman baru terbuka di tengah/bawah.
+  useEffect(() => { window.scrollTo(0, 0) }, [halaman])
   const detail = cocok('/emiten/:kode', path)
   const data = cocok('/data/:resource', path)
   const kpi = cocok('/kpi/:kode', path)
