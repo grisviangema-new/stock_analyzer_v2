@@ -5,21 +5,20 @@
 
 Impor lama menyimpan sektor yang sama dengan tiga ejaan: kode IDX ("IDXENERGY"), bahasa Inggris ("Energy"), dan
 bahasa Indonesia ("Energi"), sehingga pilihan sektor di Screener/Bandingkan dobel dan "Panas sektor" terpecah.
-Perintah ini mengganti nama sektor ke versi Indonesia. Bila klasifikasi dengan nama baru sudah ada, emiten dan
-relasi lain dipindahkan ke klasifikasi itu lalu yang lama dihapus. Sub-sektor/industri tidak diubah.
+Cheat Sheet juga menaruh nama industri berbahasa Inggris di kolom sub-sektor ("Textiles", "Software").
+Perintah ini mengganti nama sektor dan sub-sektor ke versi Indonesia (IDX-IC). Bila klasifikasi dengan nama baru sudah ada, emiten dan
+relasi lain dipindahkan ke klasifikasi itu lalu yang lama dihapus. Industri/sub-industri tidak diubah.
 Aman diulang.
 """
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from stock_app.management.cheatsheet_xlsx import SEKTOR_IDX, SEKTOR_INGGRIS
+from stock_app.management.klasifikasi_rapi import rapikan
 from stock_app.models import AnalisisSektor, KlasifikasiIndustri, PeristiwaMakro, ProfilPerusahaan
-
-PETA = {**SEKTOR_IDX, **SEKTOR_INGGRIS}
 
 
 class Command(BaseCommand):
-    help = "Seragamkan nama sektor klasifikasi industri (kode IDX / Inggris -> Indonesia)."
+    help = "Seragamkan nama sektor & sub-sektor klasifikasi industri (kode IDX / Inggris -> Indonesia)."
 
     def add_arguments(self, parser):
         parser.add_argument('--kering', action='store_true', help="Simulasi: tampilkan ringkasan, tidak menyimpan.")
@@ -35,25 +34,4 @@ class Command(BaseCommand):
             f"({emiten_pindah} emiten dipindahkan)."))
 
     def _rapikan(self):
-        ganti = gabung = emiten_pindah = 0
-        for k in KlasifikasiIndustri.objects.filter(sektor__in=PETA.keys()).order_by('id'):
-            baru = PETA[k.sektor]
-            sama = KlasifikasiIndustri.objects.filter(
-                sektor=baru, subsektor=k.subsektor, industri=k.industri, subindustri=k.subindustri).first()
-            if sama is None:
-                self.stdout.write(f"  ganti nama  {k.sektor} -> {baru}  ({k.subsektor} / {k.industri})")
-                k.sektor = baru
-                k.save(update_fields=['sektor'])
-                ganti += 1
-                continue
-            n = ProfilPerusahaan.objects.filter(klasifikasi=k).update(klasifikasi=sama)
-            for model, fields in ((PeristiwaMakro, ('sektor_diuntungkan', 'sektor_dirugikan')),
-                                  (AnalisisSektor, ('klasifikasi_idx',))):
-                for nama in fields:
-                    for obj in model.objects.filter(**{nama: k}):
-                        getattr(obj, nama).add(sama)
-            self.stdout.write(f"  gabung      {k} -> #{sama.pk} ({n} emiten)")
-            k.delete()
-            gabung += 1
-            emiten_pindah += n
-        return ganti, gabung, emiten_pindah
+        return rapikan(KlasifikasiIndustri, ProfilPerusahaan, PeristiwaMakro, AnalisisSektor, tulis=self.stdout.write)

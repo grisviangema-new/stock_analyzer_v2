@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useDaftar, useSimpan } from '@/hooks/useApi'
 import { Badge, Button, Card, ErrorBox, Judul, KodeEmiten, Muat, Tabs } from '@/components/ui'
-import { FormAnalisisSektor, FormPeristiwaMakro } from '@/components/FormMakroSektor'
+import { FormAnalisisSektor, FormPeristiwaMakro, kelompokSektor, useOpsiSektor } from '@/components/FormMakroSektor'
 import IndikatorMakroPanel from '@/pages/IndikatorMakroPanel'
-import { tanggal, unikUrut } from '@/lib/format'
+import { tanggal } from '@/lib/format'
 import type { KlasifikasiDetail, Makro, Sektor } from '@/lib/types'
 
 type Mode = 'daftar' | 'baru' | number
@@ -36,10 +36,19 @@ function Aksi({ kunci, id, nama, onUbah }: { kunci: string; id: number; nama: st
   )
 }
 
-/** Klasifikasi terpilih diringkas per sektor (satu sektor bisa berisi puluhan klasifikasi). */
-function ChipSektor({ daftar, warna }: { daftar: KlasifikasiDetail[]; warna: 'hijau' | 'merah' | 'abu' }) {
-  const nama = unikUrut(daftar.map((k) => k.sektor))
-  return <>{nama.map((n) => <Badge key={n} warna={warna}>{n}</Badge>)}</>
+/** Sektor terdampak diringkas per sektor / sub-sektor, dengan label diuntungkan / dirugikan. */
+function BarisSektor({ judul, daftar, warna, opsi }: {
+  judul: string; daftar: KlasifikasiDetail[]; warna: 'hijau' | 'merah'; opsi: KlasifikasiDetail[]
+}) {
+  if (!daftar.length) return null
+  const perId = new Map(daftar.map((k) => [k.id, k]))
+  const grup = kelompokSektor(daftar.map((k) => k.id), perId, opsi)
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="text-xs font-medium text-slate-500">{judul}:</span>
+      {grup.map(([label]) => <Badge key={label} warna={warna}>{label}</Badge>)}
+    </div>
+  )
 }
 
 const WARNA_DAMPAK = { HIGH: 'merah', MEDIUM: 'kuning', LOW: 'abu' } as const
@@ -47,6 +56,7 @@ const WARNA_DAMPAK = { HIGH: 'merah', MEDIUM: 'kuning', LOW: 'abu' } as const
 function DaftarMakro() {
   const [mode, setMode] = useState<Mode>('daftar')
   const q = useDaftar<Makro>('makro', { ordering: '-tanggal_peristiwa' })
+  const { opsi } = useOpsiSektor()
   const rekaman = typeof mode === 'number' ? (q.data ?? []).find((m) => m.id === mode) ?? null : null
   const tutup = () => setMode('daftar')
   return (
@@ -78,10 +88,15 @@ function DaftarMakro() {
                 </div>
               )}
               {(m.sektor_diuntungkan_detail?.length > 0 || m.sektor_dirugikan_detail?.length > 0 || m.emiten_terkait_kode.length > 0) && (
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
-                  <ChipSektor daftar={m.sektor_diuntungkan_detail ?? []} warna="hijau" />
-                  <ChipSektor daftar={m.sektor_dirugikan_detail ?? []} warna="merah" />
-                  {m.emiten_terkait_kode.map((k) => <KodeEmiten key={k} k={k} />)}
+                <div className="mt-3 space-y-1.5 text-sm">
+                  <BarisSektor judul="Diuntungkan" daftar={m.sektor_diuntungkan_detail ?? []} warna="hijau" opsi={opsi} />
+                  <BarisSektor judul="Dirugikan" daftar={m.sektor_dirugikan_detail ?? []} warna="merah" opsi={opsi} />
+                  {m.emiten_terkait_kode.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-medium text-slate-500">Emiten:</span>
+                      {m.emiten_terkait_kode.map((k) => <KodeEmiten key={k} k={k} />)}
+                    </div>
+                  )}
                 </div>
               )}
             </Card>
