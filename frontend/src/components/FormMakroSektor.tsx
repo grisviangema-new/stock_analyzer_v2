@@ -102,12 +102,14 @@ export function kelompokSektor(nilai: number[], perId: Map<number, KlasifikasiDe
   return [...m.entries()]
 }
 
-/** Pilihan sektor: klasifikasi yang dipakai emiten; bila belum ada emiten berklasifikasi, pakai semua klasifikasi. */
+/** Pilihan sektor: klasifikasi yang dipakai emiten; bila belum ada emiten berklasifikasi, pakai semua klasifikasi.
+ *  Nama sektor/sub-sektor diseragamkan ke IDX-IC Indonesia oleh migrasi 0020 (perintah rapikan_klasifikasi). */
 export function useOpsiSektor() {
   const dipakai = useDaftar<KlasifikasiDetail>('klasifikasi', { dipakai: true })
   const semua = useDaftar<KlasifikasiDetail>('klasifikasi')
   const perId = useMemo(() => new Map((semua.data ?? []).map((k) => [k.id, k])), [semua.data])
-  const opsi = dipakai.data?.length ? dipakai.data : (semua.data ?? [])
+  // "DELISTING" bukan sektor (penanda emiten yang sudah keluar bursa), jadi tidak ditawarkan
+  const opsi = (dipakai.data?.length ? dipakai.data : (semua.data ?? [])).filter((k) => k.sektor.toUpperCase() !== 'DELISTING')
   return { opsi, perId, memuat: dipakai.isLoading || semua.isLoading }
 }
 
