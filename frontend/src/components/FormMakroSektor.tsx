@@ -88,50 +88,59 @@ function PilihEmiten({ nilai, onUbah }: { nilai: number[]; onUbah: (v: number[])
   )
 }
 
-/** Sektor dipilih per sektor / sub-sektor IDX (bukan dari ratusan baris klasifikasi); tersimpan sebagai klasifikasi di bawahnya. */
-function PilihSektor({ nilai, onUbah, warnaChip }: { nilai: number[]; onUbah: (v: number[]) => void; warnaChip?: string }) {
+/** Ringkas klasifikasi terpilih per "sektor" atau "sektor › sub-sektor" (satu sektor bisa berisi puluhan klasifikasi).
+ *  Sektor yang semua sub-sektornya terpilih cukup tampil sebagai satu label. */
+export function kelompokSektor(nilai: number[], perId: Map<number, KlasifikasiDetail>, opsi: KlasifikasiDetail[]): [string, number[]][] {
+  const dipilih = new Set(nilai)
+  const utuh = new Set(unikUrut(opsi.map((k) => k.sektor)).filter((sk) => opsi.filter((k) => k.sektor === sk).every((k) => dipilih.has(k.id))))
+  const m = new Map<string, number[]>()
+  for (const id of nilai) {
+    const k = perId.get(id)
+    const kunci = !k ? `#${id}` : utuh.has(k.sektor) || !k.subsektor || k.subsektor === k.sektor ? k.sektor : `${k.sektor} › ${k.subsektor}`
+    m.set(kunci, [...(m.get(kunci) ?? []), id])
+  }
+  return [...m.entries()]
+}
+
+/** Pilihan sektor: klasifikasi yang dipakai emiten; bila belum ada emiten berklasifikasi, pakai semua klasifikasi. */
+export function useOpsiSektor() {
   const dipakai = useDaftar<KlasifikasiDetail>('klasifikasi', { dipakai: true })
   const semua = useDaftar<KlasifikasiDetail>('klasifikasi')
-  const [sektor, setSektor] = useState('')
-  const [sub, setSub] = useState('')
-  const opsi = dipakai.data ?? []
   const perId = useMemo(() => new Map((semua.data ?? []).map((k) => [k.id, k])), [semua.data])
+  const opsi = dipakai.data?.length ? dipakai.data : (semua.data ?? [])
+  return { opsi, perId, memuat: dipakai.isLoading || semua.isLoading }
+}
+
+/** Sektor dipilih per sektor / sub-sektor IDX (bukan dari ratusan baris klasifikasi); tersimpan sebagai klasifikasi di bawahnya.
+ *  Memilih dari daftar langsung menambahkannya (tanpa tombol Tambah), supaya pilihan tidak hilang saat langsung Simpan. */
+function PilihSektor({ nilai, onUbah, warnaChip }: { nilai: number[]; onUbah: (v: number[]) => void; warnaChip?: string }) {
+  const { opsi, perId, memuat } = useOpsiSektor()
+  const dipilih = new Set(nilai)
   const sektorOpsi = unikUrut(opsi.map((k) => k.sektor))
-  const subOpsi = unikUrut(opsi.filter((k) => k.sektor === sektor).map((k) => k.subsektor))
-  // kelompokkan id terpilih per "sektor › sub-sektor" supaya tampil ringkas
-  const grup = useMemo(() => {
-    const dipilih = new Set(nilai)
-    // sektor yang semua sub-sektornya terpilih cukup tampil sebagai satu chip
-    const utuh = new Set(unikUrut(opsi.map((k) => k.sektor)).filter((sk) => opsi.filter((k) => k.sektor === sk).every((k) => dipilih.has(k.id))))
-    const m = new Map<string, number[]>()
-    for (const id of nilai) {
-      const k = perId.get(id)
-      const kunci = !k ? `#${id}` : utuh.has(k.sektor) || !k.subsektor || k.subsektor === k.sektor ? k.sektor : `${k.sektor} › ${k.subsektor}`
-      m.set(kunci, [...(m.get(kunci) ?? []), id])
-    }
-    return [...m.entries()]
-  }, [nilai, perId, opsi])
-  const tambah = () => {
-    if (!sektor) return
-    const ids = opsi.filter((k) => k.sektor === sektor && (!sub || k.subsektor === sub)).map((k) => k.id)
-    onUbah([...new Set([...nilai, ...ids])])
-    setSub('')
+  const anggota = (sektor: string, sub?: string) => opsi.filter((k) => k.sektor === sektor && (sub === undefined || k.subsektor === sub)).map((k) => k.id)
+  const sudah = (ids: number[]) => ids.length > 0 && ids.every((id) => dipilih.has(id))
+  const grup = useMemo(() => kelompokSektor(nilai, perId, opsi), [nilai, perId, opsi])
+  const pilih = (v: string) => {
+    if (!v) return
+    const [sektor, sub] = JSON.parse(v) as [string, string | undefined]
+    onUbah([...new Set([...nilai, ...anggota(sektor, sub)])])
   }
   return (
     <div className="space-y-1.5">
-      <div className="flex flex-wrap gap-2">
-        <select className={`${INPUT} !w-auto`} value={sektor} onChange={(e) => { setSektor(e.target.value); setSub('') }}>
-          <option value="">— sektor —</option>
-          {sektorOpsi.map((s) => <option key={s}>{s}</option>)}
-        </select>
-        {sektor && subOpsi.length > 1 && (
-          <select className={`${INPUT} !w-auto`} value={sub} onChange={(e) => setSub(e.target.value)}>
-            <option value="">Semua sub-sektor</option>
-            {subOpsi.map((s) => <option key={s}>{s}</option>)}
-          </select>
-        )}
-        <Button type="button" varian="abu" onClick={tambah} disabled={!sektor}>Tambah</Button>
-      </div>
+      <select className={INPUT} value="" onChange={(e) => pilih(e.target.value)} disabled={memuat || sektorOpsi.length === 0}>
+        <option value="">{memuat ? 'Memuat sektor…' : sektorOpsi.length ? '+ Pilih sektor / sub-sektor…' : 'Belum ada data klasifikasi sektor'}</option>
+        {sektorOpsi.map((sk) => {
+          const subs = unikUrut(opsi.filter((k) => k.sektor === sk).map((k) => k.subsektor))
+          return (
+            <optgroup key={sk} label={sk}>
+              <option value={JSON.stringify([sk])} disabled={sudah(anggota(sk))}>{sk}{subs.length > 1 ? ' (semua sub-sektor)' : ''}</option>
+              {subs.length > 1 && subs.map((sub) => (
+                <option key={sub} value={JSON.stringify([sk, sub])} disabled={sudah(anggota(sk, sub))}>&nbsp;&nbsp;{sub}</option>
+              ))}
+            </optgroup>
+          )
+        })}
+      </select>
       {grup.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {grup.map(([label, ids]) => (
