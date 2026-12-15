@@ -23,6 +23,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from stock_app.management import idx_laporan as I
+from stock_app.management.klasifikasi_rapi import nama_indonesia
 from stock_app.management.folder_impor import folder_impor
 from stock_app.models import (
     KlasifikasiIndustri, LaporanArusKas, LaporanKeuangan, LaporanLabaRugi, Neraca, ProfilPerusahaan,
@@ -231,9 +232,10 @@ class Command(BaseCommand):
         info = ''
         klas = None
         if p['sektor']:
-            klas, _ = KlasifikasiIndustri.objects.get_or_create(
-                sektor=p['sektor'], subsektor=p['subsektor'] or p['sektor'],
-                industri=p['industri'] or p['subsektor'] or p['sektor'], subindustri=p['subindustri'] or p['industri'] or p['sektor'])
+            sk, sub, ind, subind = nama_indonesia(
+                p['sektor'], p['subsektor'] or p['sektor'], p['industri'] or p['subsektor'] or p['sektor'],
+                p['subindustri'] or p['industri'] or p['sektor'])
+            klas, _ = KlasifikasiIndustri.objects.get_or_create(sektor=sk, subsektor=sub, industri=ind, subindustri=subind)
         kelompok = KELOMPOK_JENIS.get(h['jenis'])
         if e is None:
             papan = next((v for k, v in PAPAN.items() if k in p['papan'].lower()), 'UTAMA')

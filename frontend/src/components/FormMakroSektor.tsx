@@ -109,7 +109,7 @@ export function useOpsiSektor() {
   const semua = useDaftar<KlasifikasiDetail>('klasifikasi')
   const perId = useMemo(() => new Map((semua.data ?? []).map((k) => [k.id, k])), [semua.data])
   // "DELISTING" bukan sektor (penanda emiten yang sudah keluar bursa), jadi tidak ditawarkan
-  const opsi = (dipakai.data?.length ? dipakai.data : (semua.data ?? [])).filter((k) => k.sektor.toUpperCase() !== 'DELISTING')
+  const opsi = (dipakai.data?.length ? dipakai.data : (semua.data ?? [])).filter((k) => !k.sektor.toUpperCase().includes('DELISTING'))
   return { opsi, perId, memuat: dipakai.isLoading || semua.isLoading }
 }
 
