@@ -32,7 +32,7 @@ from django.db import transaction
 from django.db.models import Max, Q
 
 from stock_app.management import cheatsheet_xlsx as cs
-from stock_app.management.klasifikasi_rapi import subsektor_id
+from stock_app.management.klasifikasi_rapi import nama_indonesia
 from stock_app.management.kpi_seed import KPI_AWAL
 from stock_app.management.makro_seed import muat_indikator_makro
 from stock_app.models import (
@@ -187,16 +187,15 @@ class Command(BaseCommand):
         for kode, r in db.items():
             if kode in ada:
                 continue
-            sektor = cs.SEKTOR_IDX.get(r['sektor'], r['sektor'] or 'Lainnya')
+            # kolom "subsektor" Cheat Sheet berisi nama industri berbahasa Inggris; simpan versi IDX-IC Indonesia
             industri = r['subsektor'] or 'Lainnya'
-            # kolom "subsektor" Cheat Sheet berisi nama industri (Inggris); sub-sektor memakai nama IDX-IC Indonesia
-            kunci = (sektor, subsektor_id(sektor, industri), industri)
+            kunci = nama_indonesia(r['sektor'] or 'Lainnya', industri, industri, industri)
             if kunci not in klas:
                 klas[kunci], _ = KlasifikasiIndustri.objects.get_or_create(
-                    sektor=kunci[0], subsektor=kunci[1], industri=kunci[2], subindustri=kunci[2])
+                    sektor=kunci[0], subsektor=kunci[1], industri=kunci[2], subindustri=kunci[3])
             baru.append(ProfilPerusahaan(
                 emiten=kode, nama=(r['nama'] or f"PT {kode}")[:200], klasifikasi=klas[kunci],
-                bidang_usaha_utama=r['subsektor'] or '', kelompok_usaha='PERBANKAN' if kode in bank else 'UMUM',
+                bidang_usaha_utama=kunci[3] if r['subsektor'] else '', kelompok_usaha='PERBANKAN' if kode in bank else 'UMUM',
             ))
         ProfilPerusahaan.objects.bulk_create(baru, batch_size=300)
         naik = [e for k, e in ada.items() if k in bank and e.kelompok_usaha == 'UMUM']

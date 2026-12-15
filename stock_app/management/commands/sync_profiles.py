@@ -31,6 +31,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from ..klasifikasi_rapi import nama_indonesia
 from ...models import AnakPerusahaan, BoardMember, KlasifikasiIndustri, ProfilPerusahaan, Shareholder
 from ..profil_idx import (
     DataTidakValid, baca_daftar_excel, baca_daftar_idx, ekstrak_profil, kode_valid, normalisasi_situs,
@@ -331,9 +332,9 @@ class Command(BaseCommand):
         if p['klasifikasi'][0]:
             klas = self._klas.get(p['klasifikasi'])
             if klas is None:
+                sk, sub, ind, subind = nama_indonesia(*p['klasifikasi'][:4])
                 klas, _ = KlasifikasiIndustri.objects.get_or_create(
-                    sektor=p['klasifikasi'][0], subsektor=p['klasifikasi'][1],
-                    industri=p['klasifikasi'][2], subindustri=p['klasifikasi'][3])
+                    sektor=sk, subsektor=sub, industri=ind, subindustri=subind)
                 self._klas[p['klasifikasi']] = klas
             company.klasifikasi = klas
         # --- hanya menimpa bila API memberi nilai (jangan mengosongkan data yang sudah ada)
