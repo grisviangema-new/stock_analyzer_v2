@@ -11,6 +11,7 @@ Pemakaian (jalankan dari folder yang berisi manage.py):
 Aturan:
   * Nilai mingguan = pengamatan terakhir dalam minggu itu (Senin-Minggu). Minggu berjalan diperbarui tiap dijalankan.
   * Baris yang Anda isi/ubah manual (sumber MANUAL) tidak ditimpa, kecuali memakai --timpa.
+  * Indikator yang belum punya data sama sekali otomatis diambil ~5 tahun ke belakang.
   * Satu indikator gagal tidak menghentikan yang lain; hasilnya tercatat di kolom status indikator.
   * FRED butuh API key gratis: set environment FRED_API_KEY atau FRED_API_KEY di settings.py.
 """
@@ -25,6 +26,8 @@ from django.utils import timezone
 from ..makro_seed import muat_indikator_makro
 from ..makro_sumber import GalatSumber, awal_minggu, ke_mingguan, unduh
 from ...models import IndikatorMakro, NilaiMakro
+
+RIWAYAT_AWAL = 260  # minggu (~5 tahun) untuk indikator yang belum punya data sama sekali
 
 
 class Command(BaseCommand):
@@ -58,7 +61,10 @@ class Command(BaseCommand):
         hari_ini = timezone.localdate()
         gagal = 0
         for ind in daftar:
-            dari = hari_ini - timedelta(weeks=o['minggu'])
+            minggu = o['minggu']
+            if not NilaiMakro.objects.filter(indikator=ind).exists():
+                minggu = max(minggu, RIWAYAT_AWAL)  # indikator baru/kosong: langsung ambil riwayat panjang
+            dari = hari_ini - timedelta(weeks=minggu)
             if ind.frekuensi_asli == 'BULANAN':
                 dari = min(dari, hari_ini - timedelta(days=450))  # data bulanan jarang: ambil cukup jauh ke belakang
             dari = awal_minggu(dari)

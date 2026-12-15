@@ -36,7 +36,9 @@ KATALOG = [
     ('EMAS', 'Emas', 'KOMODITAS', 'USD/oz', 'YAHOO', 'GC=F', 'HARIAN', ''),
     ('PERAK', 'Perak', 'KOMODITAS', 'USD/oz', 'YAHOO', 'SI=F', 'HARIAN', ''),
     ('TEMBAGA', 'Tembaga', 'KOMODITAS', 'USD/lb', 'YAHOO', 'HG=F', 'HARIAN', ''),
-    ('BATUBARA_NEWC', 'Batubara Newcastle', 'KOMODITAS', 'USD/ton', 'YAHOO', 'MTF=F', 'HARIAN', 'Ticker Yahoo untuk batubara tidak selalu tersedia; bila gagal, isi manual.'),
+    # Batubara: Yahoo tidak punya ticker Newcastle yang stabil (MTF=F = Rotterdam API2, berhenti Des 2025).
+    # Pakai seri IMF "Global price of Coal, Australia" di FRED (patokan Newcastle, bulanan, rilis ~awal bulan berikutnya).
+    ('BATUBARA_NEWC', 'Batubara Australia (Newcastle, IMF)', 'KOMODITAS', 'USD/ton', 'FRED', 'PCOALAUUSDM', 'BULANAN', 'Harga rata-rata bulanan batubara termal Australia (patokan Newcastle) dari IMF via FRED. Angka bulan berjalan baru keluar sekitar awal bulan berikutnya; untuk harga harian isi manual (Data Manual -> Nilai makro).'),
     ('CPO', 'Minyak Sawit (CPO)', 'KOMODITAS', 'MYR/ton', 'MANUAL', '', 'MINGGUAN', 'Tidak ada API gratis yang stabil; isi manual (Bursa Malaysia).'),
     ('NIKEL', 'Nikel (LME)', 'KOMODITAS', 'USD/ton', 'MANUAL', '', 'MINGGUAN', 'Tidak ada API gratis yang stabil; isi manual.'),
     # --- Indeks pasar

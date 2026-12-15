@@ -8,6 +8,7 @@ import { angka, bulanTahun, hariIniIso, tanggal } from '@/lib/format'
 import { href } from '@/lib/router'
 import { ApiError } from '@/lib/api'
 import { angkaBaku, dariApi, hitung } from '@/lib/hitung'
+import { sumberManual } from '@/lib/sumberManual'
 import type { IndikatorRingkas, NilaiMakro, PerubahanMakro } from '@/lib/types'
 
 function formatNilai(v: number | null, satuan: string): string {
@@ -83,6 +84,25 @@ function seninDari(tgl: string): string {
 }
 
 /** Input / koreksi nilai manual langsung dari halaman grafik. Satu nilai per minggu: tanggal di minggu yang sudah terisi = mengubah nilai itu. */
+function SumberDataManual({ kode }: { kode: string }) {
+  const p = sumberManual(kode)
+  if (!p) return null
+  return (
+    <div className="rounded-md border border-slate-200 bg-white p-2.5">
+      <div className="text-xs font-semibold text-slate-600">Sumber data untuk isi manual</div>
+      {p.saran && <p className="mt-0.5 text-xs text-slate-500">{p.saran}</p>}
+      <ul className="mt-1.5 space-y-1 text-sm">
+        {p.sumber.map((s) => (
+          <li key={s.url}>
+            <a href={s.url} target="_blank" rel="noreferrer" className="text-sky-700 hover:underline">{s.nama}</a>
+            {s.catatan && <span className="text-xs text-slate-400"> · {s.catatan}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function InputManual({ d, rows }: { d: IndikatorRingkas; rows: NilaiMakro[] }) {
   const { simpan, hapus } = useSimpan('nilai-makro')
   const manual = d.sumber === 'MANUAL'
@@ -132,6 +152,7 @@ function InputManual({ d, rows }: { d: IndikatorRingkas; rows: NilaiMakro[] }) {
                 className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm" />
             </label>
           </div>
+          <SumberDataManual kode={d.kode} />
           {ada && <p className="text-xs text-amber-700">Minggu ini sudah punya nilai ({dariApi(ada.nilai)}). Menyimpan akan <b>mengubahnya</b>.</p>}
           <div className="flex flex-wrap items-center gap-2">
             <Button disabled={!bisa} onClick={kirimNilai}>{simpan.isPending ? 'Menyimpan…' : ada ? 'Perbarui nilai' : 'Simpan nilai'}</Button>
