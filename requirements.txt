@@ -1,4 +1,4 @@
-# Paket Python aplikasi. Dipasang otomatis oleh instal.bat / instal.ps1:
+# Paket Python aplikasi. Dipasang otomatis oleh kelola.bat / kelola.ps1:
 #   .venv\Scripts\python -m pip install -r requirements.txt
 Django>=6.1,<6.2
 djangorestframework>=3.16

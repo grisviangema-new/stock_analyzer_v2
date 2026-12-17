@@ -6,7 +6,7 @@
 <induk>\
   stock_analyzer_v2\      <- proyek (git)
   file import\            <- file sumber: lk excel, lk pdf, annual report, hsc, cheat sheet, ringkasan saham, kepemilikan
-  backup database\        <- cadangan database SQLite (dibuat otomatis tiap hari oleh mulai.bat)
+  backup database\        <- cadangan database SQLite (dibuat otomatis tiap hari oleh mulai.bat / mulai_lengkap.bat)
   dokumen riset\          <- dokumen yang Anda unggah sendiri (riset sekuritas, public expose, model Excel, ...)
 ```
 
@@ -16,19 +16,21 @@ Catatan: backup database hanya menyalin database; salin juga folder `dokumen ris
 
 ## Komputer baru
 
-1. Di komputer lama: klik dua kali `instal.bat` -> menu **4. Backup database**. Salin file `.sqlite3` terbaru
+1. Di komputer lama: klik dua kali `kelola.bat` -> menu **4. Backup database**. Salin file `.sqlite3` terbaru
    dari folder `backup database` (dan folder `file import` bila perlu) ke komputer baru.
 2. Di komputer baru: ambil proyek (`git clone` atau salin folder), letakkan file cadangan di `<induk>\backup database\`.
-3. Klik dua kali `instal.bat` -> menu **1. Instal lengkap**. Menu ini:
+3. Klik dua kali `kelola.bat` -> menu **1. Instal lengkap**. Menu ini:
    - memasang Python 3.13 dan Node.js bila belum ada (lewat winget, dengan konfirmasi),
    - membuat `.venv` dan memasang paket Python (`requirements.txt`, termasuk OCR) serta paket frontend,
    - membuat `.env` dari `.env.contoh`,
    - menyiapkan folder `file import` / `backup database` (memindahkan folder `file import` lama dari dalam proyek),
    - **mengimpor database** dari file cadangan (cadangan terbaru di folder backup ditawarkan otomatis),
    - memeriksa OCR dan (opsional) membuat pintasan di Desktop.
-4. Jalankan aplikasi dengan `mulai.bat`.
+4. Jalankan aplikasi dengan `mulai.bat` (langsung jalan) atau `mulai_lengkap.bat` (sinkron & impor data dulu).
 
-## Menu instal.bat
+`kelola.bat` dulu bernama `instal.bat`.
+
+## Menu kelola.bat
 
 | Menu | Fungsi |
 |---|---|
@@ -40,7 +42,9 @@ Catatan: backup database hanya menyalin database; salin juga folder `dokumen ris
 | 6 | Pindahkan folder `file import` lama ke luar proyek |
 | 7 | Cek OCR |
 | 8 | Buat pintasan Desktop |
-| 9 | Jalankan aplikasi |
+| 9 | Mulai server saja (tanpa sinkron/impor, sama dengan `mulai.bat`) |
+| 10 | Sinkron data saja: makro, harga, impor file (server tidak dijalankan) |
+| 11 | Mulai lengkap: sinkron + impor + server (sama dengan `mulai_lengkap.bat`) |
 
 ## Perintah yang setara (PowerShell di folder proyek)
 
