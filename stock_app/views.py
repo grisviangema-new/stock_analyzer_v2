@@ -1265,3 +1265,121 @@ class AsetLainViewSet(BaseViewSet):
     filterset_fields = ['jenis', 'mata_uang']
     search_fields = ['nama', 'institusi', 'catatan']
     ordering_fields = ['jenis', 'nama', 'tanggal_jatuh_tempo', 'jumlah']
+
+
+# ---------------------------------------------------------------- dokumen riset manual
+import hashlib  # noqa: E402
+import mimetypes  # noqa: E402
+import threading  # noqa: E402
+
+from django.db import close_old_connections  # noqa: E402
+from django.http import FileResponse  # noqa: E402
+
+from .models import DokumenRiset  # noqa: E402
+from .serializers import DokumenRisetDetailSerializer, DokumenRisetSerializer  # noqa: E402
+
+TAMPIL_DI_BROWSER = ('.pdf', '.png', '.jpg', '.jpeg', '.webp', '.txt', '.md', '.csv')
+
+
+def _baca_teks_dokumen(pk):
+    """Baca teks berkas (OCR bila perlu) lalu simpan ke dokumen. Dijalankan di thread latar agar unggahan tidak menunggu OCR."""
+    from .management.teks_dokumen import ekstrak_teks
+    close_old_connections()
+    try:
+        dok = DokumenRiset.objects.filter(pk=pk).first()
+        if not dok or not dok.berkas:
+            return
+        try:
+            teks, ket = ekstrak_teks(dok.berkas.path)
+        except Exception as e:  # jaga-jaga; ekstrak_teks sendiri tidak melempar
+            teks, ket = '', f'gagal: {e}'[:300]
+        status_baru = 'selesai' if teks.strip() else ('gagal' if ket.startswith('teks gagal') else 'kosong')
+        DokumenRiset.objects.filter(pk=pk).update(teks=teks, status_teks=status_baru, keterangan_teks=ket[:300])
+    finally:
+        close_old_connections()
+
+
+def mulai_baca_teks(pk, latar=True):
+    if latar:
+        threading.Thread(target=_baca_teks_dokumen, args=(pk,), daemon=True, name=f'teks-dokumen-{pk}').start()
+    else:
+        _baca_teks_dokumen(pk)
+
+
+class DokumenRisetViewSet(BaseViewSet):
+    """Dokumen riset yang diunggah manual. Unggah lewat multipart (field 'berkas') beserta judul, cakupan, emiten/sektor, catatan.
+    ?emiten_kode=BBCA | ?cakupan=sektor&sektor=Energi | ?cakupan=makro | ?search=kata (judul, catatan, isi berkas)
+    /dokumen-riset/<id>/berkas/ = buka/unduh berkas asli; POST /dokumen-riset/<id>/baca-ulang/ = baca ulang teksnya."""
+    queryset = DokumenRiset.objects.select_related('emiten').defer('teks')
+    filterset_class = f.DokumenRisetFilter
+    search_fields = ['judul', 'catatan', 'sumber', 'tag', 'nama_berkas', 'emiten__emiten', 'sektor', 'teks']
+    ordering_fields = ['tanggal_dokumen', 'created_at', 'judul', 'kategori']
+    baca_latar = True
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        # teks diperlukan untuk detail dan untuk cuplikan hasil pencarian
+        if self.action != 'list' or self.request.query_params.get('search'):
+            qs = qs.defer(None)
+        return qs
+
+    def get_serializer_class(self):
+        return DokumenRisetDetailSerializer if self.action == 'retrieve' else DokumenRisetSerializer
+
+    def get_serializer_context(self):
+        ctx = super().get_serializer_context()
+        ctx['cari'] = self.request.query_params.get('search', '')
+        return ctx
+
+    @staticmethod
+    def _info_berkas(berkas):
+        h = hashlib.sha256()
+        for potong in berkas.chunks():
+            h.update(potong)
+        berkas.seek(0)
+        return {'nama_berkas': berkas.name[:255], 'ukuran': berkas.size, 'hash_berkas': h.hexdigest(), 'status_teks': 'menunggu', 'keterangan_teks': ''}
+
+    def perform_create(self, serializer):
+        berkas = serializer.validated_data.get('berkas')
+        dok = serializer.save(**(self._info_berkas(berkas) if berkas else {}))
+        if berkas:
+            mulai_baca_teks(dok.pk, self.baca_latar)
+
+    def perform_update(self, serializer):
+        berkas = serializer.validated_data.get('berkas')
+        lama = serializer.instance.berkas.name if serializer.instance.berkas else ''
+        if berkas:
+            dok = serializer.save(teks='', **self._info_berkas(berkas))
+            if lama and lama != dok.berkas.name:
+                dok.berkas.storage.delete(lama)
+            mulai_baca_teks(dok.pk, self.baca_latar)
+        else:
+            serializer.save()
+
+    def perform_destroy(self, instance):
+        berkas = instance.berkas
+        instance.delete()
+        if berkas:
+            berkas.storage.delete(berkas.name)
+
+    @action(detail=True, methods=['get'])
+    def berkas(self, request, pk=None):
+        """Berkas asli. PDF/gambar/teks dibuka di browser; format lain diunduh. ?unduh=1 untuk selalu mengunduh."""
+        dok = self.get_object()
+        if not dok.berkas or not dok.berkas.storage.exists(dok.berkas.name):
+            return Response({'detail': 'Berkas tidak ditemukan di folder dokumen riset.'}, status=status.HTTP_404_NOT_FOUND)
+        nama = dok.nama_berkas or dok.berkas.name.rsplit('/', 1)[-1]
+        unduh = request.query_params.get('unduh') or not nama.lower().endswith(TAMPIL_DI_BROWSER)
+        jenis = mimetypes.guess_type(nama)[0] or 'application/octet-stream'
+        if jenis.startswith('text/'):
+            jenis += '; charset=utf-8'
+        return FileResponse(dok.berkas.open('rb'), as_attachment=bool(unduh), filename=nama, content_type=jenis)
+
+    @action(detail=True, methods=['post'], url_path='baca-ulang')
+    def baca_ulang(self, request, pk=None):
+        dok = self.get_object()
+        if not dok.berkas:
+            return Response({'detail': 'Dokumen ini tidak punya berkas.'}, status=status.HTTP_400_BAD_REQUEST)
+        DokumenRiset.objects.filter(pk=dok.pk).update(status_teks='menunggu', keterangan_teks='')
+        mulai_baca_teks(dok.pk, self.baca_latar)
+        return Response({'status_teks': 'menunggu'}, status=status.HTTP_202_ACCEPTED)

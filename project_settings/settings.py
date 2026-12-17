@@ -160,6 +160,8 @@ if _env("OCR_MESIN"):
 # Bisa diganti lewat IMPORT_DIR di .env. Folder backup database berada di sebelahnya (BACKUP_DIR).
 IMPORT_DIR = _path_env("IMPORT_DIR", BASE_DIR.parent / "file import")
 BACKUP_DIR = _path_env("BACKUP_DIR", BASE_DIR.parent / "backup database")
+# Dokumen riset yang diunggah manual (riset sekuritas, public expose, model Excel, ...). Sejajar dengan "file import".
+DOKUMEN_DIR = _path_env("DOKUMEN_DIR", BASE_DIR.parent / "dokumen riset")
 
 
 # Password validation

@@ -1040,6 +1040,34 @@ export interface BarisAngka { label: string; label_en: string; grup: string; nil
 export interface CatatanLaporanDetail extends CatatanLaporan { teks: string; teks_id: string; teks_en: string; baris_angka: BarisAngka[] }
 export interface HalamanDokumen { id: number; dokumen: number; nomor: number; bab: string; cuplikan: string; teks: string; teks_id: string; teks_en: string }
 
+export interface DokumenRiset {
+  // @serializer DokumenRisetSerializer
+  id: number
+  cakupan: 'emiten' | 'sektor' | 'makro'
+  cakupan_display: string
+  emiten: number | null
+  emiten_kode: string | null
+  sektor: string
+  judul: string
+  kategori: string
+  kategori_display: string
+  sumber: string
+  tanggal_dokumen: string | null
+  catatan: string
+  tag: string
+  nama_berkas: string
+  ukuran: number
+  hash_berkas: string
+  status_teks: 'menunggu' | 'selesai' | 'kosong' | 'gagal'
+  status_teks_display: string
+  keterangan_teks: string
+  ada_berkas: boolean
+  panjang_teks: number
+  cuplikan: string
+  created_at: string
+  updated_at: string
+}
+
 export type JenisAsetLain = 'KAS' | 'VALAS' | 'DEPOSITO' | 'OBLIGASI' | 'REKSADANA' | 'EMAS' | 'KRIPTO' | 'LAINNYA'
 
 export interface AsetLain {
