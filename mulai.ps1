@@ -13,7 +13,7 @@
     .\mulai.ps1 -LewatiPasar      # jangan impor ringkasan saham & kepemilikan >5% (xlsx)
     .\mulai.ps1 -RiwayatHarga 10  # riwayat harga akhir-tahun 10 tahun untuk emiten yang belum punya harga (default 5)
 
-  Atau cukup klik dua kali file mulai.bat. Untuk komputer baru, jalankan dulu instal.bat.
+  mulai.bat = langsung jalankan aplikasi saja (tanpa sinkron/impor). mulai_lengkap.bat = semua langkah di atas. Untuk komputer baru, jalankan dulu instal.bat.
   Database: SQLite (db.sqlite3). Folder data berada satu tingkat di atas proyek: '..\file import' dan '..\backup database'.
 #>
 param(

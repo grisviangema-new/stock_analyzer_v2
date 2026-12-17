@@ -234,7 +234,7 @@ function Siapkan-Database($baru) {
     & $py manage.py migrate --noinput
     if ($LASTEXITCODE -ne 0) { Galat "Migrasi gagal."; exit 1 }
     & $py manage.py muat_kpi_awal
-    if ($baru) { Ok "Database baru siap (masih kosong). Data makro & harga diisi otomatis saat mulai.bat dijalankan." }
+    if ($baru) { Ok "Database baru siap (masih kosong). Data makro & harga diisi otomatis saat mulai_lengkap.bat dijalankan." }
     else { Ok "Database siap." }
 }
 
