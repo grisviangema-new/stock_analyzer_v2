@@ -1,10 +1,11 @@
 <#
-  instal.ps1 - menu instalasi Monitor Saham untuk komputer baru (atau perbaikan instalasi).
+  kelola.ps1 - menu kelola Monitor Saham: jalankan aplikasi, sinkron data, instalasi komputer baru,
+  impor/backup database dan perbaikan instalasi. (Dulu bernama instal.ps1.)
 
-  Cara pakai: klik dua kali instal.bat, lalu pilih menu. Atau dari PowerShell di folder proyek:
-    .\instal.ps1                         # tampilkan menu
-    .\instal.ps1 -Lengkap                # instal lengkap tanpa menu (tetap ditanya file database)
-    .\instal.ps1 -Lengkap -Database "D:\cadangan\stock_analyzer_20261214.sqlite3"
+  Cara pakai: klik dua kali kelola.bat, lalu pilih menu. Atau dari PowerShell di folder proyek:
+    .\kelola.ps1                         # tampilkan menu
+    .\kelola.ps1 -Lengkap                # instal lengkap tanpa menu (tetap ditanya file database)
+    .\kelola.ps1 -Lengkap -Database "D:\cadangan\stock_analyzer_20261214.sqlite3"
 
   Susunan folder setelah instal (folder data berada SATU TINGKAT DI ATAS proyek):
     <induk>\stock_analyzer_v2\     <- proyek (folder ini)
@@ -15,7 +16,7 @@
     1. Di komputer lama: jalankan menu 4 (Backup database). Salin file .sqlite3 dari folder 'backup database'
        dan (bila perlu) folder 'file import'.
     2. Di komputer baru: ambil proyek (git clone / salin), letakkan file cadangan di '<induk>\backup database'
-       (atau di mana saja), lalu jalankan instal.bat -> menu 1.
+       (atau di mana saja), lalu jalankan kelola.bat -> menu 1.
 #>
 param(
     [switch]$Lengkap,
@@ -95,7 +96,7 @@ function Pastikan-Python {
         $c = Cari-Python
         if ($c) { return $c }
     }
-    Galat "Pasang Python 3.13 dari https://www.python.org/downloads/ (centang 'Add python.exe to PATH'), lalu jalankan instal.bat lagi."
+    Galat "Pasang Python 3.13 dari https://www.python.org/downloads/ (centang 'Add python.exe to PATH'), lalu jalankan kelola.bat lagi."
     exit 1
 }
 
@@ -234,7 +235,7 @@ function Siapkan-Database($baru) {
     & $py manage.py migrate --noinput
     if ($LASTEXITCODE -ne 0) { Galat "Migrasi gagal."; exit 1 }
     & $py manage.py muat_kpi_awal
-    if ($baru) { Ok "Database baru siap (masih kosong). Data makro & harga diisi otomatis saat mulai.bat dijalankan." }
+    if ($baru) { Ok "Database baru siap (masih kosong). Data makro & harga diisi otomatis saat mulai_lengkap.bat dijalankan." }
     else { Ok "Database siap." }
 }
 
@@ -298,7 +299,7 @@ function Instal-Lengkap {
     Cek-Ocr
     if (Tanya "Buat pintasan 'Monitor Saham' di Desktop?") { Buat-Pintasan }
     Write-Host ""
-    Ok "Instalasi selesai. Jalankan aplikasi dengan klik dua kali mulai.bat."
+    Ok "Instalasi selesai. Jalankan aplikasi dengan klik dua kali mulai.bat (atau mulai_lengkap.bat untuk sinkron data dulu)."
 }
 
 # ------------------------------------------------------------------ menu
@@ -306,7 +307,7 @@ if ($Lengkap) { Instal-Lengkap; exit 0 }
 
 while ($true) {
     Write-Host ""
-    Write-Host "========== Instalasi Monitor Saham ==========" -ForegroundColor Cyan
+    Write-Host "============ Kelola Monitor Saham ============" -ForegroundColor Cyan
     Write-Host " Proyek      : $root"
     Write-Host " File import : $(Folder-Impor)"
     Write-Host " Backup      : $(Folder-Backup)"
@@ -319,7 +320,10 @@ while ($true) {
     Write-Host " 6. Pindahkan folder 'file import' lama ke luar proyek"
     Write-Host " 7. Cek OCR"
     Write-Host " 8. Buat pintasan di Desktop"
-    Write-Host " 9. Jalankan aplikasi (mulai.bat)"
+    Write-Host "------------- Jalankan aplikasi --------------"
+    Write-Host " 9. Mulai server saja (tanpa sinkron/impor, = mulai.bat)"
+    Write-Host "10. Sinkron data saja (makro, harga, impor file; server tidak dijalankan)"
+    Write-Host "11. Mulai lengkap (sinkron + impor + server, = mulai_lengkap.bat)"
     Write-Host " 0. Keluar"
     $p = Read-Host "Pilih"
     try {
@@ -332,7 +336,9 @@ while ($true) {
             '6' { Pindahkan-FolderImpor }
             '7' { Cek-Ocr }
             '8' { Buat-Pintasan }
-            '9' { & (Join-Path $root 'mulai.ps1'); exit 0 }
+            '9' { & (Join-Path $root 'mulai.ps1') -LewatiSinkron -LewatiLaporan -LewatiPasar; exit 0 }
+            '10' { & (Join-Path $root 'mulai.ps1') -TanpaServer }
+            '11' { & (Join-Path $root 'mulai.ps1'); exit 0 }
             '0' { exit 0 }
             default { Peringatan "Pilihan tidak dikenal." }
         }
