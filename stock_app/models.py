@@ -2625,3 +2625,82 @@ class CatatanLaporan(TimeStampedModel):
 
     def __str__(self):
         return f"{self.emiten.emiten} catatan {self.nomor}: {self.judul_id}"
+
+
+# ==========================================
+# DOKUMEN RISET MANUAL: berkas apa pun yang diunggah sendiri untuk analisis yang tidak diakomodir sistem
+# ==========================================
+def _penyimpanan_dokumen_riset():
+    """Berkas disimpan di folder DOKUMEN_DIR (default '../dokumen riset', sejajar dengan 'file import')."""
+    from django.conf import settings
+    from django.core.files.storage import FileSystemStorage
+    return FileSystemStorage(location=str(settings.DOKUMEN_DIR))
+
+
+def _lokasi_dokumen_riset(obj, nama):
+    import os
+    from django.utils.text import get_valid_filename
+    if obj.emiten_id:
+        folder = obj.emiten.emiten
+    elif obj.cakupan == 'sektor':
+        folder = 'sektor/' + (get_valid_filename(obj.sektor) or 'umum')
+    else:
+        folder = 'makro'
+    dasar, ext = os.path.splitext(os.path.basename(nama))
+    return f"{folder}/{get_valid_filename(dasar)[:120] or 'dokumen'}{ext.lower()}"
+
+
+class DokumenRiset(TimeStampedModel):
+    """Dokumen yang diunggah sendiri (riset sekuritas, materi public expose, model Excel, artikel, dll.) beserta catatan analisis.
+    Dikaitkan ke satu emiten, satu sektor, atau makro/umum. Teksnya dibaca otomatis (OCR untuk pindaian) agar bisa dicari."""
+    CAKUPAN = [('emiten', 'Emiten'), ('sektor', 'Sektor'), ('makro', 'Makro / umum')]
+    KATEGORI = [
+        ('riset_sekuritas', 'Riset sekuritas / analis'),
+        ('public_expose', 'Public expose / presentasi'),
+        ('paparan_manajemen', 'Paparan / wawancara manajemen'),
+        ('berita', 'Berita / artikel'),
+        ('regulasi', 'Regulasi / kebijakan'),
+        ('data_industri', 'Data industri / asosiasi'),
+        ('model_sendiri', 'Model / perhitungan sendiri'),
+        ('catatan_analisis', 'Catatan analisis'),
+        ('lainnya', 'Lainnya'),
+    ]
+    STATUS_TEKS = [('menunggu', 'Sedang dibaca'), ('selesai', 'Selesai'), ('kosong', 'Tidak ada teks'), ('gagal', 'Gagal')]
+
+    cakupan = models.CharField(max_length=10, choices=CAKUPAN, default='emiten')
+    emiten = models.ForeignKey(ProfilPerusahaan, on_delete=models.CASCADE, null=True, blank=True, related_name='dokumen_riset')
+    sektor = models.CharField(max_length=200, blank=True, help_text="Nama sektor (untuk cakupan sektor)")
+    judul = models.CharField(max_length=300)
+    kategori = models.CharField(max_length=30, choices=KATEGORI, default='lainnya')
+    sumber = models.CharField(max_length=200, blank=True, help_text="Penerbit / penulis, mis. Mandiri Sekuritas")
+    tanggal_dokumen = models.DateField(null=True, blank=True)
+    catatan = models.TextField(blank=True, verbose_name="Catatan / kesimpulan analisis")
+    tag = models.CharField(max_length=300, blank=True, help_text="Kata kunci dipisah koma")
+    berkas = models.FileField(upload_to=_lokasi_dokumen_riset, storage=_penyimpanan_dokumen_riset, max_length=400, blank=True)
+    nama_berkas = models.CharField(max_length=255, blank=True)
+    ukuran = models.BigIntegerField(default=0)
+    hash_berkas = models.CharField(max_length=64, blank=True)
+    teks = models.TextField(blank=True, help_text="Teks hasil baca otomatis (untuk pencarian)")
+    status_teks = models.CharField(max_length=10, choices=STATUS_TEKS, default='kosong')
+    keterangan_teks = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = "Dokumen riset"
+        verbose_name_plural = "Dokumen riset"
+        ordering = ['-tanggal_dokumen', '-created_at']
+        indexes = [
+            models.Index(fields=['emiten', '-tanggal_dokumen'], name='stock_app_dr_emiten_idx'),
+            models.Index(fields=['cakupan', 'sektor'], name='stock_app_dr_cakupan_idx'),
+        ]
+
+    def clean(self):
+        if self.cakupan == 'emiten' and not self.emiten_id:
+            raise ValidationError({'emiten': "Pilih emiten untuk dokumen ini."})
+        if self.cakupan == 'sektor' and not (self.sektor or '').strip():
+            raise ValidationError({'sektor': "Pilih sektor untuk dokumen ini."})
+        if not self.berkas and not (self.catatan or '').strip():
+            raise ValidationError("Isi salah satu: unggah berkas atau tulis catatan.")
+
+    def __str__(self):
+        kepada = self.emiten.emiten if self.emiten_id else (self.sektor or 'Makro')
+        return f"{kepada}: {self.judul}"

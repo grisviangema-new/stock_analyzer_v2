@@ -7,10 +7,12 @@
   stock_analyzer_v2\      <- proyek (git)
   file import\            <- file sumber: lk excel, lk pdf, annual report, hsc, cheat sheet, ringkasan saham, kepemilikan
   backup database\        <- cadangan database SQLite (dibuat otomatis tiap hari oleh mulai.bat)
+  dokumen riset\          <- dokumen yang Anda unggah sendiri (riset sekuritas, public expose, model Excel, ...)
 ```
 
-Folder `file import` dan `backup database` berada **satu tingkat di atas** folder proyek, jadi tidak ikut git
-dan tidak terhapus bila folder proyek diganti. Lokasinya bisa diubah lewat `IMPORT_DIR` / `BACKUP_DIR` di `.env`.
+Folder `file import`, `backup database`, dan `dokumen riset` berada **satu tingkat di atas** folder proyek, jadi tidak ikut git
+dan tidak terhapus bila folder proyek diganti. Lokasinya bisa diubah lewat `IMPORT_DIR` / `BACKUP_DIR` / `DOKUMEN_DIR` di `.env`.
+Catatan: backup database hanya menyalin database; salin juga folder `dokumen riset` bila pindah komputer.
 
 ## Komputer baru
 

@@ -542,3 +542,18 @@ class HalamanDokumenFilter(df.FilterSet):
     class Meta:
         model = HalamanDokumen
         fields = ['dokumen', 'bab', 'nomor']
+
+
+from .models import DokumenRiset  # noqa: E402
+
+
+class DokumenRisetFilter(df.FilterSet):
+    """?emiten_kode=BBCA&cakupan=sektor&sektor=Energi&kategori=riset_sekuritas&tahun=2026"""
+    emiten_kode = df.CharFilter(field_name='emiten__emiten', lookup_expr='iexact')
+    sektor = df.CharFilter(lookup_expr='iexact')
+    tahun = df.NumberFilter(field_name='tanggal_dokumen__year')
+    tanpa_emiten = df.BooleanFilter(field_name='emiten', lookup_expr='isnull')
+
+    class Meta:
+        model = DokumenRiset
+        fields = ['cakupan', 'kategori', 'emiten', 'status_teks']

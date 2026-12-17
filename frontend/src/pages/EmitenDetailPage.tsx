@@ -19,6 +19,7 @@ import { angka, keAngka, lembar, persen, rupiah, tanggal } from '@/lib/format'
 import SwotKartu, { adaSwot } from '@/components/SwotKartu'
 import ValuasiRingkas from '@/components/ValuasiRingkas'
 import CatatanPdfPanel from '@/components/CatatanPdfPanel'
+import DokumenRisetPanel from '@/components/DokumenRisetPanel'
 import HargaGrafik from '@/components/HargaGrafik'
 import { href } from '@/lib/router'
 import { hitungMos } from '@/lib/analisisHitung'
@@ -45,7 +46,7 @@ const SUB_BIS: { id: SubBis; label: string }[] = [
   { id: 'kpi', label: 'KPI' },
   { id: 'timeline', label: 'Timeline kejadian' },
 ]
-type SubVal = 'nilai' | 'skenario' | 'proyeksi' | 'thesis' | 'teknikal' | 'bandar'
+type SubVal = 'nilai' | 'skenario' | 'proyeksi' | 'thesis' | 'teknikal' | 'bandar' | 'dokumen'
 const SUB_VAL: { id: SubVal; label: string }[] = [
   { id: 'nilai', label: 'Nilai wajar' },
   { id: 'skenario', label: 'Skenario valuasi' },
@@ -53,6 +54,7 @@ const SUB_VAL: { id: SubVal; label: string }[] = [
   { id: 'thesis', label: 'Investment thesis' },
   { id: 'teknikal', label: 'Teknikal' },
   { id: 'bandar', label: 'Bandarmologi' },
+  { id: 'dokumen', label: 'Dokumen saya' },
 ]
 const BAGIAN_ANALISIS = { skenario: 'valuasi', proyeksi: 'proyeksi', thesis: 'kualitatif', teknikal: 'teknikal', bandar: 'bandar' } as const
 
@@ -329,7 +331,7 @@ export default function EmitenDetailPage({ kode }: { kode: string }) {
         {tab === 'valuasi' && (
           <>
             <SubTabs tabs={SUB_VAL} aktif={val} onPilih={setVal} />
-            {val === 'nilai' ? <NilaiWajarPanel kode={kode} /> : <AnalisisPanel kode={kode} bagian={BAGIAN_ANALISIS[val]} emitenId={q.data?.profil.id ?? null} />}
+            {val === 'nilai' ? <NilaiWajarPanel kode={kode} /> : val === 'dokumen' ? <DokumenRisetPanel kode={kode} emitenId={q.data?.profil.id} /> : <AnalisisPanel kode={kode} bagian={BAGIAN_ANALISIS[val]} emitenId={q.data?.profil.id ?? null} />}
           </>
         )}
       </div>
