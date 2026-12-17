@@ -10,7 +10,7 @@ satu subfolder per jenis:
 Lokasinya bisa diganti lewat IMPORT_DIR di .env (settings.IMPORT_DIR).
 
 Kompatibilitas: bila folder di lokasi baru belum ada, dipakai folder lama di dalam proyek
-('<proyek>/file import/<nama>' atau '<proyek>/<nama>'). `mulai.ps1` / `instal.ps1` memindahkan folder lama secara otomatis.
+('<proyek>/file import/<nama>' atau '<proyek>/<nama>'). `mulai.ps1` / `kelola.ps1` memindahkan folder lama secara otomatis.
 """
 import os
 

@@ -11,9 +11,10 @@
     .\mulai.ps1 -LewatiHsc        # jangan impor pengumuman HSC (pdf)
     .\mulai.ps1 -LewatiPdf        # jangan impor PDF laporan keuangan & annual report
     .\mulai.ps1 -LewatiPasar      # jangan impor ringkasan saham & kepemilikan >5% (xlsx)
+    .\mulai.ps1 -TanpaServer      # hanya sinkron & impor data (harga disinkron di jendela ini), server tidak dijalankan
     .\mulai.ps1 -RiwayatHarga 10  # riwayat harga akhir-tahun 10 tahun untuk emiten yang belum punya harga (default 5)
 
-  mulai.bat = langsung jalankan aplikasi saja (tanpa sinkron/impor). mulai_lengkap.bat = semua langkah di atas. Untuk komputer baru, jalankan dulu instal.bat.
+  mulai.bat = langsung jalankan aplikasi saja (tanpa sinkron/impor). mulai_lengkap.bat = semua langkah di atas. Untuk komputer baru, jalankan dulu kelola.bat.
   Database: SQLite (db.sqlite3). Folder data berada satu tingkat di atas proyek: '..\file import' dan '..\backup database'.
 #>
 param(
@@ -25,6 +26,7 @@ param(
     [switch]$LewatiHsc,
     [switch]$LewatiPdf,
     [switch]$LewatiPasar,
+    [switch]$TanpaServer,
     [int]$RiwayatHarga = 5,
     [int]$Minggu = 8
 )
@@ -55,7 +57,7 @@ $py = Join-Path $root '.venv\Scripts\python.exe'
 $venvOk = $false
 if (Test-Path $py) { try { & $py -c "import sys" 2>$null | Out-Null; $venvOk = ($LASTEXITCODE -eq 0) } catch { } }
 if (-not $venvOk) {
-    Write-Host ".venv tidak ada atau rusak (mis. disalin dari komputer lain). Jalankan instal.bat menu 2 untuk membuatnya ulang." -ForegroundColor Red
+    Write-Host ".venv tidak ada atau rusak (mis. disalin dari komputer lain). Jalankan kelola.bat menu 2 untuk membuatnya ulang." -ForegroundColor Red
     exit 1
 }
 
@@ -82,10 +84,10 @@ if ((Test-Path $dirLamaImpor) -and -not (Test-Path $dirImpor)) {
     Langkah "Memindahkan folder 'file import' ke luar proyek: $dirImpor"
     Move-Item -LiteralPath $dirLamaImpor -Destination $dirImpor
 } elseif (Test-Path $dirLamaImpor) {
-    Write-Host "Folder lama '$dirLamaImpor' masih ada; gabungkan lewat instal.bat menu 6." -ForegroundColor Yellow
+    Write-Host "Folder lama '$dirLamaImpor' masih ada; gabungkan lewat kelola.bat menu 6." -ForegroundColor Yellow
 }
 if ((Baca-Env 'DB_ENGINE' '') -match '^(postgresql|postgres|pg)$') {
-    Write-Host "Catatan: database sekarang SQLite. Bila data terbaru masih di PostgreSQL, pindahkan dulu lewat instal.bat menu 5." -ForegroundColor Yellow
+    Write-Host "Catatan: database sekarang SQLite. Bila data terbaru masih di PostgreSQL, pindahkan dulu lewat kelola.bat menu 5." -ForegroundColor Yellow
 }
 
 # --- 0b. Cadangan database harian (disimpan di folder 'backup database', 20 terakhir)
@@ -157,6 +159,17 @@ if (-not $LewatiPasar -and (Test-Path $dirKepemilikan) -and (Get-ChildItem $dirK
     Langkah "Impor kepemilikan saham >5% (hanya perubahan yang dicatat)"
     & $py manage.py import_kepemilikan
     if ($LASTEXITCODE -ne 0) { Write-Host "Impor kepemilikan gagal; lihat pesan di atas." -ForegroundColor Yellow }
+}
+
+if ($TanpaServer) {
+    if (-not $LewatiHarga -and -not $LewatiSinkron) {
+        Langkah "Sinkron harga saham (bisa memakan beberapa menit)"
+        & $py manage.py sinkron_harga --jika-usang-hari 3 --riwayat-tahun $RiwayatHarga
+        if ($LASTEXITCODE -ne 0) { Write-Host "Sinkron harga ada yang gagal; lihat pesan di atas." -ForegroundColor Yellow }
+    }
+    Write-Host ""
+    Write-Host "Sinkron data selesai. Server tidak dijalankan (pakai mulai.bat untuk menjalankan aplikasi)." -ForegroundColor Cyan
+    exit 0
 }
 
 if (-not $LewatiHarga -and -not $LewatiSinkron) {
