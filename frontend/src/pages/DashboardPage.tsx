@@ -34,7 +34,7 @@ function bagian(d: Dashboard): Bagian[] {
       ),
     },
     {
-      judul: 'Peristiwa makro aktif', kosong: d.makro_aktif.length === 0, tautan: '/makro', teksTautan: 'Makro & Sektor',
+      judul: 'Peristiwa makro aktif', kosong: d.makro_aktif.length === 0, tautan: '/makro?tab=makro', teksTautan: 'Peristiwa makro',
       isi: () => (
         <ul className="space-y-2 text-sm">
           {d.makro_aktif.map((m) => (
@@ -47,7 +47,7 @@ function bagian(d: Dashboard): Bagian[] {
       ),
     },
     {
-      judul: 'Analisis sektor terbaru', kosong: d.sektor_terbaru.length === 0, tautan: '/makro', teksTautan: 'Makro & Sektor',
+      judul: 'Analisis sektor terbaru', kosong: d.sektor_terbaru.length === 0, tautan: '/makro?tab=sektor', teksTautan: 'Analisis sektor',
       isi: () => (
         <ul className="space-y-2 text-sm">
           {d.sektor_terbaru.map((s) => (
@@ -107,7 +107,7 @@ export default function DashboardPage() {
   const q = useDashboard()
   return (
     <div>
-      <Judul>Dashboard</Judul>
+      <Judul sub="Gambaran cepat: pergerakan pasar, watchlist yang siap beli, dan hal yang perlu ditindaklanjuti.">Beranda</Judul>
       <RadarPasar />
       <Muat q={q}>
         {(d) => {

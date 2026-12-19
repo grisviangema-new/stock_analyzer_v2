@@ -10,7 +10,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
         <div className="font-semibold">Terjadi kesalahan saat menampilkan halaman.</div>
         <div className="mt-1 text-xs">{this.state.galat.message}</div>
         <button className="mt-3 rounded bg-rose-600 px-3 py-1 text-white" onClick={() => { location.hash = '#/'; this.setState({ galat: null }) }}>
-          Kembali ke Dashboard
+          Kembali ke Beranda
         </button>
       </div>
     )

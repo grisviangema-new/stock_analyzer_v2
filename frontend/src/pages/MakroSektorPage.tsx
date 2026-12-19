@@ -5,6 +5,7 @@ import { Badge, Button, Card, ErrorBox, Judul, KodeEmiten, Muat, Tabs } from '@/
 import { FormAnalisisSektor, FormPeristiwaMakro, kelompokSektor, useOpsiSektor } from '@/components/FormMakroSektor'
 import IndikatorMakroPanel from '@/pages/IndikatorMakroPanel'
 import { tanggal } from '@/lib/format'
+import { useTabUrl } from '@/lib/router'
 import type { KlasifikasiDetail, Makro, Sektor } from '@/lib/types'
 import DokumenRisetPanel from '@/components/DokumenRisetPanel'
 
@@ -167,10 +168,10 @@ function DaftarSektor() {
 }
 
 export default function MakroSektorPage() {
-  const [tab, setTab] = useState<'indikator' | 'makro' | 'sektor' | 'dokumen'>('indikator')
+  const [tab, setTab] = useTabUrl('tab', 'indikator', ['indikator', 'makro', 'sektor', 'dokumen'] as const)
   return (
     <div>
-      <Judul>Makro & Sektor</Judul>
+      <Judul sub="Pantau indikator ekonomi, catat peristiwa makro, dan nilai prospek tiap sektor.">Makro & Sektor</Judul>
       <Tabs tabs={[{ id: 'indikator', label: 'Indikator (yield, kurs, komoditas)' }, { id: 'makro', label: 'Peristiwa makro' }, { id: 'sektor', label: 'Analisis sektor' }, { id: 'dokumen', label: 'Dokumen riset' }]} aktif={tab} onPilih={setTab} />
       <div className="pt-4">{tab === 'indikator' ? <IndikatorMakroPanel /> : tab === 'makro' ? <DaftarMakro /> : tab === 'sektor' ? <DaftarSektor /> : <DokumenRisetPanel />}</div>
     </div>

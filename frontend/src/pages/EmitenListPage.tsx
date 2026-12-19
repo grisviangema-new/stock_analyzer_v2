@@ -32,7 +32,7 @@ export default function EmitenListPage() {
 
   return (
     <div>
-      <Judul>Emiten</Judul>
+      <Judul sub="Klik satu emiten untuk membuka ringkasan, laporan keuangan, bisnis, dan valuasinya.">Daftar Emiten</Judul>
       <Card>
         <div className="mb-4 flex flex-wrap gap-2">
           <div className="relative">

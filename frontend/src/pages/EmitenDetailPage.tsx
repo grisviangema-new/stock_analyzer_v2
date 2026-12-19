@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { useEffect } from 'react'
+import { ArrowLeft, LineChart, Scale } from 'lucide-react'
 import { useDaftar, useRingkasan } from '@/hooks/useApi'
 import { Badge, Card, Judul, Muat, Stat, SubTabs, Tabs } from '@/components/ui'
 import ProfilKartu from '@/components/ProfilKartu'
@@ -21,7 +21,7 @@ import ValuasiRingkas from '@/components/ValuasiRingkas'
 import CatatanPdfPanel from '@/components/CatatanPdfPanel'
 import DokumenRisetPanel from '@/components/DokumenRisetPanel'
 import HargaGrafik from '@/components/HargaGrafik'
-import { href } from '@/lib/router'
+import { catatEmitenTerakhir, href, useTabUrl } from '@/lib/router'
 import { hitungMos } from '@/lib/analisisHitung'
 
 type TabId = 'ringkasan' | 'keuangan' | 'bisnis' | 'valuasi'
@@ -92,7 +92,7 @@ function AnalisisTerakhir({ th, tk, bd }: { th: Rek; tk: Rek; bd: Rek }) {
               {tx(t, 'katalis') && <p className="whitespace-pre-line"><b className="text-emerald-700">Katalis: </b>{tx(t, 'katalis')}</p>}
               {tx(t, 'faktor_risiko') && <p className="whitespace-pre-line"><b className="text-amber-700">Risiko: </b>{tx(t, 'faktor_risiko')}</p>}
               {tx(t, 'kondisi_tesis_gugur') && <p className="whitespace-pre-line"><b className="text-rose-700">Tesis gugur bila: </b>{tx(t, 'kondisi_tesis_gugur')}</p>}
-              {Array.isArray(t.lampiran) && t.lampiran.length > 0 && <p className="text-xs text-slate-400">{t.lampiran.length} lampiran di tab Analisis.</p>}
+              {Array.isArray(t.lampiran) && t.lampiran.length > 0 && <p className="text-xs text-slate-400">{t.lampiran.length} lampiran di tab Valuasi &amp; analisis.</p>}
             </div>
           )}
         </KotakAnalisis>
@@ -290,18 +290,27 @@ function Tren({ kode }: { kode: string }) {
 }
 
 export default function EmitenDetailPage({ kode }: { kode: string }) {
-  const [tab, setTab] = useState<TabId>('ringkasan')
-  const [keu, setKeu] = useState<SubKeu>('tren')
-  const [bis, setBis] = useState<SubBis>('overview')
-  const [val, setVal] = useState<SubVal>('nilai')
+  // Tab & sub-tab tersimpan di alamat (?tab=valuasi&sub=skenario) agar tetap terbuka setelah refresh.
+  const [tab, setTab] = useTabUrl<TabId>('tab', 'ringkasan', TABS.map((t) => t.id))
+  const [keu, setKeu] = useTabUrl<SubKeu>('keu', 'tren', SUB_KEU.map((t) => t.id))
+  const [bis, setBis] = useTabUrl<SubBis>('bis', 'overview', SUB_BIS.map((t) => t.id))
+  const [val, setVal] = useTabUrl<SubVal>('val', 'nilai', SUB_VAL.map((t) => t.id))
   const kodeUp = kode.toUpperCase()
   const q = useRingkasan(kode)
+  const ada = !!q.data
+  useEffect(() => { if (ada) catatEmitenTerakhir(kodeUp) }, [ada, kodeUp])
+  const tautanAksi = 'inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50'
   return (
     <div>
       <a href={href('/emiten')} className="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
-        <ArrowLeft className="h-4 w-4" /> Semua emiten
+        <ArrowLeft className="h-4 w-4" /> Daftar emiten
       </a>
-      <Judul>
+      <Judul aksi={
+        <div className="flex flex-wrap gap-2">
+          <a href={href(`/banding?kode=${kodeUp}`)} className={tautanAksi} title="Bandingkan emiten ini dengan emiten lain"><Scale className="h-4 w-4" /> Bandingkan</a>
+          <a href={href(`/kpi/${kodeUp}`)} className={tautanAksi} title="KPI operasional dari tahun ke tahun"><LineChart className="h-4 w-4" /> Kinerja KPI</a>
+        </div>
+      }>
         {kodeUp}
         {q.data && <span className="ml-2 text-base font-normal text-slate-500">{q.data.profil.nama}</span>}
       </Judul>

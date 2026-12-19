@@ -138,7 +138,7 @@ export function KpiIsi({ kode, tanpaTautan = false }: { kode: string; tanpaTauta
 export default function KpiKinerjaPage({ kode }: { kode?: string }) {
   return (
     <div>
-      <Judul>Kinerja KPI dari tahun ke tahun</Judul>
+      <Judul sub="Lihat KPI operasional satu emiten dari periode ke periode dan seberapa jauh dari rata-ratanya.">Kinerja KPI dari tahun ke tahun</Judul>
       <p className="mb-3 text-sm text-slate-600">
         Lihat bagaimana KPI perusahaan bergerak dibanding rata-rata historisnya. Pita ±1 std mencakup kira-kira dua pertiga data;
         nilai di luar ±2 std tergolong jarang dan layak dicermati.
