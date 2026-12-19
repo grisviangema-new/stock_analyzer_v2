@@ -11,14 +11,14 @@ import { angkaBaku, dariApi, hitung } from '@/lib/hitung'
 import { sumberManual } from '@/lib/sumberManual'
 import type { IndikatorRingkas, NilaiMakro, PerubahanMakro } from '@/lib/types'
 
-function formatNilai(v: number | null, satuan: string): string {
+export function formatNilai(v: number | null, satuan: string): string {
   if (v === null) return '—'
   if (satuan === '%') return `${angka(v, 2)}%`
   return `${angka(v, Math.abs(v) < 10 ? 4 : 2)}${satuan ? ` ${satuan}` : ''}`
 }
 
 /** Yield/suku bunga: selisih dalam poin persen; lainnya: persen perubahan. */
-function formatUbah(p: PerubahanMakro | null | undefined, satuan: string): string {
+export function formatUbah(p: PerubahanMakro | null | undefined, satuan: string): string {
   if (!p) return '—'
   const x = satuan === '%' ? p.selisih : p.persen
   if (x === null || x === undefined) return '—'
