@@ -6,6 +6,7 @@ import { FormAnalisisSektor, FormPeristiwaMakro, kelompokSektor, useOpsiSektor }
 import IndikatorMakroPanel from '@/pages/IndikatorMakroPanel'
 import { tanggal } from '@/lib/format'
 import type { KlasifikasiDetail, Makro, Sektor } from '@/lib/types'
+import DokumenRisetPanel from '@/components/DokumenRisetPanel'
 
 type Mode = 'daftar' | 'baru' | number
 
@@ -166,12 +167,12 @@ function DaftarSektor() {
 }
 
 export default function MakroSektorPage() {
-  const [tab, setTab] = useState<'indikator' | 'makro' | 'sektor'>('indikator')
+  const [tab, setTab] = useState<'indikator' | 'makro' | 'sektor' | 'dokumen'>('indikator')
   return (
     <div>
       <Judul>Makro & Sektor</Judul>
-      <Tabs tabs={[{ id: 'indikator', label: 'Indikator (yield, kurs, komoditas)' }, { id: 'makro', label: 'Peristiwa makro' }, { id: 'sektor', label: 'Analisis sektor' }]} aktif={tab} onPilih={setTab} />
-      <div className="pt-4">{tab === 'indikator' ? <IndikatorMakroPanel /> : tab === 'makro' ? <DaftarMakro /> : <DaftarSektor />}</div>
+      <Tabs tabs={[{ id: 'indikator', label: 'Indikator (yield, kurs, komoditas)' }, { id: 'makro', label: 'Peristiwa makro' }, { id: 'sektor', label: 'Analisis sektor' }, { id: 'dokumen', label: 'Dokumen riset' }]} aktif={tab} onPilih={setTab} />
+      <div className="pt-4">{tab === 'indikator' ? <IndikatorMakroPanel /> : tab === 'makro' ? <DaftarMakro /> : tab === 'sektor' ? <DaftarSektor /> : <DokumenRisetPanel />}</div>
     </div>
   )
 }

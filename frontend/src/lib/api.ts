@@ -83,6 +83,19 @@ export async function kirim<T>(
   }
 }
 
+/** Kirim form-data berisi berkas besar: tanpa batas waktu 30 detik, dengan kemajuan unggah (0-100). */
+export async function unggah<T>(metode: 'post' | 'patch', path: string, data: FormData, kemajuan?: (persen: number) => void): Promise<T> {
+  try {
+    const res = await api.request<T>({
+      method: metode, url: path, data, timeout: 0,
+      onUploadProgress: (e) => { if (kemajuan && e.total) kemajuan(Math.round((e.loaded / e.total) * 100)) },
+    })
+    return res.data
+  } catch (e) {
+    throw ubahGalat(e)
+  }
+}
+
 /** Baca skema field sebuah endpoint (HTTP OPTIONS) untuk membangun form otomatis. */
 export interface FieldSchema {
   type: string

@@ -1492,3 +1492,69 @@ class AsetLainSerializer(ModelCleanMixin, serializers.ModelSerializer):
 
     def get_peringatan_tingkat(self, obj):
         return rh.peringatan_jatuh_tempo(self._hit(obj)['hari_ke_jatuh_tempo'])[0]
+
+
+# ==========================================
+# 16. DOKUMEN RISET MANUAL
+# ==========================================
+from .management.teks_dokumen import EKSTENSI as EKSTENSI_DOKUMEN, boleh as _boleh_dokumen  # noqa: E402
+from .models import DokumenRiset  # noqa: E402
+
+BATAS_UKURAN_DOKUMEN = 300 * 1024 * 1024
+
+
+class DokumenRisetSerializer(ModelCleanMixin, serializers.ModelSerializer):
+    """Daftar & ubah dokumen riset. Teks lengkap tidak ikut di daftar (lihat ?teks=1 pada detail)."""
+    emiten_kode = serializers.CharField(source='emiten.emiten', read_only=True, default=None)
+    kategori_display = serializers.CharField(source='get_kategori_display', read_only=True)
+    cakupan_display = serializers.CharField(source='get_cakupan_display', read_only=True)
+    status_teks_display = serializers.CharField(source='get_status_teks_display', read_only=True)
+    ada_berkas = serializers.SerializerMethodField()
+    panjang_teks = serializers.SerializerMethodField()
+    cuplikan = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DokumenRiset
+        exclude = ['teks']
+        read_only_fields = ['nama_berkas', 'ukuran', 'hash_berkas', 'status_teks', 'keterangan_teks']
+        extra_kwargs = {'berkas': {'write_only': True, 'required': False}}
+
+    def get_ada_berkas(self, obj):
+        return bool(obj.berkas)
+
+    def get_panjang_teks(self, obj):
+        return len(obj.teks or '')
+
+    def get_cuplikan(self, obj):
+        """Potongan teks di sekitar kata yang dicari (?search=)."""
+        kata = (self.context.get('cari') or '').strip()
+        if not kata:
+            return ''
+        for sumber in (obj.teks or '', obj.catatan or ''):
+            i = sumber.lower().find(kata.lower())
+            if i >= 0:
+                a, b = max(0, i - 120), min(len(sumber), i + len(kata) + 160)
+                return ('…' if a else '') + ' '.join(sumber[a:b].split()) + ('…' if b < len(sumber) else '')
+        return ''
+
+    def validate_berkas(self, berkas):
+        if berkas and not _boleh_dokumen(berkas.name):
+            raise serializers.ValidationError(f"Format berkas tidak didukung. Pilih salah satu: {', '.join(EKSTENSI_DOKUMEN)}")
+        if berkas and berkas.size > BATAS_UKURAN_DOKUMEN:
+            raise serializers.ValidationError("Berkas terlalu besar (maksimal 300 MB).")
+        return berkas
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        cakupan = attrs.get('cakupan', getattr(self.instance, 'cakupan', 'emiten'))
+        if cakupan != 'emiten':
+            attrs['emiten'] = None
+        if cakupan != 'sektor':
+            attrs['sektor'] = ''
+        return attrs
+
+
+class DokumenRisetDetailSerializer(DokumenRisetSerializer):
+    class Meta(DokumenRisetSerializer.Meta):
+        exclude = []
+        read_only_fields = DokumenRisetSerializer.Meta.read_only_fields + ['teks']

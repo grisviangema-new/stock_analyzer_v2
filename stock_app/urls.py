@@ -32,6 +32,7 @@ router.register('hsc', v.KonsentrasiKepemilikanViewSet, basename='hsc')
 router.register('ringkasan-saham', v.RingkasanPerdaganganViewSet, basename='ringkasan-saham')
 router.register('kepemilikan-5persen', v.KepemilikanLimaPersenViewSet, basename='kepemilikan-5persen')
 router.register('dokumen-pdf', v.DokumenPdfViewSet, basename='dokumen-pdf')
+router.register('dokumen-riset', v.DokumenRisetViewSet, basename='dokumen-riset')
 router.register('catatan-laporan', v.CatatanLaporanViewSet, basename='catatan-laporan')
 router.register('halaman-dokumen', v.HalamanDokumenViewSet, basename='halaman-dokumen')
 

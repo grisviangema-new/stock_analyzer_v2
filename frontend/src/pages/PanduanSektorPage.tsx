@@ -4,6 +4,8 @@ import { useDaftar, useEmitenList } from '@/hooks/useApi'
 import { Badge, Card, Empty, Judul, Petunjuk, Spinner, SubTabs } from '@/components/ui'
 import { href, navigate } from '@/lib/router'
 import { PANDUAN, type PanduanSektor } from '@/lib/panduanSektor'
+import PanduanPortofolio from '@/components/PanduanPortofolio'
+import PanduanBelajar from '@/components/PanduanBelajar'
 
 interface KpiRingkas { kode: string; nama: string; kelompok_usaha: string }
 
@@ -145,21 +147,29 @@ function Isi({ p }: { p: PanduanSektor }) {
   )
 }
 
+// Tab tambahan di luar daftar sektor: panduan portofolio mengikuti makro dan jalur belajar.
+const TAB_KHUSUS = [
+  { id: 'PORTOFOLIO', label: 'Portofolio & Makro' },
+  { id: 'BELAJAR', label: 'Belajar analisis' },
+]
+
 export default function PanduanSektorPage({ kode }: { kode?: string }) {
-  const terpilih = PANDUAN.find((p) => p.kode === (kode ?? '').toUpperCase()) ?? PANDUAN[0]
+  const k = (kode ?? '').toUpperCase()
+  const khusus = TAB_KHUSUS.find((t) => t.id === k)
+  const terpilih = PANDUAN.find((p) => p.kode === k) ?? PANDUAN[0]
+  const tabs = PANDUAN.map((p) => ({ id: p.kode, label: p.nama.split(/[&,/]/)[0].trim() }))
+  tabs.splice(1, 0, ...TAB_KHUSUS)
   return (
     <div className="space-y-4">
       <Judul>Panduan Sektor</Judul>
       <Petunjuk>
         Rujukan untuk menyusun analisis bisnis per kelompok usaha: apa yang menggerakkan laba, metrik yang dibaca,
-        valuasi yang cocok, risiko, dan pertanyaan yang harus terjawab. Ini kerangka berpikir, bukan rekomendasi.
+        valuasi yang cocok, risiko, dan pertanyaan yang harus terjawab. Tab Portofolio & Makro membantu menyusun dan mengubah
+        portofolio sesuai kondisi makro; tab Belajar analisis berisi jalur belajar makro, mikro, dan lainnya.
+        Ini kerangka berpikir, bukan rekomendasi.
       </Petunjuk>
-      <SubTabs
-        tabs={PANDUAN.map((p) => ({ id: p.kode, label: p.nama.split(/[&,/]/)[0].trim() }))}
-        aktif={terpilih.kode}
-        onPilih={(id) => navigate(`/panduan/${id}`)}
-      />
-      <Isi p={terpilih} />
+      <SubTabs tabs={tabs} aktif={khusus?.id ?? terpilih.kode} onPilih={(id) => navigate(`/panduan/${id}`)} />
+      {khusus?.id === 'PORTOFOLIO' ? <PanduanPortofolio /> : khusus?.id === 'BELAJAR' ? <PanduanBelajar /> : <Isi p={terpilih} />}
     </div>
   )
 }
