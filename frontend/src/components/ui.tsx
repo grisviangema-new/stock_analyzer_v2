@@ -117,10 +117,14 @@ export function Tabs<T extends string>({ tabs, aktif, onPilih }: {
   )
 }
 
-export function Judul({ children, aksi }: { children: ReactNode; aksi?: ReactNode }) {
+/** Judul halaman, dengan satu kalimat penjelasan opsional (sub) tentang kegunaan halaman. */
+export function Judul({ children, aksi, sub }: { children: ReactNode; aksi?: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-2">
-      <h1 className="text-xl font-bold text-slate-800">{children}</h1>
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+      <div className="min-w-0">
+        <h1 className="text-xl font-bold text-slate-800">{children}</h1>
+        {sub && <p className="mt-0.5 text-sm text-slate-500">{sub}</p>}
+      </div>
       {aksi}
     </div>
   )

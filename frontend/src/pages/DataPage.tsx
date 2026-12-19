@@ -184,8 +184,7 @@ export default function DataPage({ resource }: { resource?: string }) {
   const grup = [...new Set(SUMBER.map((s) => s.grup))]
   return (
     <div>
-      <Judul>Data Manual</Judul>
-      <p className="mb-4 text-sm text-slate-500">Pilih jenis data yang ingin diisi atau diubah. Formulir dibuat otomatis dari aturan di backend.</p>
+      <Judul sub="Pilih jenis data yang ingin diisi atau diubah satu per satu, untuk data yang tidak tersedia lewat Impor Data.">Data Manual</Judul>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {grup.map((g) => (
           <Card key={g} judul={g}>

@@ -213,7 +213,7 @@ export default function ScreenerPage() {
 
   return (
     <div>
-      <Judul>Screener saham (metode Cheat Sheet)</Judul>
+      <Judul sub="Saring emiten berdasarkan pertumbuhan, profitabilitas, dan valuasi (metode Cheat Sheet).">Screener saham</Judul>
       <Card className="mb-4">
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); susun() }}>
           <label className="text-sm">Cari kode / nama<br />

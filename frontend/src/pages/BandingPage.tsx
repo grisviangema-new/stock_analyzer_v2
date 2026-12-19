@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useBanding, useDaftar, useSkema } from '@/hooks/useApi'
 import { Badge, Button, Card, Judul, KodeEmiten, Muat } from '@/components/ui'
 import { angka, judulField, keAngka, unikUrut } from '@/lib/format'
+import { queryParam } from '@/lib/router'
 import type { BandingBaris } from '@/lib/types'
 
 const INPUT = 'rounded-md border border-slate-300 px-2 py-1.5 text-sm'
@@ -20,8 +21,10 @@ interface Klas { id: number; sektor: string; subsektor: string; industri: string
 export default function BandingPage() {
   const skema = useSkema('emiten')
   const klas = useDaftar<Klas>('klasifikasi', { dipakai: true })
-  const [mode, setMode] = useState<Mode>('industri')
-  const [emiten, setEmiten] = useState('')
+  // Dari tombol "Bandingkan" di halaman emiten (#/banding?kode=BBCA): langsung mode per emiten dengan kode itu terisi.
+  const kodeAwal = queryParam('kode').toUpperCase()
+  const [mode, setMode] = useState<Mode>(kodeAwal ? 'emiten' : 'industri')
+  const [emiten, setEmiten] = useState(kodeAwal ? `${kodeAwal}, ` : '')
   const [kelompok, setKelompok] = useState('')
   const [sektor, setSektor] = useState('')
   const [subsektor, setSubsektor] = useState('')
@@ -56,7 +59,7 @@ export default function BandingPage() {
 
   return (
     <div>
-      <Judul>Bandingkan emiten</Judul>
+      <Judul sub="Letakkan beberapa emiten berdampingan untuk membandingkan rasio, harga, dan KPI-nya.">Bandingkan emiten</Judul>
       <Card className="mb-4">
         <div className="mb-3 flex flex-wrap gap-4 text-sm">
           {([['industri', 'Satu industri (semua saham)'], ['kelompok', 'Satu kelompok usaha'], ['emiten', 'Pilih kode emiten']] as [Mode, string][]).map(([m, l]) => (

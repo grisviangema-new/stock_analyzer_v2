@@ -120,7 +120,7 @@ export default function WatchlistPage() {
   return (
     <div className="space-y-8">
       <section>
-        <Judul aksi={!tambah && <Button onClick={() => setTambah(true)}><Plus className="h-4 w-4" /> Tambah emiten</Button>}>Watchlist &amp; trading/investment plan</Judul>
+        <Judul aksi={!tambah && <Button onClick={() => setTambah(true)}><Plus className="h-4 w-4" /> Tambah emiten</Button>} sub="Saham yang dipantau beserta rencana beli/jual (zona beli, target, cut loss). Portofolio dan alokasi aset ada di bawah.">Watchlist &amp; rencana trading/investasi</Judul>
         {simpan.error && <ErrorBox error={simpan.error} />}
         {hapus.error && <ErrorBox error={hapus.error} />}
         {tambah && <div className="mb-4"><FormTambah ada={ada} status={status} onTutup={() => setTambah(false)} /></div>}

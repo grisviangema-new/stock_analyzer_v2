@@ -24,21 +24,21 @@ export default function App() {
   const panduan = cocok('/panduan/:kode', path)
 
   let isi
-  if (path === '/') isi = <DashboardPage />
-  else if (path === '/emiten') isi = <EmitenListPage />
+  if (halaman === '/') isi = <DashboardPage />
+  else if (halaman === '/emiten') isi = <EmitenListPage />
   else if (detail) isi = <EmitenDetailPage key={detail.kode} kode={detail.kode} />
-  else if (path === '/watchlist') isi = <WatchlistPage />
-  else if (path === '/makro') isi = <MakroSektorPage />
-  else if (path === '/panduan') isi = <PanduanSektorPage />
+  else if (halaman === '/watchlist') isi = <WatchlistPage />
+  else if (halaman === '/makro') isi = <MakroSektorPage />
+  else if (halaman === '/panduan') isi = <PanduanSektorPage />
   else if (panduan) isi = <PanduanSektorPage kode={panduan.kode} />
-  else if (path === '/banding') isi = <BandingPage />
-  else if (path === '/screener') isi = <ScreenerPage />
-  else if (path === '/kpi') isi = <KpiKinerjaPage />
+  else if (halaman === '/banding') isi = <BandingPage />
+  else if (halaman === '/screener') isi = <ScreenerPage />
+  else if (halaman === '/kpi') isi = <KpiKinerjaPage />
   else if (kpi) isi = <KpiKinerjaPage kode={kpi.kode.toUpperCase()} />
-  else if (path === '/impor' || path === '/hsc') isi = <ImporDataPage />
-  else if (path === '/data') isi = <DataPage />
+  else if (halaman === '/impor' || halaman === '/hsc') isi = <ImporDataPage />
+  else if (halaman === '/data') isi = <DataPage />
   else if (data) isi = <DataPage resource={data.resource} />
   else isi = <div className="py-10 text-center text-slate-500">Halaman tidak ditemukan.</div>
 
-  return <Layout path={path}>{isi}</Layout>
+  return <Layout path={halaman}>{isi}</Layout>
 }
